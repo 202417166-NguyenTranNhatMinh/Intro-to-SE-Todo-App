@@ -10,7 +10,7 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 | Người được giao | Thuộc tính của task nhóm: thành viên (Host hoặc Worker) chịu trách nhiệm task đó. Không ảnh hưởng quyền: Worker không được giao vẫn tác động được lên task |
 | Thành viên | Người có lời mời Accepted trong nhóm, cùng với Host |
 | Task đang mở | Task có trạng thái Todo hoặc In progress |
-| Quá hạn (overdue) | Task chưa Done có deadline đã qua (theo ngày, giờ Việt Nam). Task Done không bao giờ quá hạn |
+| Quá hạn (overdue) | Task chưa Done có deadline đã qua (so sánh theo ngày, giờ và phút, giờ Việt Nam). Task Done không bao giờ quá hạn |
 | Danh sách cá nhân / nhóm | Hai phạm vi của task: thuộc một người dùng, hoặc thuộc một nhóm. Danh sách nhóm là màn hình dùng chung của mọi thành viên |
 
 ## User
@@ -41,7 +41,7 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 
 ## Task
 - Đại diện: một công việc.
-- Thuộc tính: tiêu đề (bắt buộc), mô tả, deadline (ngày, có thể trống), trạng thái, thời điểm tạo, thời điểm cập nhật.
+- Thuộc tính: tiêu đề (bắt buộc), mô tả, deadline (ngày, giờ và phút, có thể trống), trạng thái, thời điểm tạo, thời điểm cập nhật.
 - Trạng thái: `Todo`, `In progress`, `Done` (đổi qua lại theo mọi hướng). Task `Done` được đổi về `Todo` hoặc `In progress` thì không còn thuộc phần Done: vị trí của nó được tính lại như mọi task chưa Done (theo thời gian, hoặc theo mức quan trọng với task cá nhân), và quá hạn nếu deadline đã qua.
 - Phạm vi: thuộc **một User** (task cá nhân) hoặc thuộc **một Group** (task nhóm).
 - Chỉ task cá nhân có: mức quan trọng `Normal` (mặc định) hoặc `Important`. Task nhóm không có mức quan trọng.

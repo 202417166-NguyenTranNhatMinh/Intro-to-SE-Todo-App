@@ -3,7 +3,7 @@
 - **Trạng thái:** draft
 - **Nguồn:** `to_do_app.md` (đề xuất dự án)
 - **Luật chi tiết:** `business-rules.md` (các mã BR-xxx)
-- **Tài liệu liên quan:** `user-stories.md`, `use-cases.md`, `entity-model.md`, `acceptance-criteria.md`
+- **Tài liệu liên quan:** [đặc tả auth](auth/use-cases.md), [task](task/use-cases.md), [group](group/use-cases.md), [AI](ai/use-cases.md), [entity-model.md](entity-model.md)
 
 ## Goal
 Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng web có hai chế độ: Personal Mode (task riêng) và Group Mode (Host giao việc, cả nhóm cùng theo dõi và trao đổi trên một màn hình chung). Ở Group Mode, AI giúp cả nhóm nắm tình hình nhanh hơn bằng cách tóm tắt trao đổi trên từng task, và giúp Host lập báo cáo tiến độ nhóm. AI chỉ đọc dữ liệu và viết văn bản, không sửa dữ liệu.
