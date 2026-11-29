@@ -5,12 +5,13 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 ## Thuật ngữ
 | Thuật ngữ | Nghĩa |
 |---|---|
-| Host | Người tạo nhóm; mỗi nhóm đúng một Host. Được thêm, sửa, xóa, giao task, nhắc việc, lập báo cáo |
-| Worker | Thành viên của nhóm không phải Host. Thấy mọi task của nhóm, đổi trạng thái, bình luận và tóm tắt AI trên mọi task |
+| Host | Người tạo nhóm; mỗi nhóm đúng một Host. Được thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc, lập báo cáo |
+| Worker | Thành viên của nhóm không phải Host. Thấy mọi task của nhóm, đổi trạng thái và bình luận trên mọi task |
 | Người được giao | Thuộc tính của task nhóm: thành viên (Host hoặc Worker) chịu trách nhiệm task đó. Không ảnh hưởng quyền: Worker không được giao vẫn tác động được lên task |
 | Thành viên | Người có lời mời Accepted trong nhóm, cùng với Host |
 | Task đang mở | Task có trạng thái Todo hoặc In progress |
-| Quá hạn (overdue) | Task chưa Done có deadline đã qua (so sánh theo ngày, giờ và phút, giờ Việt Nam). Task Done không bao giờ quá hạn |
+| Quá hạn (overdue) | Task chưa Done có deadline đã qua (theo ngày, giờ và phút, giờ Việt Nam). Task Done không bao giờ quá hạn |
+| Bản nháp task | Danh sách task và subtask do AI soạn từ văn bản của Host, hiển thị trong popup chỉnh sửa. Chưa phải dữ liệu: không lưu trong DB cho đến khi Host chốt |
 | Danh sách cá nhân / nhóm | Hai phạm vi của task: thuộc một người dùng, hoặc thuộc một nhóm. Danh sách nhóm là màn hình dùng chung của mọi thành viên |
 
 ## User
@@ -24,10 +25,16 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 - JWT chứa định danh User (`sub`) và thời điểm hết hạn (7 ngày). Đăng xuất xóa cookie.
 - Hệ quả: không thu hồi được token trước khi hết hạn. Nếu sau này cần (đăng xuất mọi thiết bị, khóa tài khoản), mới thêm bảng lưu phiên.
 
+## Bản nháp task (không phải entity lưu trong DB)
+- Đại diện: kết quả AI soạn từ văn bản Host dán hoặc từ tệp PDF/DOCX Host tải lên. Gồm danh sách task, mỗi task có tiêu đề, mô tả, deadline (có thể trống) và danh sách subtask (mỗi subtask có tiêu đề). Không có người được giao do AI gợi ý, không có mức quan trọng.
+- Chỉ tồn tại ở frontend trong popup chỉnh sửa. Đóng popup hoặc tải lại trang thì mất; không có bảng Draft. Backend cũng không giữ văn bản gốc hay tệp đã tải lên sau khi xử lý xong.
+- Host chỉnh sửa tùy ý, kể cả chọn người được giao (từ các thành viên đã Accepted). Khi Host chốt, danh sách đã chỉnh được gửi lên, backend kiểm tra lại rồi tạo các Task (trạng thái `Todo`) và Subtask trong một giao dịch. Chỉ lúc đó mới có dữ liệu trong DB.
+- Deadline trong bản nháp do backend đổi từ cách viết trong văn bản: ngày tương đối được tính từ ngày hôm nay (giờ Việt Nam), ghi ngày nhưng không ghi giờ thì là 23:59 ngày đó; nếu ghi giờ và phút cụ thể thì giữ thời gian đó. Không xác định được thì để trống.
+
 ## Group
 - Đại diện: một nhóm làm việc.
 - Thuộc tính: tên.
-- Có một: Host (User). Có nhiều: Membership, Invitation, Task nhóm, ProgressReport (tối đa 2).
+- Có một: Host (User). Có nhiều: Membership, Invitation, Task nhóm, ProgressReport (tối đa 2). Bản nháp task của Host không thuộc Group trong DB (xem mục Bản nháp task).
 
 ## Invitation
 - Đại diện: lời mời một email tham gia nhóm.
@@ -46,9 +53,9 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 - Phạm vi: thuộc **một User** (task cá nhân) hoặc thuộc **một Group** (task nhóm).
 - Chỉ task cá nhân có: mức quan trọng `Normal` (mặc định) hoặc `Important`. Task nhóm không có mức quan trọng.
 - Chỉ task nhóm có: người được giao (User, tối đa một, có thể trống).
-- Có nhiều: Subtask. Task nhóm có nhiều: Comment, nhiều ReminderLog, và một CommentSummary.
-- Quyền với task nhóm: chỉ Host tạo, sửa, xóa, giao; mọi thành viên đổi trạng thái.
-- Xóa task nhóm thì xóa toàn bộ dữ liệu gắn với task: Subtask, Comment, CommentSummary, ReminderLog. Ngoại lệ: ReportTaskSnapshot trong báo cáo đã lưu vẫn giữ nguyên để báo cáo sau còn nhận ra task đã bị xóa (giả định, cần nhóm xác nhận).
+- Có nhiều: Subtask. Task nhóm có nhiều: Comment và nhiều ReminderLog.
+- Quyền với task nhóm: chỉ Host tạo (từng task hoặc hàng loạt từ bản nháp AI), sửa, xóa, giao; mọi thành viên đổi trạng thái.
+- Xóa task nhóm thì xóa toàn bộ dữ liệu gắn với task: Subtask, Comment, ReminderLog. Ngoại lệ: ReportTaskSnapshot trong báo cáo đã lưu vẫn giữ nguyên để báo cáo sau còn nhận ra task đã bị xóa (giả định, cần nhóm xác nhận).
 
 ## Subtask
 - Đại diện: công việc con của một task.
@@ -60,12 +67,6 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 - Thuộc: Task, người gửi (User, là thành viên của nhóm). Có nội dung và thời điểm gửi.
 - Mọi thành viên gửi được trên mọi task của nhóm.
 - Chưa có trả lời lồng nhau, sửa hay xóa.
-
-## CommentSummary
-- Đại diện: bản tóm tắt trao đổi mới nhất của một task nhóm.
-- Thuộc: Task (mỗi task tối đa một). Có: tổng quan ngắn, các điểm đã thống nhất, các điểm còn vướng, thời điểm tạo, và mốc bình luận mới nhất lúc tạo (để biết đã có bình luận mới chưa).
-- Mọi thành viên gọi được và xem được, trên mọi task.
-- Bị thay khi tạo bản mới; bị xóa khi task bị xóa.
 
 ## ProgressReport
 - Đại diện: một báo cáo tiến độ của nhóm.
@@ -85,7 +86,7 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 ## Quan hệ tóm tắt
 - User 1 — n Task cá nhân.
 - Group 1 — n Task nhóm; Group 1 — n Membership; Group 1 — n Invitation; Group 1 — tối đa 2 ProgressReport.
-- Task 1 — n Subtask; Task nhóm 1 — n Comment; Task nhóm 1 — 0..1 CommentSummary; Task nhóm 1 — n ReminderLog.
+- Task 1 — n Subtask; Task nhóm 1 — n Comment; Task nhóm 1 — n ReminderLog.
 - Task nhóm — 0..1 người được giao (User, thành viên của nhóm).
 - ProgressReport 1 — n ReportTaskSnapshot.
 

@@ -1,6 +1,6 @@
 # User Stories
 
-Mỗi story ngắn, một dòng. Chi tiết nằm trong [use-cases.md](use-cases.md) và [acceptance-criteria.md](acceptance-criteria.md).
+Mỗi story ngắn, một dòng. Chi tiết nằm ở [use-cases.md](use-cases.md) và [acceptance-criteria.md](acceptance-criteria.md).
 
 ## Task
 - **US-03** Là người dùng, tôi muốn tạo task có tiêu đề, mô tả, deadline để ghi lại việc cần làm. *(UC-002)*
