@@ -1,0 +1,136 @@
+# Use Cases
+
+- **Thuộc:** REQ-001
+- **Quy ước:** mục có ghi *(đề xuất)* là hành vi hợp lý nhưng chưa có trong Business Rules, cần nhóm xác nhận. Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
+- **Ngày:** các ví dụ về ngày theo giờ Việt Nam (UTC+7).
+- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task, nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái, bình luận và tóm tắt AI trên mọi task của nhóm.
+
+## UC-004: Tạo nhóm và mời thành viên
+**Liên quan:** US-12 đến US-15 · BR-GRP-01, BR-GRP-06, BR-GRP-08
+
+**Actor:** Người dùng, sau đó là Host
+**Trigger:** Bấm "Tạo nhóm", hoặc "Mời thành viên" trong nhóm
+
+**Main Flow**
+1. Người dùng đặt tên và tạo nhóm; họ trở thành Host (mỗi nhóm đúng một Host).
+2. Host nhập email người cần mời.
+3. Hệ thống kiểm tra email đã có tài khoản.
+4. Hệ thống tạo lời mời trạng thái Pending và gửi email mời.
+5. Host thấy danh sách thành viên và trạng thái các lời mời.
+
+**Alternative Flows**
+- 3a. Email chưa có tài khoản: hệ thống không tạo lời mời và báo cho Host để nhờ người đó đăng nhập Google một lần rồi mời lại.
+- 5a. Host thu hồi một lời mời Pending: lời mời bị thu hồi.
+
+**Exceptions**
+- E1. Thu hồi lời mời đã Accepted hoặc Rejected: từ chối.
+- E2. Người không phải Host mời thành viên: từ chối.
+
+---
+
+## UC-005: Trả lời lời mời
+**Liên quan:** US-16 · BR-GRP-06
+
+**Actor:** Người được mời
+**Trigger:** Mở lời mời nhận qua email hoặc trong ứng dụng
+**Preconditions:** Lời mời đang Pending; người dùng đăng nhập bằng tài khoản có email được mời.
+
+**Main Flow**
+1. Người được mời mở lời mời.
+2. Người được mời chọn Chấp nhận.
+3. Lời mời chuyển sang Accepted và người dùng trở thành thành viên nhóm (Worker).
+4. Nhóm xuất hiện trong danh sách nhóm của người dùng; họ thấy toàn bộ task của nhóm và có thể được Host giao việc.
+
+**Alternative Flows**
+- 2a. Người được mời chọn Từ chối: lời mời chuyển sang Rejected, người dùng không phải thành viên.
+
+**Exceptions**
+- E1. Lời mời đã bị thu hồi: thông báo lời mời không còn hiệu lực.
+
+---
+
+## UC-006: Tạo, sửa, xóa và giao task nhóm
+**Liên quan:** US-17, US-18 · BR-GRP-02 đến BR-GRP-05, BR-GRP-09, BR-TASK-02
+
+**Actor:** Host
+**Trigger:** Bấm "Thêm task" trong nhóm, chọn sửa hoặc xóa task, hoặc bấm "Assign Worker"
+
+**Main Flow (tạo và giao)**
+1. Host nhập tiêu đề, mô tả, deadline (task nhóm không có mức quan trọng).
+2. Hệ thống tạo task trạng thái Todo, chưa giao ai.
+3. Host bấm "Assign Worker".
+4. Hệ thống hiển thị sẵn danh sách thành viên đã chấp nhận lời mời (gồm cả Host).
+5. Host gõ dần tên; danh sách rút gọn theo tên khớp.
+6. Host chọn một người.
+7. Hệ thống kiểm tra người đó thuộc nhóm, rồi lưu người được giao.
+8. Task xuất hiện trong danh sách chung của nhóm, hiển thị tên người được giao.
+
+**Alternative Flows**
+- 6a. Host chọn chính mình: hợp lệ.
+- 6b. Giao lại cho người khác: người được giao cũ bị thay bằng người mới (mỗi task tối đa một người).
+- 3a. Host sửa task (nội dung, deadline, người được giao) hoặc xóa task.
+- 3b. Xóa task: hệ thống xóa task cùng toàn bộ dữ liệu liên quan: subtask, bình luận, bản tóm tắt trao đổi (BR-AI-05), lịch sử nhắc việc. Ảnh chụp task trong báo cáo tiến độ đã lưu được giữ nguyên *(đề xuất)*.
+
+**Exceptions**
+- E1. Người không phải Host tạo, sửa, xóa hoặc giao: từ chối (BR-GRP-02, BR-GRP-04).
+- E2. Người được chọn không thuộc nhóm hoặc chưa Accepted: từ chối (BR-GRP-03).
+
+---
+
+## UC-008: Bình luận trên task nhóm
+**Liên quan:** US-22 · BR-GRP-04, BR-GRP-10
+
+**Actor:** Host, Worker (mọi task nhóm)
+**Trigger:** Nhập bình luận ở cửa sổ chat của task trên màn hình nhóm
+
+**Main Flow**
+1. Người dùng chọn một task trong danh sách; cửa sổ chat của task hiện cạnh danh sách.
+2. Người dùng nhập nội dung văn bản và gửi.
+3. Hệ thống kiểm tra người dùng là thành viên của nhóm.
+4. Hệ thống lưu bình luận cùng người gửi và thời gian gửi.
+5. Bình luận hiển thị trong danh sách theo thứ tự thời gian.
+
+**Exceptions**
+- E1. Người ngoài nhóm bình luận: từ chối.
+- E2. Nội dung rỗng: không gửi *(đề xuất)*.
+
+**Ghi chú:** Worker bình luận được trên task giao cho người khác hoặc chưa giao. Chưa có trả lời lồng nhau, sửa lịch sử bình luận, thông báo thời gian thực.
+
+---
+
+## UC-011: Nhắc việc qua email
+**Liên quan:** US-23 · BR-REM-01, BR-REM-02
+
+**Actor:** Host
+**Trigger:** Bấm "Nhắc việc" ở một task đã giao
+
+**Main Flow**
+1. Host chọn nhắc việc cho một task đã giao.
+2. Hệ thống kiểm tra người dùng là Host.
+3. Hệ thống kiểm tra task chưa được nhắc trong 1 giờ qua.
+4. Hệ thống gửi email tới người được giao kèm thông tin công việc và deadline.
+5. Hệ thống ghi lại thời điểm nhắc và thông báo cho Host.
+
+**Exceptions**
+- E1. Người không phải Host: từ chối.
+- E2. Task đã được nhắc trong 1 giờ qua: từ chối, không gửi email.
+- E3. Task chưa giao cho ai: không gửi *(đề xuất)*.
+
+---
+
+## UC-012: Rời nhóm
+**Liên quan:** US-24 · BR-GRP-07
+
+**Actor:** Thành viên (Worker)
+**Trigger:** Bấm "Rời nhóm"
+
+**Main Flow**
+1. Thành viên xác nhận rời nhóm.
+2. Hệ thống bỏ thành viên khỏi nhóm.
+3. Các task đang giao cho thành viên chuyển thành chưa giao; task vẫn được giữ.
+4. Nhóm biến mất khỏi danh sách nhóm của thành viên và không còn trong danh sách chọn người được giao.
+
+**Exceptions**
+- E1. Host rời nhóm: chưa quy định (xem [Câu hỏi mở](../changes/open-questions.md)).
+
+---

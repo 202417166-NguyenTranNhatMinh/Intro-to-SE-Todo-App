@@ -1,0 +1,14 @@
+# User Stories
+
+Mỗi story ngắn, một dòng. Chi tiết nằm trong [use-cases.md](use-cases.md) và [acceptance-criteria.md](acceptance-criteria.md).
+
+## Task
+- **US-03** Là người dùng, tôi muốn tạo task có tiêu đề, mô tả, deadline để ghi lại việc cần làm. *(UC-002)*
+- **US-04** Là người dùng, tôi muốn sửa và xóa task của mình. *(UC-002)*
+- **US-05** Là người dùng, tôi muốn chia task thành subtask và theo dõi trạng thái từng subtask. *(UC-002)*
+- **US-06** Là người dùng cá nhân, tôi muốn đặt mức quan trọng cho task để việc quan trọng nổi lên trước. *(UC-002)*
+- **US-07** Là người dùng, tôi muốn danh sách tự sắp xếp và task quá hạn nổi bật để biết nên làm gì trước. *(UC-003)*
+- **US-08** Là người dùng cá nhân, tôi muốn chuyển giữa xem theo mức quan trọng và theo thời gian, và app nhớ lựa chọn của tôi. *(UC-003)*
+- ~~US-09~~ *(đã bỏ: danh sách cá nhân không có lọc và tìm kiếm, hai cách xem đã đủ; lọc và tìm kiếm chỉ ở nhóm, xem US-21)*
+- **US-10** Là người dùng, tôi muốn task đã hoàn thành nằm ở phần riêng phía sau để danh sách việc đang làm gọn. *(UC-003)*
+- **US-11** Là người dùng (chủ task cá nhân, hoặc thành viên nhóm với task nhóm), tôi muốn đổi trạng thái task sang bất kỳ trạng thái nào. Khi mở lại task đã xong, task quay lại phần việc đang làm đúng vị trí theo cách xem tôi đang chọn (theo thời gian hoặc theo mức quan trọng). *(UC-007)*
