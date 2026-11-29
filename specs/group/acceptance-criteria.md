@@ -3,7 +3,7 @@
 - **Quy ước mã:** `AC-<UC>-<số>`, ví dụ AC-006-3 thuộc UC-006. Mỗi test tự động nên mang tên AC mà nó bảo vệ.
 - **Ngày trong ví dụ:** hôm nay là 2026-12-01, giờ Việt Nam (UTC+7).
 - **Dấu *(đề xuất)*:** hành vi chưa có trong Business Rules, cần nhóm xác nhận.
-- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task, nhắc việc, lập báo cáo. Mọi thành viên (Host, Worker) xem, lọc, đổi trạng thái, bình luận, tóm tắt AI trên mọi task nhóm.
+- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc, lập báo cáo. Mọi thành viên (Host, Worker) xem, lọc, đổi trạng thái, bình luận trên mọi task nhóm.
 
 ---
 
@@ -113,9 +113,9 @@ When: Worker B tạo task mới trong nhóm
 Then: bị từ chối, không có task mới
 
 ### AC-006-10: Xóa task xóa mọi dữ liệu liên quan
-Given: task T có 2 subtask, 5 bình luận, một bản tóm tắt trao đổi và 1 lần nhắc việc
+Given: task T có 2 subtask, 5 bình luận và 1 lần nhắc việc
 When: Host xóa T
-Then: T, cả 2 subtask, cả 5 bình luận, bản tóm tắt và lịch sử nhắc việc đều bị xóa
+Then: T, cả 2 subtask, cả 5 bình luận và lịch sử nhắc việc đều bị xóa
 And: T biến mất khỏi danh sách và khỏi bộ lọc của mọi thành viên
 
 ### AC-006-11: Xóa task giữ ảnh chụp trong báo cáo cũ *(đề xuất)*

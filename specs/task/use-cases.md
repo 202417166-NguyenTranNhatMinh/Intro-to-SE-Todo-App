@@ -3,7 +3,24 @@
 - **Thuộc:** REQ-001
 - **Quy ước:** mục có ghi *(đề xuất)* là hành vi hợp lý nhưng chưa có trong Business Rules, cần nhóm xác nhận. Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
 - **Ngày:** các ví dụ về ngày theo giờ Việt Nam (UTC+7).
-- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task, nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái, bình luận và tóm tắt AI trên mọi task của nhóm.
+- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái và bình luận trên mọi task của nhóm.
+
+| ID | Tên | Actor chính |
+|---|---|---|
+| UC-001 | Đăng nhập và đăng xuất bằng Google | Người dùng |
+| UC-002 | Quản lý task cá nhân | Người dùng |
+| UC-003 | Xem danh sách task (lọc và tìm kiếm chỉ ở nhóm) | Người dùng, Host, Worker |
+| UC-004 | Tạo nhóm và mời thành viên | Host |
+| UC-005 | Trả lời lời mời | Người được mời |
+| UC-006 | Tạo, sửa, xóa và giao task nhóm | Host |
+| UC-007 | Đổi trạng thái task | Chủ task, Host, Worker |
+| UC-008 | Bình luận trên task nhóm | Host, Worker |
+| UC-009 | Tạo task từ văn bản bằng AI | Host |
+| UC-010 | Lập báo cáo tiến độ nhóm | Host |
+| UC-011 | Nhắc việc qua email | Host |
+| UC-012 | Rời nhóm | Thành viên |
+
+---
 
 ## UC-002: Quản lý task cá nhân
 **Liên quan:** US-03 đến US-06 · BR-TASK-01 đến BR-TASK-06
@@ -48,7 +65,7 @@
 - 2a. Người dùng cá nhân bấm nút chuyển cách xem: danh sách sắp xếp lại; hệ thống lưu lựa chọn theo tài khoản và dùng lại ở lần mở sau, kể cả thiết bị khác.
 - 2b. Ở danh sách nhóm, mọi thành viên (Host, Worker) lọc theo trạng thái, deadline, người được giao (theo tên, gồm cả "chưa giao") và tìm theo từ khóa trong tiêu đề. Danh sách cá nhân không có lọc hay tìm kiếm: người dùng chỉ dùng hai cách xem.
 - 3a. Task Done được mở lại (UC-007): task rời phần Done và quay lại phần việc đang làm, đúng vị trí theo cách xem hiện tại (theo thời gian, hoặc theo nhóm mức quan trọng ở danh sách cá nhân).
-- 4a. Sang ngày mới: task đến hạn hôm trước trở thành quá hạn và tự chuyển nhóm.
+- 4a. Khi thời điểm deadline (ngày, giờ và phút) đã qua: task chưa Done trở thành quá hạn và tự chuyển nhóm.
 
 **Exceptions**
 - E1. Danh sách trống: hiển thị trạng thái trống.

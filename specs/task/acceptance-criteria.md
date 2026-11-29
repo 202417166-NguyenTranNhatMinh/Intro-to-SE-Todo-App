@@ -3,7 +3,7 @@
 - **Quy ước mã:** `AC-<UC>-<số>`, ví dụ AC-006-3 thuộc UC-006. Mỗi test tự động nên mang tên AC mà nó bảo vệ.
 - **Ngày trong ví dụ:** hôm nay là 2026-12-01, giờ Việt Nam (UTC+7).
 - **Dấu *(đề xuất)*:** hành vi chưa có trong Business Rules, cần nhóm xác nhận.
-- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task, nhắc việc, lập báo cáo. Mọi thành viên (Host, Worker) xem, lọc, đổi trạng thái, bình luận, tóm tắt AI trên mọi task nhóm.
+- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc, lập báo cáo. Mọi thành viên (Host, Worker) xem, lọc, đổi trạng thái, bình luận trên mọi task nhóm.
 
 ---
 
@@ -73,11 +73,11 @@ When: Host hoặc Worker mở danh sách nhóm
 Then: danh sách luôn theo thời gian, không có nút chuyển cách xem
 And: task không có mức quan trọng
 
-### AC-003-6: Deadline hôm nay chưa quá hạn
-Given: task chưa Done có deadline 2026-12-01
-When: xem vào ngày 2026-12-01
+### AC-003-6: Deadline có giờ và phút
+Given: task chưa Done có deadline 2026-12-01 14:30 (giờ Việt Nam)
+When: xem trước 14:30 ngày 2026-12-01
 Then: task chưa quá hạn
-And: sang ngày 2026-12-02, task quá hạn và tự chuyển nhóm
+And: sau 14:30 cùng ngày, task quá hạn và tự chuyển nhóm
 
 ### AC-003-7: Không có deadline
 Given: task chưa Done không có deadline

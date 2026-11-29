@@ -3,7 +3,24 @@
 - **Thuộc:** REQ-001
 - **Quy ước:** mục có ghi *(đề xuất)* là hành vi hợp lý nhưng chưa có trong Business Rules, cần nhóm xác nhận. Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
 - **Ngày:** các ví dụ về ngày theo giờ Việt Nam (UTC+7).
-- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task, nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái, bình luận và tóm tắt AI trên mọi task của nhóm.
+- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái và bình luận trên mọi task của nhóm.
+
+| ID | Tên | Actor chính |
+|---|---|---|
+| UC-001 | Đăng nhập và đăng xuất bằng Google | Người dùng |
+| UC-002 | Quản lý task cá nhân | Người dùng |
+| UC-003 | Xem danh sách task (lọc và tìm kiếm chỉ ở nhóm) | Người dùng, Host, Worker |
+| UC-004 | Tạo nhóm và mời thành viên | Host |
+| UC-005 | Trả lời lời mời | Người được mời |
+| UC-006 | Tạo, sửa, xóa và giao task nhóm | Host |
+| UC-007 | Đổi trạng thái task | Chủ task, Host, Worker |
+| UC-008 | Bình luận trên task nhóm | Host, Worker |
+| UC-009 | Tạo task từ văn bản bằng AI | Host |
+| UC-010 | Lập báo cáo tiến độ nhóm | Host |
+| UC-011 | Nhắc việc qua email | Host |
+| UC-012 | Rời nhóm | Thành viên |
+
+---
 
 ## UC-004: Tạo nhóm và mời thành viên
 **Liên quan:** US-12 đến US-15 · BR-GRP-01, BR-GRP-06, BR-GRP-08
@@ -50,7 +67,7 @@
 ---
 
 ## UC-006: Tạo, sửa, xóa và giao task nhóm
-**Liên quan:** US-17, US-18 · BR-GRP-02 đến BR-GRP-05, BR-GRP-09, BR-TASK-02
+**Liên quan:** US-17, US-18 · BR-GRP-02 đến BR-GRP-05, BR-GRP-09, BR-GRP-13, BR-TASK-02
 
 **Actor:** Host
 **Trigger:** Bấm "Thêm task" trong nhóm, chọn sửa hoặc xóa task, hoặc bấm "Assign Worker"
@@ -68,8 +85,9 @@
 **Alternative Flows**
 - 6a. Host chọn chính mình: hợp lệ.
 - 6b. Giao lại cho người khác: người được giao cũ bị thay bằng người mới (mỗi task tối đa một người).
+- 1a. Host tạo nhiều task cùng lúc từ biên bản hoặc văn bản phân việc: xem UC-009.
 - 3a. Host sửa task (nội dung, deadline, người được giao) hoặc xóa task.
-- 3b. Xóa task: hệ thống xóa task cùng toàn bộ dữ liệu liên quan: subtask, bình luận, bản tóm tắt trao đổi (BR-AI-05), lịch sử nhắc việc. Ảnh chụp task trong báo cáo tiến độ đã lưu được giữ nguyên *(đề xuất)*.
+- 3b. Xóa task: hệ thống xóa task cùng toàn bộ dữ liệu liên quan: subtask, bình luận, lịch sử nhắc việc. Ảnh chụp task trong báo cáo tiến độ đã lưu được giữ nguyên *(đề xuất)*.
 
 **Exceptions**
 - E1. Người không phải Host tạo, sửa, xóa hoặc giao: từ chối (BR-GRP-02, BR-GRP-04).
@@ -131,6 +149,6 @@
 4. Nhóm biến mất khỏi danh sách nhóm của thành viên và không còn trong danh sách chọn người được giao.
 
 **Exceptions**
-- E1. Host rời nhóm: chưa quy định (xem [Câu hỏi mở](../changes/open-questions.md)).
+- E1. Host rời nhóm: chưa quy định (xem Câu hỏi mở).
 
 ---

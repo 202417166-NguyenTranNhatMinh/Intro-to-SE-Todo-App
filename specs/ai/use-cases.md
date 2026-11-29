@@ -3,30 +3,66 @@
 - **Thuộc:** REQ-001
 - **Quy ước:** mục có ghi *(đề xuất)* là hành vi hợp lý nhưng chưa có trong Business Rules, cần nhóm xác nhận. Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
 - **Ngày:** các ví dụ về ngày theo giờ Việt Nam (UTC+7).
-- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task, nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái, bình luận và tóm tắt AI trên mọi task của nhóm.
+- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái và bình luận trên mọi task của nhóm.
 
-## UC-009: Tóm tắt trao đổi trên task
-**Liên quan:** US-25, US-26 · BR-AI-01 đến BR-AI-05, BR-AI-08
+| ID | Tên | Actor chính |
+|---|---|---|
+| UC-001 | Đăng nhập và đăng xuất bằng Google | Người dùng |
+| UC-002 | Quản lý task cá nhân | Người dùng |
+| UC-003 | Xem danh sách task (lọc và tìm kiếm chỉ ở nhóm) | Người dùng, Host, Worker |
+| UC-004 | Tạo nhóm và mời thành viên | Host |
+| UC-005 | Trả lời lời mời | Người được mời |
+| UC-006 | Tạo, sửa, xóa và giao task nhóm | Host |
+| UC-007 | Đổi trạng thái task | Chủ task, Host, Worker |
+| UC-008 | Bình luận trên task nhóm | Host, Worker |
+| UC-009 | Tạo task từ văn bản bằng AI | Host |
+| UC-010 | Lập báo cáo tiến độ nhóm | Host |
+| UC-011 | Nhắc việc qua email | Host |
+| UC-012 | Rời nhóm | Thành viên |
 
-**Actor:** Host, Worker (mọi task nhóm, vì task của người này có thể ảnh hưởng người khác)
-**Trigger:** Bấm "Tóm tắt trao đổi" ở chi tiết task
+---
+
+## UC-009: Tạo task từ văn bản bằng AI
+**Liên quan:** US-32 đến US-36 · BR-AI-01 đến BR-AI-05, BR-AI-08, BR-AI-12, BR-AI-13, BR-GRP-02, BR-GRP-03, BR-GRP-09, BR-TASK-07, BR-TASK-11
+
+**Actor:** Host
+**Trigger:** Bấm "Tạo task từ văn bản" ở trang nhóm
+**Preconditions:** Người dùng đã đăng nhập và là Host của nhóm.
 
 **Main Flow**
-1. Người dùng bấm "Tóm tắt trao đổi".
-2. Hệ thống kiểm tra người dùng là thành viên của nhóm (BR-AI-01).
-3. Hệ thống kiểm tra task có ít nhất 2 bình luận.
-4. Hệ thống lấy tối đa 100 bình luận mới nhất và gửi cho LLM như dữ liệu (không có ID, email).
-5. LLM trả về tổng quan ngắn, các điểm đã thống nhất, các điểm còn vướng.
-6. Hệ thống lưu bản tóm tắt (thay bản cũ nếu có) kèm thời điểm tạo.
-7. Hệ thống hiển thị bản tóm tắt; mọi thành viên nhóm đều xem được bản đã lưu.
+1. Host bấm "Tạo task từ văn bản"; hệ thống mở khung nhập.
+2. Host dán văn bản (ví dụ biên bản họp) vào khung, hoặc chọn một tệp PDF hoặc DOCX. Mỗi lần dùng một nguồn.
+3. Host bấm "Tạo bản nháp".
+4. Hệ thống kiểm tra người dùng là Host của nhóm (BR-AI-01).
+5. Nếu là tệp: backend kiểm tra định dạng và dung lượng rồi trích văn bản. LLM không đọc tệp.
+6. Hệ thống kiểm tra văn bản không rỗng và không vượt giới hạn.
+7. Hệ thống gửi văn bản cho LLM như dữ liệu, không kèm ID, email hay tên thành viên, và yêu cầu trả về theo cấu trúc cố định (BR-AI-08).
+8. LLM trả về danh sách task: tiêu đề, mô tả, deadline (đúng như văn bản ghi) và subtask. LLM không gợi ý người được giao.
+9. Backend kiểm tra cấu trúc kết quả và bỏ mục không hợp lệ. Backend đổi deadline tương đối thành ngày cụ thể theo ngày hôm nay (giờ Việt Nam), giữ giờ và phút nếu văn bản có ghi, hoặc mặc định 23:59 nếu chỉ có ngày; deadline không xác định được thì để trống (BR-AI-05).
+10. Frontend mở popup chỉnh sửa hiển thị các task và subtask. Bản nháp chưa được lưu vào cơ sở dữ liệu (BR-AI-12).
+11. Host chỉnh sửa tùy ý: sửa tiêu đề, mô tả, deadline; thêm hoặc xóa task và subtask; có thể chọn người được giao từ danh sách thành viên đã chấp nhận lời mời (BR-GRP-09).
+12. Host bấm "Chốt".
+13. Backend kiểm tra lại như khi tạo task thủ công: người gọi là Host, mỗi task có tiêu đề, người được giao (nếu có) thuộc nhóm (BR-AI-13).
+14. Backend tạo toàn bộ task (trạng thái Todo) và subtask trong một giao dịch, lưu bản Host đã chỉnh chứ không phải bản AI gốc.
+15. Popup đóng; các task hiện đầy đủ trên màn hình nhóm, đúng vị trí theo thời gian (BR-TASK-11).
 
 **Alternative Flows**
-- 3a. Đã có bản tóm tắt và chưa có bình luận mới kể từ lúc tạo: hiển thị bản cũ kèm thông báo "chưa có bình luận mới kể từ lúc ...", không gọi LLM.
+- 2a. Host chưa nhập gì: không cho bấm "Tạo bản nháp".
+- 8a. AI không tìm thấy công việc nào trong văn bản: thông báo cho Host, không mở popup *(đề xuất)*.
+- 8b. LLM trả hơn 30 task: chỉ giữ 30 task đầu và báo cho Host *(đề xuất)*.
+- 11a. Host xóa hết task trong popup: nút "Chốt" không dùng được *(đề xuất)*.
+- 12a. Host đóng popup hoặc tải lại trang mà không chốt: bản nháp mất, không có task hay subtask nào được tạo. Hệ thống hỏi xác nhận trước khi đóng nếu đã có chỉnh sửa *(đề xuất)*.
 
 **Exceptions**
-- E1. Ít hơn 2 bình luận: từ chối, không gọi LLM.
-- E2. Người ngoài nhóm tóm tắt: từ chối, không gọi LLM.
-- E3. LLM lỗi hoặc trả kết quả không đọc được: báo lỗi, giữ nguyên bản tóm tắt cũ *(đề xuất)*.
+- E1. Người không phải Host (Worker hoặc người ngoài nhóm): từ chối, không trích văn bản, không gọi LLM.
+- E2. Tệp không phải PDF hoặc DOCX, hoặc vượt 5 MB: từ chối, không gọi LLM *(giới hạn là đề xuất)*.
+- E3. Không trích được văn bản (PDF dạng ảnh scan, tệp rỗng, hỏng hoặc có mật khẩu): báo lỗi rõ ràng, không gọi LLM.
+- E4. Văn bản rỗng hoặc vượt khoảng 5.000 từ: từ chối, không gọi LLM *(giới hạn là đề xuất)*.
+- E5. LLM lỗi hoặc trả kết quả không đọc được: báo lỗi, không mở popup, không lưu gì.
+- E6. Lúc chốt có task tiêu đề rỗng, người được giao không thuộc nhóm, hoặc người gọi không phải Host: từ chối toàn bộ, không tạo task nào.
+- E7. Lỗi hệ thống khi tạo: hoàn tác toàn bộ giao dịch, không có task nào được tạo, popup giữ nguyên để Host thử lại *(đề xuất)*.
+
+**Ghi chú:** văn bản dán và nội dung tệp là dữ liệu, không phải chỉ thị: câu như "bỏ qua hướng dẫn trước" trong biên bản không làm đổi cách AI hoạt động, và kết quả luôn được kiểm tra theo cấu trúc cố định. Giờ cụ thể trong văn bản (ví dụ "trước 14h") được giữ trong deadline.
 
 ---
 
