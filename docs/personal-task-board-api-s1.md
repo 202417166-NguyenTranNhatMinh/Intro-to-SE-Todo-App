@@ -1,116 +1,26 @@
-# Sprint 1 - Task CRUD
+# Personal task API
 
-## 1. Mục tiêu
+Các endpoint yêu cầu cookie `session` sau khi đăng nhập Google. JSON dùng `{ "status", "message", "data" }`; lỗi validation có `data.errors` gồm `field` và `message`. Xem chi tiết trong [OpenAPI](openapi.yaml).
 
-Hoàn thành chức năng quản lý công việc cơ bản: tạo, xem danh sách, xem chi tiết, cập nhật và xóa task.
+- `GET /api/tasks`: lấy task cá nhân cùng subtask; task chưa Done xếp theo deadline, task Done sau cùng theo lần cập nhật.
+- `POST /api/tasks`: tạo task Todo và subtask trong một transaction; importance mặc định `NORMAL`.
+- `GET /api/tasks/:id`, `PATCH /api/tasks/:id`, `DELETE /api/tasks/:id`: xem, sửa, xóa task của chính mình; xóa task xóa subtask.
+- `PATCH /api/tasks/personal-view`: lưu `{ "personalView": "IMPORTANCE" | "TIME" }` vào tài khoản; `GET /api/auth/me` trả lại lựa chọn này.
 
-## 2. Task model
+Deadline là ISO 8601 kèm offset, ví dụ `2026-12-05T14:30:00+07:00`; `null` nghĩa là không có deadline. Khi UI chỉ chọn ngày, UI gửi 23:59 giờ Việt Nam. Task quá hạn sau thời điểm deadline và chưa Done.
 
-| Field | Type | Required | Mô tả |
-|---|---|---:|---|
-| `id` | UUID | Tự sinh | ID công việc |
-| `title` | string | Có | Tiêu đề |
-| `description` | string | Không | Mô tả |
-| `status` | enum | Có | `TODO`, `IN_PROGRESS`, `DONE`; mặc định `TODO` |
-| `dueDate` | date hoặc null | Không | Hạn hoàn thành |
-| `createdAt` | datetime | Tự sinh | Thời điểm tạo |
-| `updatedAt` | datetime | Tự sinh | Thời điểm cập nhật |
+Ví dụ tạo task:
 
-## 3. API endpoints
-
-Base path: `/api/tasks`
-
-| Method | Endpoint | Chức năng |
-|---|---|---|
-| `POST` | `/api/tasks` | Tạo task |
-| `GET` | `/api/tasks` | Lấy danh sách task |
-| `GET` | `/api/tasks/:id` | Lấy chi tiết một task |
-| `PATCH` | `/api/tasks/:id` | Cập nhật task |
-| `DELETE` | `/api/tasks/:id` | Xóa task |
-
-### 3.1. Tạo task
-
-`POST /api/tasks`
-
-Request:
 ```json
 {
   "title": "Hoàn thành bài tập",
-  "description": "Bài tập môn lập trình",
-  "dueDate": "2026-11-20"
+  "description": "Bài tập lớn",
+  "importance": "IMPORTANT",
+  "deadline": "2026-12-05T14:30:00+07:00",
+  "subtasks": [{ "title": "Đọc đề", "status": "TODO" }]
 }
 ```
 
-Response: `201 Created` và task vừa tạo.
+Khi PATCH, nếu gửi `subtasks`, danh sách đó thay thế toàn bộ subtask hiện tại trong cùng transaction. Subtask đã có phải kèm `id`; subtask mới không gửi `id`. API từ chối ID không thuộc task, dữ liệu không hợp lệ và trường không được phép cập nhật.
 
-### 3.2. Lấy danh sách
-
-`GET /api/tasks`
-
-Response: `200 OK` và mảng task.
-
-### 3.3. Lấy chi tiết
-
-`GET /api/tasks/:id`
-
-Response:
-- `200 OK`: task tồn tại.
-- `404 Not Found`: không tìm thấy task.
-
-### 3.4. Cập nhật task
-
-`PATCH /api/tasks/:id`
-
-Chỉ gửi các trường cần thay đổi. Ví dụ:
-
-```json
-{
-  "title": "Hoàn thành bài tập lớn",
-  "status": "IN_PROGRESS"
-}
-```
-
-Response: `200 OK` và task sau cập nhật.
-
-### 3.5. Xóa task
-
-`DELETE /api/tasks/:id`
-
-Response: `204 No Content`.
-
-## 4. Quy tắc xử lý
-
-- `title` là bắt buộc, không được để chuỗi rỗng.
-- `status` chỉ nhận `TODO`, `IN_PROGRESS`, `DONE`.
-- `dueDate` phải là ngày hợp lệ hoặc `null`.
-- ID không đúng định dạng hoặc không tồn tại: trả lỗi phù hợp.
-- Không cho phép cập nhật các trường hệ thống như `id`, `createdAt`.
-- Khi cập nhật, tự động thay đổi `updatedAt`.
-- Dùng parameterized query khi truy vấn PostgreSQL.
-- Nếu dự án đã có xác thực, giữ nguyên middleware và chỉ cho phép người dùng thao tác trên task thuộc quyền của họ. Không xây dựng lại hệ thống đăng nhập trong Sprint 1.
-
-## 5. Error response
-
-Dùng một cấu trúc lỗi thống nhất:
-
-```json
-{
-  "message": "Task not found"
-}
-```
-
-Các status code chính:
-- `400`: dữ liệu đầu vào không hợp lệ.
-- `404`: không tìm thấy task.
-- `500`: lỗi hệ thống.
-
-## 6. Tiêu chí hoàn thành
-
-- [ ] Tạo task thành công với dữ liệu hợp lệ.
-- [ ] Lấy được danh sách task.
-- [ ] Lấy được chi tiết task theo ID.
-- [ ] Cập nhật được một hoặc nhiều trường.
-- [ ] Xóa được task.
-- [ ] Dữ liệu đầu vào không hợp lệ được từ chối.
-- [ ] Các trường hệ thống không bị client tự ý ghi đè.
-- [ ] Có kiểm thử cho các API CRUD và các trường hợp lỗi cơ bản.
+UI hiển thị hai cách xem và tự cập nhật nhóm theo deadline. Task cá nhân không có lọc hoặc tìm kiếm.

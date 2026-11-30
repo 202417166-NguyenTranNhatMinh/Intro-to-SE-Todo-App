@@ -47,27 +47,16 @@ const TIME_GROUPS: {
   key: TimeGroupKey;
   label: string;
   dotTone: "overdue" | "today";
-}[] = [
-  {
-    key: "overdue",
-    label: "Overdue",
-    dotTone: "overdue",
-  },
-  {
-    key: "not_overdue",
-    label: "Not Overdue",
-    dotTone: "today",
-  },
-];
+}[] = [{ key: "all", label: "Open Tasks", dotTone: "today" }];
 
 const HOURS_24 = Array.from({ length: 24 }, (_, i) =>
-  String(i).padStart(2, "0")
+  String(i).padStart(2, "0"),
 );
 const MINUTES_60 = Array.from({ length: 60 }, (_, i) =>
-  String(i).padStart(2, "0")
+  String(i).padStart(2, "0"),
 );
 
-export function PersonalPage() {
+export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
   const {
     tasks,
     organizedLists,
@@ -269,6 +258,9 @@ export function PersonalPage() {
             </ul>
           </nav>
 
+          <button type="button" className="pf-nav-item" onClick={onSignOut}>
+            Sign out
+          </button>
           <nav className="pf-nav-group" aria-label="General">
             <p className="pf-nav-label">General</p>
             <ul className="pf-nav-list">
@@ -350,8 +342,8 @@ export function PersonalPage() {
                 {formatHeroDateHeading()}
               </h1>
               <p className="pf-hero__subtitle">
-                {stats.todayTotal} tasks due today · {stats.overdue} overdue items
-                need attention.
+                {stats.todayTotal} tasks due today · {stats.overdue} overdue
+                items need attention.
               </p>
             </div>
           </section>
@@ -377,14 +369,18 @@ export function PersonalPage() {
           <section className="pf-stats-grid" aria-label="Task Statistics">
             <article className="pf-stat-card">
               <div className="pf-stat-card__top">
-                <span className="pf-stat-card__label">Completed Today</span>
+                <span className="pf-stat-card__label">Due Today Completed</span>
                 <span className="pf-stat-card__icon" aria-hidden="true">
                   ✓
                 </span>
               </div>
               <div className="pf-stat-card__value-row">
-                <span className="pf-stat-card__value">{stats.todayCompleted}</span>
-                <span className="pf-stat-card__sub">/ {stats.todayTotal} done</span>
+                <span className="pf-stat-card__value">
+                  {stats.todayCompleted}
+                </span>
+                <span className="pf-stat-card__sub">
+                  / {stats.todayTotal} done
+                </span>
                 <span className="pf-stat-card__badge">{todayPercent}%</span>
               </div>
               <div className="pf-progress-track">
@@ -442,7 +438,10 @@ export function PersonalPage() {
               </div>
               <div className="pf-stat-card__value-row">
                 <span className="pf-stat-card__value">{stats.overdue}</span>
-                <span className="pf-stat-card__sub" style={{ color: "#dc2626" }}>
+                <span
+                  className="pf-stat-card__sub"
+                  style={{ color: "#dc2626" }}
+                >
                   Critical items
                 </span>
               </div>
@@ -509,9 +508,7 @@ export function PersonalPage() {
 
           {status === "ready" && tasks.length === 0 && (
             <div className="pf-state-box">
-              <p>
-                No personal tasks yet.
-              </p>
+              <p>No personal tasks yet.</p>
             </div>
           )}
 
@@ -723,9 +720,7 @@ function TaskCardRow({
 
   return (
     <article
-      className={`pf-task-card ${
-        isCompleted ? "pf-task-card--completed" : ""
-      }`}
+      className={`pf-task-card ${isCompleted ? "pf-task-card--completed" : ""}`}
     >
       <button
         type="button"
@@ -755,9 +750,7 @@ function TaskCardRow({
 
       <div className="pf-task-body">
         <h3 className="pf-task-title">{task.title}</h3>
-        {task.description && (
-          <p className="pf-task-desc">{task.description}</p>
-        )}
+        {task.description && <p className="pf-task-desc">{task.description}</p>}
 
         <div className="pf-task-meta">
           {/* UC-007: Chọn trực tiếp Todo / In progress / Done (kể cả mở lại task Done) */}
@@ -887,28 +880,28 @@ interface TaskFormModalProps {
 function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalProps) {
   const [title, setTitle] = useState(initialTask?.title ?? "");
   const [description, setDescription] = useState(
-    initialTask?.description ?? ""
+    initialTask?.description ?? "",
   );
   const [importance, setImportance] = useState<TaskImportance>(
-    initialTask?.importance ?? "normal"
+    initialTask?.importance ?? "normal",
   );
   const [taskStatus, setTaskStatus] = useState<TaskStatus>(
-    initialTask?.status ?? "todo"
+    initialTask?.status ?? "todo",
   );
   const [dueDate, setDueDate] = useState<string>(
-    initialTask ? initialTask.dueDate ?? "" : getTodayDateString()
+    initialTask ? (initialTask.dueDate ?? "") : getTodayDateString(),
   );
 
   const initialParts = (initialTask?.dueTime ?? "").split(":");
   const [dueHour, setDueHour] = useState<string>(
-    initialParts.length === 2 ? initialParts[0] : ""
+    initialParts.length === 2 ? initialParts[0] : "",
   );
   const [dueMinute, setDueMinute] = useState<string>(
-    initialParts.length === 2 ? initialParts[1] : ""
+    initialParts.length === 2 ? initialParts[1] : "",
   );
 
   const [subtasks, setSubtasks] = useState<SubtaskItem[]>(
-    initialTask?.subtasks ?? []
+    initialTask?.subtasks ?? [],
   );
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
 
@@ -1044,6 +1037,7 @@ function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalProps) {
                 </label>
                 <select
                   id="task-status-select"
+                  disabled={!initialTask}
                   className="pf-form-select"
                   value={taskStatus}
                   onChange={(e) => setTaskStatus(e.target.value as TaskStatus)}

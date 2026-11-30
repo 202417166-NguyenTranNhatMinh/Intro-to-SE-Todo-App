@@ -89,7 +89,8 @@ paths:
           type: string
       responses:
         '302':
-          description: Redirect to frontend; sets session cookie on success
+          description: Redirect to /personal on success and set session cookie; invalid state redirects to landing
+            page.
         '500':
           description: Error
           content:
@@ -180,7 +181,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /api/tasks:
     get:
-      summary: List own tasks
+      summary: List own personal tasks (active first by deadline; done by last update)
       security:
       - sessionCookie: []
       responses:
@@ -228,7 +229,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
-      summary: Create a task
+      summary: Create personal task and subtasks atomically; status is TODO
       security:
       - sessionCookie: []
       requestBody:
@@ -416,6 +417,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/tasks/personal-view:
+    patch:
+      summary: Save personal view preference
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - personalView
+              properties:
+                personalView: &id001
+                  type: string
+                  enum:
+                  - IMPORTANCE
+                  - TIME
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                - message
+                - data
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    required:
+                    - personalView
+                    properties:
+                      personalView: *id001
+        '400': &id002
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401': *id002
+        '500': *id002
 components:
   securitySchemes:
     sessionCookie:
@@ -437,89 +488,101 @@ components:
         avatarUrl:
           type: string
           nullable: true
+        personalView:
+          type: string
+          enum:
+          - IMPORTANCE
+          - TIME
       required:
       - id
       - email
       - displayName
       - avatarUrl
+      - personalView
     Task:
       type: object
+      required:
+      - id
+      - title
+      - description
+      - status
+      - importance
+      - deadline
+      - isOverdue
+      - createdAt
+      - updatedAt
+      - subtasks
       properties:
-        title:
-          type: string
-          minLength: 1
-        description:
-          type: string
-          nullable: true
-        status:
-          type: string
-          enum:
-          - TODO
-          - IN_PROGRESS
-          - DONE
-        dueDate:
-          type: string
-          format: date
-          nullable: true
         id:
           type: string
           format: uuid
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status: &id009
+          type: string
+          enum: &id010
+          - TODO
+          - IN_PROGRESS
+          - DONE
+        importance: &id007
+          type: string
+          enum: &id003
+          - NORMAL
+          - IMPORTANT
+        deadline: &id004
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO 8601 datetime with timezone offset; null means no deadline.
+        isOverdue:
+          type: boolean
         createdAt:
           type: string
           format: date-time
         updatedAt:
           type: string
           format: date-time
-      required:
-      - id
-      - title
-      - description
-      - status
-      - dueDate
-      - createdAt
-      - updatedAt
+        subtasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subtask'
     CreateTaskRequest:
       type: object
-      properties:
-        title:
-          type: string
-          minLength: 1
-        description:
-          type: string
-          nullable: true
-        status:
-          type: string
-          enum:
-          - TODO
-          - IN_PROGRESS
-          - DONE
-        dueDate:
-          type: string
-          format: date
-          nullable: true
+      additionalProperties: false
       required:
       - title
-    UpdateTaskRequest:
-      type: object
       properties:
-        title:
+        title: &id005
           type: string
           minLength: 1
-        description:
+        description: &id006
           type: string
           nullable: true
-        status:
+        importance:
           type: string
-          enum:
-          - TODO
-          - IN_PROGRESS
-          - DONE
-        dueDate:
-          type: string
-          format: date
-          nullable: true
-      minProperties: 1
+          enum: *id003
+          default: NORMAL
+        deadline: *id004
+        subtasks: &id008
+          type: array
+          items:
+            $ref: '#/components/schemas/SubtaskInput'
+    UpdateTaskRequest:
+      type: object
       additionalProperties: false
+      minProperties: 1
+      properties:
+        title: *id005
+        description: *id006
+        importance: *id007
+        deadline: *id004
+        subtasks: *id008
+        status: *id009
+      description: If subtasks is supplied it replaces the full subtask list atomically; existing items must have
+        IDs.
     ErrorResponse:
       type: object
       properties:
@@ -534,3 +597,33 @@ components:
       - status
       - message
       - data
+    SubtaskInput:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Existing subtask ID when updating.
+        title:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum: *id010
+          default: TODO
+    Subtask:
+      type: object
+      required:
+      - id
+      - title
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        status: *id009

@@ -16,11 +16,18 @@ export function useAuth() {
 
     try {
       const user = await getCurrentUser();
-      setState(user ? { status: "authenticated", user } : { status: "unauthenticated" });
+      setState(
+        user
+          ? { status: "authenticated", user }
+          : { status: "unauthenticated" },
+      );
     } catch (error) {
       setState({
         status: "error",
-        message: error instanceof Error ? error.message : "Could not load your account.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Could not load your account.",
       });
     }
   }, []);

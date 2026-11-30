@@ -8,12 +8,13 @@ export type ImportanceGroupKey =
   | "normal_overdue"
   | "normal_not_overdue";
 
-export type TimeGroupKey = "overdue" | "not_overdue";
+export type TimeGroupKey = "all";
 
 export interface SubtaskItem {
   id: string;
   title: string;
   completed: boolean;
+  status?: TaskStatus;
 }
 
 export interface TaskItem {

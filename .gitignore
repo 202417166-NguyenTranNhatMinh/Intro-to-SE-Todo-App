@@ -3,3 +3,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 /backend/tests/
+!/backend/tests/
+/backend/tests/*
+!/backend/tests/personalIntegration.test.ts

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import { env } from "../config/env";
+import { currentUserResponseSchema } from "../contracts/auth";
 import { AppError } from "../utils/AppError";
 import { sendSuccess } from "../utils/response";
 import {
@@ -52,7 +53,7 @@ export async function googleCallback(
       path: "/",
     });
 
-    return res.redirect(`${env.frontendUrl}/login`);
+    return res.redirect(`${env.frontendUrl}/personal`);
   } catch (error) {
     next(error);
   }
@@ -70,7 +71,13 @@ export async function getCurrentUser(
       throw AppError.unauthorized("User no longer exists");
     }
 
-    return sendSuccess(res, { user });
+    return sendSuccess(
+      res,
+      { user },
+      "Success",
+      200,
+      currentUserResponseSchema,
+    );
   } catch (error) {
     next(error);
   }
