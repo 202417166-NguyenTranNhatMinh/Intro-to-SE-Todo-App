@@ -24,7 +24,8 @@ export async function upsertGoogleUser(user: GoogleUser): Promise<AppUser> {
         id,
         email,
         display_name AS "displayName",
-        avatar_url AS "avatarUrl";
+        avatar_url AS "avatarUrl",
+        personal_view AS "personalView";
     `,
     [user.googleId, user.email, user.displayName, user.avatarUrl],
   );
@@ -39,7 +40,8 @@ export async function findUserById(id: string): Promise<AppUser | null> {
         id,
         email,
         display_name AS "displayName",
-        avatar_url AS "avatarUrl"
+        avatar_url AS "avatarUrl",
+        personal_view AS "personalView"
       FROM users
       WHERE id = $1
     `,

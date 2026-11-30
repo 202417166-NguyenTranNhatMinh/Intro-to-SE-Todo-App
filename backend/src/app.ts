@@ -1,8 +1,4 @@
-import express, {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
+import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
@@ -11,6 +7,7 @@ import { env } from "./config/env";
 import authRoutes from "./routes/authRoutes";
 import taskRoutes from "./routes/taskRoutes";
 import { AppError } from "./utils/AppError";
+import { healthResponseSchema } from "./contracts/health";
 import { sendSuccess } from "./utils/response";
 
 const app = express();
@@ -30,7 +27,16 @@ app.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const result = await pool.query("SELECT NOW()");
-      sendSuccess(res, { status: "ok", dbTime: result.rows[0].now });
+      sendSuccess(
+        res,
+        {
+          status: "ok" as const,
+          dbTime: (result.rows[0].now as Date).toISOString(),
+        },
+        "Success",
+        200,
+        healthResponseSchema,
+      );
     } catch (error) {
       next(error);
     }
@@ -44,9 +50,16 @@ app.use((_req, _res, next) => next(AppError.notFound("Endpoint not found")));
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   const malformedJson = err instanceof SyntaxError && "body" in err;
-  const error = err instanceof AppError ? err : malformedJson ? AppError.badRequest("Invalid JSON body") : new AppError(500, "Internal server error");
+  const error =
+    err instanceof AppError
+      ? err
+      : malformedJson
+        ? AppError.badRequest("Invalid JSON body")
+        : new AppError(500, "Internal server error");
   if (error.status >= 500) console.error(err);
-  res.status(error.status).json({ status: error.status, message: error.message, data: error.data });
+  res
+    .status(error.status)
+    .json({ status: error.status, message: error.message, data: error.data });
 });
 
 export default app;

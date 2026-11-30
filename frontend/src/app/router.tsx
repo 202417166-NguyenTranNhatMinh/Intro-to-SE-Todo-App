@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { LandingPage } from "../pages/LandingPage";
 import { LoginPage } from "../pages/LoginPage";
-import { PersonalPage } from "../pages/PersonalPage";
+import { ProtectedRoute } from "./ProtectedRoute";
 
 export function AppRouter() {
   return (
@@ -9,7 +9,7 @@ export function AppRouter() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/personal" element={<PersonalPage />} />
+        <Route path="/personal" element={<ProtectedRoute />} />
       </Routes>
     </BrowserRouter>
   );

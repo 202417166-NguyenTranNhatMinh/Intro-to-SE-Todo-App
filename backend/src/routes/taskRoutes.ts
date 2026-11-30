@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import {
@@ -7,6 +6,7 @@ import {
   getTaskById,
   patchTask,
   deleteTask,
+  patchPersonalView,
 } from "../controllers/taskController";
 
 import { requireAuth } from "../middlewares/requireAuth";
@@ -18,6 +18,8 @@ router.post("/", requireAuth, createTask);
 
 // 2. Lấy danh sách Task
 router.get("/", requireAuth, getTasks);
+
+router.patch("/personal-view", requireAuth, patchPersonalView);
 
 // 3. Lấy chi tiết Task theo ID
 router.get("/:id", requireAuth, getTaskById);

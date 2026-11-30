@@ -130,7 +130,7 @@ Open the URL it prints (usually `http://localhost:5173`). Requests to `/api` are
 
 ## Database migrations
 
-From `backend/`, run `npm run db:migrate` after setting `DATABASE_URL` in `.env`. The runner reads numbered `.sql` files in `backend/db/migrations/` in filename order. It records each applied filename and SHA-256 checksum in `schema_migrations`; rerunning skips applied files and stops if an applied file has changed. Each migration runs in a transaction, and a PostgreSQL advisory lock prevents concurrent runners. Add a new numbered file for each schema change; do not edit applied migrations. SQL files must be compatible with running in a transaction.
+From `backend/`, run `npm run db:migrate` after setting `DATABASE_URL` in `.env`. The runner reads numbered `.sql` files in `backend/db/migrations/` in filename order. It records each applied filename and SHA-256 checksum in `schema_migrations`; rerunning skips applied files and stops if an applied file has changed. The runner also recognizes the exact old and reformatted checksums for migrations 002–004, so databases created before the formatting update remain compatible. Each migration runs in a transaction, and a PostgreSQL advisory lock prevents concurrent runners. Add a new numbered file for each schema change; do not edit applied migrations. SQL files must be compatible with running in a transaction.
 
 For an existing local database where SQL was applied manually, first compare the actual schema against each migration file. Only after verifying that a file was fully applied, record it without executing its SQL, for example:
 
@@ -148,3 +148,16 @@ Backend request and response types are in `backend/src/contracts/`. The current 
 JSON success and error responses use `{ "status": 200, "message": "Success", "data": ... }`; `status` matches the HTTP status. Errors use the same shape with an appropriate status and normally `data: null`. Unexpected errors return a generic 500 message. Google OAuth endpoints redirect, and successful task deletion and logout return HTTP 204 without a body. The task API remains authenticated and scoped to the current user.
 
 This response envelope changes the previous task and health JSON response format; clients must read the payload from `data` (the frontend auth client has been updated).
+
+## Personal tasks
+
+After signing in with Google, the app opens `/personal`. The API stores personal task importance, deadlines, subtasks, and the account's selected view in PostgreSQL. Run `npm run db:migrate` in `backend` to apply migration 003 to existing databases; no reset is required. Legacy date-only deadlines are converted to 23:59 in Vietnam time and completed subtasks retain their state. Migration 004 removes legacy task priority tags, positions and AI notes, along with the obsolete subtask completion and position columns; any data in those removed fields is deleted. Subtask statuses are preserved by migration 003. Existing frontend-only localStorage data is not automatically imported.
+
+To run the PostgreSQL integration test, configure `backend/.env` and run from `backend`:
+
+```powershell
+$env:RUN_DB_INTEGRATION = "1"
+npm test
+```
+
+The integration test creates a randomly named temporary schema and removes it afterwards; it requires permission to create schemas. Normal `npm test` skips this database test.

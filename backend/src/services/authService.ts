@@ -43,11 +43,10 @@ export async function signInWithGoogleCode(code: string) {
     avatarUrl: payload.picture ?? null,
   });
 
-  const sessionToken = jwt.sign(
-    { userId: user.id },
-    env.jwtSecret,
-    { expiresIn: "7d" },
-  );
+  const sessionToken = jwt.sign({}, env.jwtSecret, {
+    subject: user.id,
+    expiresIn: "7d",
+  });
 
   return { user, sessionToken };
 }

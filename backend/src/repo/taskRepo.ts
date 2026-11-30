@@ -1,238 +1,167 @@
-
 import { pool } from "../config/db";
-import type { TaskStatus, TaskResponse } from "../contracts/task";
+import { PoolClient } from "pg";
+import { AppError } from "../utils/AppError";
+import type {
+  CreateTaskRequest,
+  UpdateTaskRequest,
+  TaskResponse,
+  PersonalView,
+} from "../contracts/task";
 
-// Kiểu dữ liệu Task trả về cho API Sprint 1
-export type Task = Omit<TaskResponse, "createdAt" | "updatedAt"> & { createdAt: Date; updatedAt: Date };
-
-// Dữ liệu đầu vào để tạo Task
-export type CreateTaskInput = {
-  userId: string;
-  title: string;
-  description: string | null;
-  status: TaskStatus;
-  dueDate: string | null;
+type DbTask = Omit<TaskResponse, "deadline" | "createdAt" | "updatedAt"> & {
+  deadline: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
 };
-
-// Tạo Task mới trong PostgreSQL
-export async function insertTask(
-  input: CreateTaskInput
-): Promise<Task> {
-  const result = await pool.query<Task>(
-    `
-    INSERT INTO tasks (
-      owner_user_id,
-      title,
-      description,
-      status,
-      due_at,
-      position
-    )
-    SELECT
-      $1::uuid,
-      $2::text,
-      $3::text,
-      $4::task_status,
-
-      -- Chuyển dueDate sang TIMESTAMPTZ
-      CASE
-        WHEN $5::text IS NULL THEN NULL
-        ELSE (
-          $5::date::timestamp
-          AT TIME ZONE 'Asia/Ho_Chi_Minh'
-        )
-      END,
-
-      -- Đưa Task mới vào cuối danh sách của User
-      COALESCE(
-        (
-          SELECT MAX(t.position) + 1
-          FROM tasks t
-          WHERE t.owner_user_id = $1::uuid
-        ),
-        1
-      )
-
-    RETURNING
-      id,
-      title,
-      description,
-      status,
-
-      -- Trả dueDate về dạng YYYY-MM-DD
-      TO_CHAR(
-        due_at AT TIME ZONE 'Asia/Ho_Chi_Minh',
-        'YYYY-MM-DD'
-      ) AS "dueDate",
-
-      created_at AS "createdAt",
-      updated_at AS "updatedAt"
-    `,
-    [
-      input.userId,
-      input.title,
-      input.description,
-      input.status,
-      input.dueDate,
-    ]
-  );
-
-  return result.rows[0];
+const selection = `SELECT t.id, t.title, t.description, t.status, t.importance, t.due_at AS deadline,
+  (t.status <> 'DONE' AND t.due_at IS NOT NULL AND t.due_at < NOW()) AS "isOverdue",
+  t.created_at AS "createdAt", t.updated_at AS "updatedAt",
+  COALESCE((SELECT json_agg(json_build_object('id', s.id, 'title', s.title, 'status', s.status) ORDER BY s.created_at, s.id) FROM subtasks s WHERE s.task_id=t.id), '[]'::json) AS subtasks
+  FROM tasks t`;
+function map(row: DbTask): TaskResponse {
+  return {
+    ...row,
+    deadline: row.deadline?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
 }
-export async function findTasksByUser(
-  userId: string
-): Promise<Task[]> {
-  const result = await pool.query<Task>(
-    `
-    SELECT
-      id,
-      title,
-      description,
-      status,
-      TO_CHAR(
-        due_at AT TIME ZONE 'Asia/Ho_Chi_Minh',
-        'YYYY-MM-DD'
-      ) AS "dueDate",
-      created_at AS "createdAt",
-      updated_at AS "updatedAt"
-    FROM tasks
-    WHERE owner_user_id = $1
-    ORDER BY position ASC, created_at ASC, id ASC
-    `,
-    [userId]
+async function get(client: PoolClient, id: string, userId: string) {
+  const result = await client.query<DbTask>(
+    `${selection} WHERE t.id=$1 AND t.owner_user_id=$2`,
+    [id, userId],
   );
-
-  return result.rows;
+  return result.rows[0] ? map(result.rows[0]) : null;
 }
-
-export async function findTaskByIdForUser(
+async function replaceSubtasks(
+  client: PoolClient,
   taskId: string,
-  userId: string
-): Promise<Task | null> {
-  const result = await pool.query<Task>(
-    `
-    SELECT
-      id,
-      title,
-      description,
-      status,
-      TO_CHAR(
-        due_at AT TIME ZONE 'Asia/Ho_Chi_Minh',
-        'YYYY-MM-DD'
-      ) AS "dueDate",
-      created_at AS "createdAt",
-      updated_at AS "updatedAt"
-    FROM tasks
-    WHERE id = $1
-      AND owner_user_id = $2
-    `,
-    [taskId, userId]
-  );
-
-  return result.rows[0] ?? null;
-}
-
-export type UpdateTaskInput = {
-  title?: string;
-  description?: string | null;
-  status?: TaskStatus;
-  dueDate?: string | null;
-};
-
-export async function updateTaskForUser(
-  taskId: string,
-  userId: string,
-  updates: UpdateTaskInput
-): Promise<Task | null> {
-  const setClauses: string[] = [];
-  const values: unknown[] = [];
-
-  // Chỉ cập nhật title nếu được cung cấp
-  if (updates.title !== undefined) {
-    values.push(updates.title);
-    setClauses.push(`title = $${values.length}`);
-  }
-
-  // Cập nhật description, cho phép null
-  if (updates.description !== undefined) {
-    values.push(updates.description);
-    setClauses.push(`description = $${values.length}`);
-  }
-
-  // Cập nhật status
-  if (updates.status !== undefined) {
-    values.push(updates.status);
-    setClauses.push(
-      `status = $${values.length}::task_status`
+  items: NonNullable<UpdateTaskRequest["subtasks"]>,
+) {
+  const ids = items.flatMap((item) => (item.id ? [item.id] : []));
+  if (new Set(ids).size !== ids.length)
+    throw AppError.badRequest("Duplicate subtask ID");
+  if (ids.length) {
+    const found = await client.query(
+      "SELECT id FROM subtasks WHERE task_id=$1 AND id = ANY($2::uuid[])",
+      [taskId, ids],
     );
+    if (found.rowCount !== ids.length)
+      throw AppError.badRequest("Invalid subtask ID");
   }
-
-  // Cập nhật deadline theo ERD mới
-  if (updates.dueDate !== undefined) {
-    values.push(updates.dueDate);
-    const param = `$${values.length}`;
-
-    setClauses.push(`
-      due_at = CASE
-        WHEN ${param}::text IS NULL THEN NULL
-        ELSE (
-          ${param}::date::timestamp
-          AT TIME ZONE 'Asia/Ho_Chi_Minh'
-        )
-      END
-    `);
-  }
-
-  // Không cho phép câu lệnh UPDATE rỗng
-  if (setClauses.length === 0) {
-    throw new Error("No fields to update");
-  }
-
-  // Tự cập nhật thời gian chỉnh sửa
-  setClauses.push("updated_at = NOW()");
-
-  values.push(taskId, userId);
-
-  const taskIdParam = `$${values.length - 1}`;
-  const userIdParam = `$${values.length}`;
-
-  const result = await pool.query<Task>(
-    `
-    UPDATE tasks
-    SET ${setClauses.join(", ")}
-    WHERE id = ${taskIdParam}::uuid
-      AND owner_user_id = ${userIdParam}::uuid
-    RETURNING
-      id,
-      title,
-      description,
-      status,
-      TO_CHAR(
-        due_at AT TIME ZONE 'Asia/Ho_Chi_Minh',
-        'YYYY-MM-DD'
-      ) AS "dueDate",
-      created_at AS "createdAt",
-      updated_at AS "updatedAt"
-    `,
-    values
+  await client.query(
+    "DELETE FROM subtasks WHERE task_id=$1 AND NOT (id = ANY($2::uuid[]))",
+    [taskId, ids],
   );
-
-  return result.rows[0] ?? null;
+  for (const item of items) {
+    if (item.id)
+      await client.query(
+        "UPDATE subtasks SET title=$1, status=$2, updated_at=NOW() WHERE id=$3 AND task_id=$4",
+        [item.title, item.status, item.id, taskId],
+      );
+    else
+      await client.query(
+        "INSERT INTO subtasks (task_id,title,status) VALUES ($1,$2,$3)",
+        [taskId, item.title, item.status],
+      );
+  }
 }
-
-export async function deleteTaskForUser(
-  taskId: string,
-  userId: string
-): Promise<boolean> {
-  const result = await pool.query(
-    `
-    DELETE FROM tasks
-    WHERE id = $1::uuid
-      AND owner_user_id = $2::uuid
-    RETURNING id
-    `,
-    [taskId, userId]
+async function transaction<T>(
+  fn: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+export async function listTasks(userId: string): Promise<TaskResponse[]> {
+  const result = await pool.query<DbTask>(
+    `${selection} WHERE t.owner_user_id=$1 ORDER BY CASE WHEN t.status='DONE' THEN 1 ELSE 0 END, CASE WHEN t.status='DONE' THEN t.updated_at END DESC, CASE WHEN t.status<>'DONE' THEN t.due_at END ASC NULLS LAST, t.created_at ASC, t.id ASC`,
+    [userId],
   );
-
-  return (result.rowCount ?? 0) > 0;
+  return result.rows.map(map);
+}
+export async function findTask(id: string, userId: string) {
+  const client = await pool.connect();
+  try {
+    return await get(client, id, userId);
+  } finally {
+    client.release();
+  }
+}
+export async function insertTask(userId: string, data: CreateTaskRequest) {
+  return transaction(async (client) => {
+    if (data.subtasks.some((item) => item.id))
+      throw AppError.badRequest("New subtasks must not have an ID");
+    const result = await client.query<{ id: string }>(
+      "INSERT INTO tasks (owner_user_id,title,description,due_at,importance) VALUES ($1,$2,$3,$4,$5) RETURNING id",
+      [
+        userId,
+        data.title,
+        data.description ?? null,
+        data.deadline ?? null,
+        data.importance,
+      ],
+    );
+    const id = result.rows[0].id;
+    await replaceSubtasks(client, id, data.subtasks);
+    return (await get(client, id, userId))!;
+  });
+}
+export async function updateTask(
+  id: string,
+  userId: string,
+  data: UpdateTaskRequest,
+) {
+  return transaction(async (client) => {
+    const locked = await client.query(
+      "SELECT id FROM tasks WHERE id=$1 AND owner_user_id=$2 FOR UPDATE",
+      [id, userId],
+    );
+    if (!locked.rowCount) return null;
+    const values: unknown[] = [];
+    const fields: string[] = [];
+    for (const [key, column] of [
+      ["title", "title"],
+      ["description", "description"],
+      ["status", "status"],
+      ["importance", "importance"],
+      ["deadline", "due_at"],
+    ] as const) {
+      if (data[key] !== undefined) {
+        values.push(data[key]);
+        fields.push(`${column}=$${values.length}`);
+      }
+    }
+    if (data.subtasks !== undefined)
+      await replaceSubtasks(client, id, data.subtasks);
+    values.push(id, userId);
+    await client.query(
+      `UPDATE tasks SET ${fields.length ? fields.join(",") + "," : ""} updated_at=NOW() WHERE id=$${values.length - 1} AND owner_user_id=$${values.length}`,
+      values,
+    );
+    return get(client, id, userId);
+  });
+}
+export async function deleteTask(id: string, userId: string) {
+  const result = await pool.query(
+    "DELETE FROM tasks WHERE id=$1 AND owner_user_id=$2",
+    [id, userId],
+  );
+  return !!result.rowCount;
+}
+export async function updateView(userId: string, view: PersonalView) {
+  const result = await pool.query(
+    "UPDATE users SET personal_view=$1, updated_at=NOW() WHERE id=$2 RETURNING personal_view",
+    [view, userId],
+  );
+  return result.rowCount ? view : null;
 }
