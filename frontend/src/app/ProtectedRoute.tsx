@@ -1,6 +1,16 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet, useOutletContext } from "react-router-dom";
+import type { AuthUser } from "../features/auth/types";
 import { useAuth } from "../features/auth/hooks/useAuth";
-import { PersonalPage } from "../pages/PersonalPage";
+
+export interface ProtectedOutletContext {
+  user: AuthUser;
+  onSignOut: () => void;
+}
+
+export function useProtectedAuth() {
+  return useOutletContext<ProtectedOutletContext>();
+}
+
 export function ProtectedRoute() {
   const auth = useAuth();
   if (auth.status === "loading") return <p>Loading your account...</p>;
@@ -13,5 +23,13 @@ export function ProtectedRoute() {
     );
   if (auth.status === "unauthenticated")
     return <Navigate to="/login" replace />;
-  return <PersonalPage onSignOut={() => void auth.signOut()} />;
+
+  return (
+    <Outlet
+      context={{
+        user: auth.user,
+        onSignOut: () => void auth.signOut(),
+      }}
+    />
+  );
 }
