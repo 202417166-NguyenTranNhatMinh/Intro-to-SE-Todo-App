@@ -1,37 +1,154 @@
-import type { AuthUser } from "./types";
+import { getCurrentUser, logout } from "../auth/api";
+import type { AuthUser } from "../auth/types";
 
-type ApiResponse<T> = { status: number; message: string; data: T | null };
-type CurrentUserResponse = { user: AuthUser };
+export type UpdateProfilePayload = {
+  displayName: string;
+  avatarUrl: string | null;
+};
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
-  const response = await fetch("/api/auth/me", {
-    credentials: "include",
-  });
+export type ProfileResult = {
+  user: AuthUser;
+  mode: "backend" | "fallback";
+};
 
-  if (response.status === 401) {
+type ApiEnvelope<T> = {
+  status: number;
+  message: string;
+  data: T | null;
+};
+
+type UserEnvelopeData = { user?: AuthUser } & Partial<AuthUser>;
+type ErrorEnvelope = { message?: string };
+
+const OVERRIDE_STORAGE_KEY = "pulseflow_profile_fallback_overrides";
+
+function normalizeUser(raw: unknown): AuthUser | null {
+  if (!raw || typeof raw !== "object") return null;
+
+  const maybeEnvelope = raw as Partial<ApiEnvelope<UserEnvelopeData>> & UserEnvelopeData;
+  const payload =
+    maybeEnvelope.data && typeof maybeEnvelope.data === "object"
+      ? maybeEnvelope.data
+      : maybeEnvelope;
+
+  const candidate =
+    payload.user && typeof payload.user === "object" ? payload.user : payload;
+
+  if (typeof candidate.id === "string" && typeof candidate.email === "string") {
+    return {
+      id: candidate.id,
+      email: candidate.email,
+      displayName: candidate.displayName ?? candidate.email,
+      avatarUrl: candidate.avatarUrl ?? null,
+      createdAt: candidate.createdAt ?? null,
+    };
+  }
+
+  return null;
+}
+
+function readOverrides(): Record<string, UpdateProfilePayload> {
+  try {
+    const raw = localStorage.getItem(OVERRIDE_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, UpdateProfilePayload>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeOverride(userId: string, patch: UpdateProfilePayload): void {
+  try {
+    const current = readOverrides();
+    current[userId] = patch;
+    localStorage.setItem(OVERRIDE_STORAGE_KEY, JSON.stringify(current));
+  } catch {
+  }
+}
+
+function removeOverride(userId: string): void {
+  try {
+    const current = readOverrides();
+    if (userId in current) {
+      delete current[userId];
+      localStorage.setItem(OVERRIDE_STORAGE_KEY, JSON.stringify(current));
+    }
+  } catch {
+  }
+}
+
+export async function fetchMyProfile(): Promise<ProfileResult | null> {
+  const user = await getCurrentUser();
+  if (!user) {
     return null;
   }
 
-  if (!response.ok) {
-    throw new Error(`Could not load your account (HTTP ${response.status}).`);
+  const savedPatch = readOverrides()[user.id];
+  if (savedPatch) {
+    return {
+      user: {
+        ...user,
+        displayName: savedPatch.displayName,
+        avatarUrl: savedPatch.avatarUrl,
+      },
+      mode: "fallback",
+    };
   }
 
-  const result = (await response.json()) as ApiResponse<CurrentUserResponse>;
-  if (!result.data) throw new Error("Account response is missing data.");
-  return result.data.user;
+  return { user, mode: "backend" };
 }
 
-export function startGoogleLogin() {
-  window.location.assign("/api/auth/google");
-}
-
-export async function logout(): Promise<void> {
-  const response = await fetch("/api/auth/logout", {
-    method: "POST",
+export async function updateMyProfile(
+  currentUser: AuthUser,
+  payload: UpdateProfilePayload
+): Promise<ProfileResult> {
+  const response = await fetch("/api/users/me", {
+    method: "PATCH",
     credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
   });
 
-  if (!response.ok) {
-    throw new Error(`Could not sign out (HTTP ${response.status}).`);
+  if (response.ok) {
+    const raw = await response.json();
+    const updatedUser = normalizeUser(raw) ?? {
+      ...currentUser,
+      displayName: payload.displayName,
+      avatarUrl: payload.avatarUrl,
+    };
+    removeOverride(currentUser.id);
+    return { user: updatedUser, mode: "backend" };
   }
+
+  if (response.status === 404 || response.status === 405 || response.status === 501) {
+    writeOverride(currentUser.id, payload);
+    return {
+      user: {
+        ...currentUser,
+        displayName: payload.displayName,
+        avatarUrl: payload.avatarUrl,
+      },
+      mode: "fallback",
+    };
+  }
+
+  if (response.status === 401) {
+    throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+  }
+
+  let message = `Không thể cập nhật hồ sơ (HTTP ${response.status}).`;
+  try {
+    const errBody = (await response.json()) as ErrorEnvelope;
+    if (errBody.message) {
+      message = errBody.message;
+    }
+  } catch {
+  }
+
+  throw new Error(message);
+}
+
+export async function signOutAccount(): Promise<void> {
+  await logout();
 }
