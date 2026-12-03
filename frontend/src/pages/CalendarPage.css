@@ -455,7 +455,8 @@
 }
 
 .cal-timeline-scroll {
-  max-height: 704px;
+  max-height: min(640px, calc(100vh - 210px));
+  min-height: 440px;
   overflow-y: auto;
   overflow-x: auto;
 }
@@ -554,22 +555,66 @@
 }
 
 .cal-block-card--compact {
-  padding: 4px 6px;
+  padding: 4px 5px;
   border-radius: 8px;
+  justify-content: flex-start;
 }
 
-.cal-block-card--narrow .cal-block-icon {
+.cal-block-card--compact .cal-block-icon {
   display: none;
 }
 
-.cal-block-card--narrow .cal-block-card__row {
-  gap: 4px;
+.cal-block-card--compact .cal-block-card__row {
+  gap: 0;
+}
+
+.cal-block-card--compact .cal-block-card__title-line {
+  padding-right: 16px;
+}
+
+.cal-block-card--compact .cal-block-check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  font-size: 9px;
+}
+
+.cal-block-card--compact.cal-block-card--tall .cal-block-card__title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.2;
+}
+
+.cal-block-card--narrow {
+  padding: 3px 4px;
+}
+
+.cal-block-card--narrow .cal-block-card__title-line {
+  padding-right: 0;
+}
+
+.cal-block-card--narrow.cal-block-card--tall .cal-block-card__title {
+  white-space: nowrap;
+  display: block;
 }
 
 .cal-block-card--narrow .cal-block-check {
-  width: 15px;
-  height: 15px;
-  font-size: 10px;
+  width: 13px;
+  height: 13px;
+  font-size: 8.5px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.cal-block-card--narrow:hover .cal-block-check,
+.cal-block-card--narrow:focus-within .cal-block-check,
+.cal-block-card--narrow .cal-block-check--done {
+  opacity: 1;
 }
 
 .cal-block-card--deep_work {

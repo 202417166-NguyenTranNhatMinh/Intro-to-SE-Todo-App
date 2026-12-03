@@ -290,7 +290,10 @@ export function useCalendar(user?: AuthUser) {
     const percent = Math.min(100, Math.round((deepWorkMinutes / target) * 100));
     const deltaMinutes = deepWorkMinutes - target;
     const deltaPrefix = deltaMinutes >= 0 ? "+" : "-";
-    const deltaHours = `${deltaPrefix}${formatHoursDecimal(Math.abs(deltaMinutes))} vs target`;
+    const deltaHours =
+      deltaMinutes === 0
+        ? "On target"
+        : `${deltaPrefix}${formatDurationCompact(Math.abs(deltaMinutes))} vs target`;
 
     return {
       deepWorkMinutesToday: deepWorkMinutes,

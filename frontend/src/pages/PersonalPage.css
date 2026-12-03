@@ -16,6 +16,10 @@
   flex-direction: column;
   justify-content: space-between;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .pf-brand {
@@ -919,6 +923,9 @@
   }
   .pf-sidebar {
     width: 100%;
+    position: static;
+    height: auto;
+    overflow-y: visible;
     border-right: none;
     border-bottom: 1px solid #e2e8f0;
   }

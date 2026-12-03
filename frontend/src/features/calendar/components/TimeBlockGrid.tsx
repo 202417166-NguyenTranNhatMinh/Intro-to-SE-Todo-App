@@ -6,6 +6,7 @@ import {
   formatLongDate,
   formatMinutes12h,
   formatTime12h,
+  formatTimeRangeCompact,
   getBlockDurationMinutes,
   getMonthCalendarCells,
   getWeekDays,
@@ -684,6 +685,7 @@ export function TimeBlockGrid({
                         `cal-block-card--${block.category}`,
                         block.completed && "cal-block-card--completed",
                         viewMode === "week" && "cal-block-card--compact",
+                        viewMode === "week" && heightPx >= 56 && "cal-block-card--tall",
                         isNarrowCompact && "cal-block-card--narrow",
                       ]
                         .filter(Boolean)
@@ -691,8 +693,8 @@ export function TimeBlockGrid({
                       style={{
                         top: `${topPx + 2}px`,
                         height: `${heightPx}px`,
-                        left: `calc(${leftPct}% + 4px)`,
-                        width: `calc(${widthPct}% - 8px)`,
+                        left: `calc(${leftPct}% + ${isNarrowCompact ? 2 : 4}px)`,
+                        width: `calc(${widthPct}% - ${isNarrowCompact ? 4 : 8}px)`,
                       }}
                     >
                       <div className="cal-block-card__row">
@@ -734,8 +736,12 @@ export function TimeBlockGrid({
 
                             <p className="cal-block-card__meta">
                               <span>
-                                {formatTime12h(block.startTime)} –{" "}
-                                {formatTime12h(block.endTime)}
+                                {viewMode === "week"
+                                  ? formatTimeRangeCompact(
+                                      block.startTime,
+                                      block.endTime,
+                                    )
+                                  : `${formatTime12h(block.startTime)} – ${formatTime12h(block.endTime)}`}
                                 {isRichDay
                                   ? ` (${formatDurationCompact(getBlockDurationMinutes(block))})`
                                   : ""}

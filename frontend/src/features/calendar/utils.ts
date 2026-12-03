@@ -148,6 +148,26 @@ export function formatMinutes12h(totalMinutes: number): string {
   return formatTime12h(minutesToHHmm(totalMinutes));
 }
 
+export function formatTimeShort(hhmm: string): string {
+  const [hRaw, mRaw] = hhmm.split(":").map(Number);
+  const h = Number.isFinite(hRaw) ? hRaw : 0;
+  const m = Number.isFinite(mRaw) ? mRaw : 0;
+  const suffix = h >= 12 ? "p" : "a";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return m === 0
+    ? `${h12}${suffix}`
+    : `${h12}:${String(m).padStart(2, "0")}${suffix}`;
+}
+
+export function formatTimeRangeCompact(start: string, end: string): string {
+  const s = formatTimeShort(start);
+  const e = formatTimeShort(end);
+  if (s.slice(-1) === e.slice(-1)) {
+    return `${s.slice(0, -1)}–${e}`;
+  }
+  return `${s}–${e}`;
+}
+
 export function getBlockDurationMinutes(block: Pick<TimeBlockItem, "startTime" | "endTime">): number {
   return Math.max(15, parseTimeToMinutes(block.endTime) - parseTimeToMinutes(block.startTime));
 }
