@@ -59,7 +59,7 @@ export function LoginForm() {
       <header className="login-card__header">
         <h1 id="login-title">Sign in to PulseFlow</h1>
         <p>
-          Choose your preferred sign-in method to continue to
+          Choose your preferred sign-in method to continue to{" "}
           <br />
           your workspace.
         </p>

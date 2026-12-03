@@ -16,8 +16,13 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     throw new Error(`Could not load your account (HTTP ${response.status}).`);
   }
 
-  const result = (await response.json()) as ApiResponse<CurrentUserResponse>;
-  if (!result.data) throw new Error("Account response is missing data.");
+  let result: ApiResponse<CurrentUserResponse> | null = null;
+  try {
+    result = (await response.json()) as ApiResponse<CurrentUserResponse>;
+  } catch {
+    throw new Error("Could not parse account response.");
+  }
+  if (!result?.data) throw new Error("Account response is missing data.");
   return result.data.user;
 }
 

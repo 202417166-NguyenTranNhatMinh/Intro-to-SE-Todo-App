@@ -27,9 +27,16 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json", ...options?.headers },
   });
   if (response.status === 204) return undefined as T;
-  const body = (await response.json()) as Envelope<T>;
-  if (!response.ok || body.data === null)
-    throw new Error(body.message || `HTTP ${response.status}`);
+  let body: Envelope<T> | null = null;
+  try {
+    body = (await response.json()) as Envelope<T>;
+  } catch {
+    throw new Error(
+      `Request failed (HTTP ${response.status} ${response.statusText || "Error"}).`,
+    );
+  }
+  if (!response.ok || !body || body.data === null)
+    throw new Error(body?.message || `HTTP ${response.status}`);
   return body.data;
 }
 function vietnamParts(date: Date) {
