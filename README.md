@@ -161,3 +161,9 @@ npm test
 ```
 
 The integration test creates a randomly named temporary schema and removes it afterwards; it requires permission to create schemas. Normal `npm test` skips this database test.
+
+## Username onboarding
+
+After Google sign-in, new and existing users without a username must choose one before using task APIs. A username contains 3–30 ASCII letters, digits or underscores, is stored lowercase, is unique without regard to case, and cannot be changed. The UI checks availability after 500 ms; confirmation is checked again against the database unique index. Apply migration 005 with `npm run db:migrate` from `backend/`. Existing accounts keep their data and select a username on their next visit.
+
+`GET /api/users/username-availability?username=...` checks availability, and `PATCH /api/users/me/username` confirms it. Both require a Google session. Group invitations by username are specified but are not implemented yet.

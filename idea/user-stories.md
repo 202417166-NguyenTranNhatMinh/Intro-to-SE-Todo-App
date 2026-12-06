@@ -5,6 +5,7 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở use case (`use-cases.md`) 
 ## Tài khoản
 - **US-01** Là người dùng, tôi muốn đăng nhập bằng Google để không phải tạo mật khẩu. *(UC-001)*
 - **US-02** Là người dùng, tôi muốn đăng xuất để phiên trên thiết bị này kết thúc. *(UC-001)*
+- **US-37** Là người dùng, tôi muốn chọn username duy nhất sau khi đăng nhập để người khác mời tôi vào nhóm. *(UC-001)*
 
 ## Task
 - **US-03** Là người dùng, tôi muốn tạo task có tiêu đề, mô tả, deadline để ghi lại việc cần làm. *(UC-002)*
@@ -19,8 +20,8 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở use case (`use-cases.md`) 
 
 ## Nhóm
 - **US-12** Là người dùng, tôi muốn tạo nhóm và trở thành Host. *(UC-004)*
-- **US-13** Là Host, tôi muốn mời thành viên qua email. *(UC-004)*
-- **US-14** Là Host, tôi muốn biết khi email chưa có tài khoản để nhờ người đó đăng nhập rồi mời lại. *(UC-004)*
+- **US-13** Là Host, tôi muốn mời thành viên bằng username. *(UC-004)*
+- **US-14** Là Host, tôi muốn biết khi username không tồn tại để kiểm tra và mời lại. *(UC-004)*
 - **US-15** Là Host, tôi muốn thu hồi lời mời chưa được trả lời. *(UC-004)*
 - **US-16** Là người được mời, tôi muốn chấp nhận hoặc từ chối lời mời. *(UC-005)*
 - **US-17** Là Host, tôi muốn tạo, sửa, xóa task của nhóm; xóa task thì mọi thứ liên quan (subtask, bình luận, lịch sử nhắc việc) cũng bị xóa. *(UC-006)*
@@ -45,3 +46,4 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở use case (`use-cases.md`) 
 - **US-34** Là Host, tôi muốn xem bản nháp trong một popup và sửa tùy ý (sửa, thêm, xóa task và subtask, chọn người được giao) trước khi tạo thật. *(UC-009)*
 - **US-35** Là Host, tôi muốn bấm chốt để toàn bộ task xuất hiện ngay trên màn hình nhóm; nếu không chốt thì không có gì bị lưu. *(UC-009)*
 - **US-36** Là Host, tôi muốn deadline kiểu "thứ 6 tuần sau" trong biên bản được đổi thành ngày cụ thể lúc 23:59, và nếu không rõ thì để trống cho tôi điền. *(UC-009)*
+

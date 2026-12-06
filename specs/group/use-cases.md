@@ -30,13 +30,13 @@
 
 **Main Flow**
 1. Người dùng đặt tên và tạo nhóm; họ trở thành Host (mỗi nhóm đúng một Host).
-2. Host nhập email người cần mời.
-3. Hệ thống kiểm tra email đã có tài khoản.
-4. Hệ thống tạo lời mời trạng thái Pending và gửi email mời.
+2. Host nhập username người cần mời.
+3. Hệ thống kiểm tra username thuộc một tài khoản.
+4. Hệ thống tạo lời mời trạng thái Pending, liên kết với user ID của người nhận.
 5. Host thấy danh sách thành viên và trạng thái các lời mời.
 
 **Alternative Flows**
-- 3a. Email chưa có tài khoản: hệ thống không tạo lời mời và báo cho Host để nhờ người đó đăng nhập Google một lần rồi mời lại.
+- 3a. Username không tồn tại: hệ thống không tạo lời mời và thông báo cho Host.
 - 5a. Host thu hồi một lời mời Pending: lời mời bị thu hồi.
 
 **Exceptions**
@@ -49,8 +49,8 @@
 **Liên quan:** US-16 · BR-GRP-06
 
 **Actor:** Người được mời
-**Trigger:** Mở lời mời nhận qua email hoặc trong ứng dụng
-**Preconditions:** Lời mời đang Pending; người dùng đăng nhập bằng tài khoản có email được mời.
+**Trigger:** Mở lời mời trong ứng dụng
+**Preconditions:** Lời mời đang Pending; người dùng đăng nhập bằng tài khoản được mời.
 
 **Main Flow**
 1. Người được mời mở lời mời.

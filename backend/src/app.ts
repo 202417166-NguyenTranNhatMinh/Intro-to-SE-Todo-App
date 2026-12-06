@@ -6,6 +6,7 @@ import { pool } from "./config/db";
 import { env } from "./config/env";
 import authRoutes from "./routes/authRoutes";
 import taskRoutes from "./routes/taskRoutes";
+import userRoutes from "./routes/userRoutes";
 import { AppError } from "./utils/AppError";
 import { healthResponseSchema } from "./contracts/health";
 import { sendSuccess } from "./utils/response";
@@ -44,6 +45,7 @@ app.get(
 );
 
 app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 app.use("/api/tasks", taskRoutes);
 
 app.use((_req, _res, next) => next(AppError.notFound("Endpoint not found")));

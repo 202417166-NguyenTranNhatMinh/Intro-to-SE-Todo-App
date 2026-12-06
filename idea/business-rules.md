@@ -8,6 +8,8 @@ Changes from the previous version are marked (changed) or (new). Rules moved out
 - BR-AUTH-02: A session lasts 7 days and is stored in an HttpOnly cookie. After it expires, the user must log in again.
 - BR-AUTH-03: Only Google accounts with a verified email can sign in.
 - BR-AUTH-04: Logging out clears the session cookie.
+- BR-AUTH-05 (new): After Google authentication, users without a username must select a unique username before accessing the application, including existing accounts. A selected username cannot be changed in v1.
+- BR-AUTH-06 (new): Usernames contain 3–30 ASCII letters, digits or underscores. They are normalized to lowercase and are unique case-insensitively. The client checks availability after 500 ms without typing; the backend and database check again when the user confirms.
 
 ## Tasks (both modes)
 
@@ -35,7 +37,7 @@ Changes from the previous version are marked (changed) or (new). Rules moved out
 - BR-GRP-05: The order of the group's tasks is automatic and time-based (BR-TASK-11).
 - BR-GRP-06: Invitation statuses: Pending, Accepted, Rejected. The Host can revoke only Pending invitations.
 - BR-GRP-07: When a Worker leaves the group, their tasks become unassigned (the assignee field is blank). The tasks themselves are kept.
-- BR-GRP-08: Inviting an email that has no account does not create an invitation. The system tells the Host that no account exists for that email, so the Host can ask that person to sign in once with Google and then invite again.
+- BR-GRP-08: The Host invites a member by unique username. If the username does not exist, no invitation is created. Invitations reference the recipient by user ID; the Host does not need to know the recipient’s email.
 - BR-GRP-09: When the Host assigns a task, the assignee picker opens with the full list of group members who accepted their invitation (including the Host, BR-GRP-03). Members with a Pending or Rejected invitation are not listed. As the Host types in the picker, the list below narrows to the members whose display name contains the typed text, like filtering in a spreadsheet.
 - BR-GRP-10 (changed): Every member of the group (Host or Worker) can comment on every task of the group.
 - BR-GRP-11 (new): The Host and the Workers of a group share the same screen: the list of all tasks of the group, and the chat (comments) window of the selected task. Every member can filter and search that list by assignee name (including unassigned tasks), status, deadline and keyword in the title. Only the buttons to add, edit, delete, assign, remind, create tasks from text and the progress report are shown to the Host alone.

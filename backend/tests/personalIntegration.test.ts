@@ -78,6 +78,12 @@ test(
         ).rows[0].status,
         "DONE",
       );
+      await client.query(
+        fs.readFileSync(
+          path.join(__dirname, "../db/migrations/005_usernames.sql"),
+          "utf8",
+        ),
+      );
       const users = await client.query<{ id: string }>(
         `INSERT INTO users (google_id,email,display_name) VALUES ('test1','one@example.test','One'),('test2','two@example.test','Two') RETURNING id`,
       );
@@ -112,6 +118,46 @@ test(
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         });
       const [a, b] = users.rows.map((row) => row.id);
+      assert.equal((await call("/api/tasks", a)).status, 403);
+      const available = await call(
+        "/api/users/username-availability?username=Alice",
+        a,
+      );
+      assert.deepEqual(((await available.json()) as any).data, {
+        username: "alice",
+        available: true,
+      });
+      const select = await call("/api/users/me/username", a, "PATCH", {
+        username: "Alice",
+      });
+      assert.equal(select.status, 200);
+      assert.equal(((await select.json()) as any).data.user.username, "alice");
+      assert.equal(
+        (
+          await call("/api/users/me/username", b, "PATCH", {
+            username: "ALICE",
+          })
+        ).status,
+        409,
+      );
+      assert.equal(
+        (
+          await call("/api/users/me/username", a, "PATCH", {
+            username: "alice_two",
+          })
+        ).status,
+        409,
+      );
+      assert.equal(
+        (await call("/api/users/me/username", b, "PATCH", { username: "b" }))
+          .status,
+        400,
+      );
+      assert.equal(
+        (await call("/api/users/me/username", b, "PATCH", { username: "bob" }))
+          .status,
+        200,
+      );
       const create = await call("/api/tasks", a, "POST", {
         title: "Report",
         importance: "IMPORTANT",
