@@ -25,6 +25,7 @@ export async function upsertGoogleUser(user: GoogleUser): Promise<AppUser> {
         email,
         display_name AS "displayName",
         avatar_url AS "avatarUrl",
+        username,
         personal_view AS "personalView";
     `,
     [user.googleId, user.email, user.displayName, user.avatarUrl],
@@ -41,6 +42,7 @@ export async function findUserById(id: string): Promise<AppUser | null> {
         email,
         display_name AS "displayName",
         avatar_url AS "avatarUrl",
+        username,
         personal_view AS "personalView"
       FROM users
       WHERE id = $1
@@ -48,5 +50,26 @@ export async function findUserById(id: string): Promise<AppUser | null> {
     [id],
   );
 
+  return result.rows[0] ?? null;
+}
+
+export async function isUsernameAvailable(username: string): Promise<boolean> {
+  const result = await pool.query("SELECT 1 FROM users WHERE username = $1", [
+    username,
+  ]);
+  return result.rowCount === 0;
+}
+
+export async function setUsernameOnce(
+  userId: string,
+  username: string,
+): Promise<AppUser | null> {
+  const result = await pool.query<AppUser>(
+    `UPDATE users SET username = $2, updated_at = NOW()
+     WHERE id = $1 AND username IS NULL
+     RETURNING id, email, display_name AS "displayName", avatar_url AS "avatarUrl",
+               username, personal_view AS "personalView"`,
+    [userId, username],
+  );
   return result.rows[0] ?? null;
 }

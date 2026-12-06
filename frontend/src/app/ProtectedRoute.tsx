@@ -13,5 +13,6 @@ export function ProtectedRoute() {
     );
   if (auth.status === "unauthenticated")
     return <Navigate to="/login" replace />;
+  if (!auth.user.username) return <Navigate to="/choose-username" replace />;
   return <PersonalPage onSignOut={() => void auth.signOut()} />;
 }

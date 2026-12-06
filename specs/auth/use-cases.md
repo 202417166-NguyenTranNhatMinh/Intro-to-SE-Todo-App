@@ -43,6 +43,13 @@
 **Exceptions**
 - E1. Email Google chưa xác minh: từ chối đăng nhập, không tạo tài khoản, không tạo phiên.
 - E2. Người dùng hủy ở bước Google: quay về trang đăng nhập.
+- E3. Username không hợp lệ hoặc đã có người chọn: thông báo và yêu cầu chọn lại.
+
+**Chọn username bắt buộc**
+- Sau khi đăng nhập, tài khoản mới hoặc cũ chưa có username được đưa tới màn hình chọn username trước khi vào ứng dụng.
+- Frontend chờ 500 ms sau lần gõ cuối để kiểm tra khả dụng. Khi xác nhận, backend và database kiểm tra lại tính duy nhất.
+- Username lưu chữ thường, gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới, và không được đổi sau khi chốt.
+- Sau khi xác nhận thành công, người dùng tiếp tục vào ứng dụng. Người chưa chọn username không được sử dụng các API nghiệp vụ.
 - E3. Phiên đã quá 7 ngày: yêu cầu đăng nhập lại.
 
 ---

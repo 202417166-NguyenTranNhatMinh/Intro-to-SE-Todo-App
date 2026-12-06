@@ -42,3 +42,19 @@ Then: cookie phiên bị xóa
 And: gọi chức năng cần đăng nhập sau đó bị từ chối
 
 ---
+
+### AC-001-7: Bắt buộc chọn username
+Given: người dùng đã đăng nhập Google nhưng chưa có username
+When: truy cập ứng dụng hoặc API nghiệp vụ
+Then: phải chọn username trước khi sử dụng
+
+### AC-001-8: Kiểm tra và xác nhận username
+Given: người dùng nhập username hợp lệ
+When: ngừng gõ 500 ms và xác nhận
+Then: frontend kiểm tra khả dụng; backend kiểm tra lại và lưu username duy nhất
+And: username được chuẩn hóa thành chữ thường và không được đổi sau khi chọn
+
+### AC-001-9: Username trùng hoặc không hợp lệ
+When: xác nhận username trùng hoặc không đúng định dạng 3–30 chữ cái ASCII, chữ số, dấu gạch dưới
+Then: bị từ chối và có thể chọn username khác
+

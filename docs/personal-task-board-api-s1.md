@@ -1,6 +1,6 @@
 # Personal task API
 
-Các endpoint yêu cầu cookie `session` sau khi đăng nhập Google. JSON dùng `{ "status", "message", "data" }`; lỗi validation có `data.errors` gồm `field` và `message`. Xem chi tiết trong [OpenAPI](openapi.yaml).
+Các endpoint yêu cầu cookie `session` sau khi đăng nhập Google và tài khoản đã chọn username. Tài khoản chưa chọn username nhận lỗi 403. JSON dùng `{ "status", "message", "data" }`; lỗi validation có `data.errors` gồm `field` và `message`. Xem chi tiết trong [OpenAPI](openapi.yaml).
 
 - `GET /api/tasks`: lấy task cá nhân cùng subtask; task chưa Done xếp theo deadline, task Done sau cùng theo lần cập nhật.
 - `POST /api/tasks`: tạo task Todo và subtask trong một transaction; importance mặc định `NORMAL`.

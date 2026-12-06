@@ -43,6 +43,13 @@
 **Exceptions**
 - E1. Email Google chưa xác minh: từ chối đăng nhập, không tạo tài khoản, không tạo phiên.
 - E2. Người dùng hủy ở bước Google: quay về trang đăng nhập.
+- E3. Username không hợp lệ hoặc đã có người chọn: thông báo và yêu cầu chọn lại.
+
+**Chọn username bắt buộc**
+- Sau khi đăng nhập, tài khoản mới hoặc cũ chưa có username được đưa tới màn hình chọn username trước khi vào ứng dụng.
+- Frontend chờ 500 ms sau lần gõ cuối để kiểm tra khả dụng. Khi xác nhận, backend và database kiểm tra lại tính duy nhất.
+- Username lưu chữ thường, gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới, và không được đổi sau khi chốt.
+- Sau khi xác nhận thành công, người dùng tiếp tục vào ứng dụng. Người chưa chọn username không được sử dụng các API nghiệp vụ.
 - E3. Phiên đã quá 7 ngày: yêu cầu đăng nhập lại.
 
 ---
@@ -112,13 +119,13 @@
 
 **Main Flow**
 1. Người dùng đặt tên và tạo nhóm; họ trở thành Host (mỗi nhóm đúng một Host).
-2. Host nhập email người cần mời.
-3. Hệ thống kiểm tra email đã có tài khoản.
-4. Hệ thống tạo lời mời trạng thái Pending và gửi email mời.
+2. Host nhập username người cần mời.
+3. Hệ thống kiểm tra username thuộc một tài khoản.
+4. Hệ thống tạo lời mời trạng thái Pending, liên kết với user ID của người nhận.
 5. Host thấy danh sách thành viên và trạng thái các lời mời.
 
 **Alternative Flows**
-- 3a. Email chưa có tài khoản: hệ thống không tạo lời mời và báo cho Host để nhờ người đó đăng nhập Google một lần rồi mời lại.
+- 3a. Username không tồn tại: hệ thống không tạo lời mời và thông báo cho Host.
 - 5a. Host thu hồi một lời mời Pending: lời mời bị thu hồi.
 
 **Exceptions**
@@ -131,8 +138,8 @@
 **Liên quan:** US-16 · BR-GRP-06
 
 **Actor:** Người được mời
-**Trigger:** Mở lời mời nhận qua email hoặc trong ứng dụng
-**Preconditions:** Lời mời đang Pending; người dùng đăng nhập bằng tài khoản có email được mời.
+**Trigger:** Mở lời mời trong ứng dụng
+**Preconditions:** Lời mời đang Pending; người dùng đăng nhập bằng tài khoản được mời.
 
 **Main Flow**
 1. Người được mời mở lời mời.
@@ -329,7 +336,7 @@
 ## Câu hỏi mở
 1. Subtask trong task nhóm: đề xuất Host tạo, sửa, xóa (như một phần của sửa task), mọi thành viên đổi được trạng thái subtask (cùng tinh thần với trạng thái task). Cần xác nhận; BR-TASK-03 áp dụng cho cả hai chế độ nhưng chưa có luật nhóm.
 2. Host rời nhóm hoặc xóa nhóm thì xử lý thế nào? Host có xóa được thành viên không?
-3. Mời email đã là thành viên hoặc đã có lời mời Pending: tạo thêm hay từ chối?
+3. Mời username đã là thành viên hoặc đã có lời mời Pending: tạo thêm hay từ chối?
 4. Xóa task nhóm giữ ảnh chụp task trong báo cáo đã lưu (để báo cáo sau nhận ra task bị xóa): xác nhận lại.
 5. Đổi người được giao không được tính là thay đổi khi kiểm tra "chưa có gì mới" (BR-AI-11), nhưng báo cáo lại hiển thị số việc của từng thành viên, số task chưa giao và tên người đảm nhận trong gợi ý. Báo cáo cũ có thể hiển thị thông tin đã cũ.
 6. Tạo task từ văn bản (UC-009): deadline hiện chỉ lưu ngày, nên "23:59" thực chất nghĩa là hết ngày đó (khớp BR-TASK-07: task đến hạn hôm nay chưa quá hạn cho tới khi sang ngày hôm sau). Nếu văn bản ghi giờ cụ thể thì bỏ giờ, chỉ lấy ngày. Cần xác nhận, hoặc nâng deadline lên ngày giờ.
