@@ -41,6 +41,21 @@ When: đăng xuất
 Then: cookie phiên bị xóa
 And: gọi chức năng cần đăng nhập sau đó bị từ chối
 
+### AC-001-7: Bắt buộc chọn username
+Given: người dùng đã đăng nhập Google nhưng chưa có username
+When: truy cập ứng dụng hoặc API nghiệp vụ
+Then: phải chọn username trước khi sử dụng
+
+### AC-001-8: Kiểm tra và xác nhận username
+Given: người dùng nhập username hợp lệ
+When: ngừng gõ 500 ms và xác nhận
+Then: frontend kiểm tra khả dụng; backend kiểm tra lại và lưu username duy nhất
+And: username được chuẩn hóa thành chữ thường và không được đổi sau khi chọn
+
+### AC-001-9: Username trùng hoặc không hợp lệ
+When: xác nhận username trùng hoặc không đúng định dạng 3–30 chữ cái ASCII, chữ số, dấu gạch dưới
+Then: bị từ chối và có thể chọn username khác
+
 ---
 
 ## UC-002: Quản lý task cá nhân
@@ -185,17 +200,16 @@ When: người dùng tạo nhóm
 Then: người dùng là Host của nhóm
 And: nhóm có đúng một Host
 
-### AC-004-2: Mời email có tài khoản
-Given: email đã có tài khoản
-When: Host mời email đó
-Then: tạo lời mời Pending
-And: gửi email mời
+### AC-004-2: Mời username có tài khoản
+Given: username thuộc một tài khoản
+When: Host mời username đó
+Then: tạo lời mời Pending liên kết với user ID của người được mời
 
-### AC-004-3: Mời email chưa có tài khoản
-Given: email chưa có tài khoản
-When: Host mời email đó
+### AC-004-3: Username không tồn tại
+Given: username không thuộc tài khoản nào
+When: Host mời username đó
 Then: không tạo lời mời
-And: Host nhận thông báo cần nhờ người đó đăng nhập Google một lần rồi mời lại
+And: Host nhận thông báo username không tồn tại
 
 ### AC-004-4: Thu hồi lời mời Pending
 Given: lời mời đang Pending

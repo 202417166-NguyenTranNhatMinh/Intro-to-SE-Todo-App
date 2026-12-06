@@ -228,6 +228,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Username must be selected first
+          content: &id001
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     post:
       summary: Create personal task and subtasks atomically; status is TODO
       security:
@@ -280,6 +286,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Username must be selected first
+          content: *id001
   /api/tasks/{id}:
     parameters:
     - name: id
@@ -334,6 +343,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Username must be selected first
+          content: *id001
     patch:
       summary: Update own task
       security:
@@ -386,6 +398,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Username must be selected first
+          content: *id001
     delete:
       summary: Delete own task
       security:
@@ -417,6 +432,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Username must be selected first
+          content: *id001
   /api/tasks/personal-view:
     patch:
       summary: Save personal view preference
@@ -432,7 +450,7 @@ paths:
               required:
               - personalView
               properties:
-                personalView: &id001
+                personalView: &id002
                   type: string
                   enum:
                   - IMPORTANCE
@@ -458,15 +476,107 @@ paths:
                     required:
                     - personalView
                     properties:
-                      personalView: *id001
-        '400': &id002
+                      personalView: *id002
+        '400': &id003
           description: Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401': *id002
-        '500': *id002
+        '401': *id003
+        '500': *id003
+        '403':
+          description: Username must be selected first
+          content: *id001
+  /api/users/username-availability:
+    get:
+      summary: Check username availability
+      security: &id006
+      - sessionCookie: []
+      parameters:
+      - name: username
+        in: query
+        required: true
+        schema: &id004
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: ^[a-zA-Z0-9_]{3,30}$
+          description: Case-insensitive; the server normalizes to lowercase.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                - message
+                - data
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    required:
+                    - username
+                    - available
+                    properties:
+                      username: *id004
+                      available:
+                        type: boolean
+        '400': &id005
+          description: Error
+          content: *id001
+        '401': *id005
+        '500': *id005
+  /api/users/me/username:
+    patch:
+      summary: Select an immutable username
+      description: Available to authenticated users who have not yet selected a username. Rechecked atomically against
+        the database unique index.
+      security: *id006
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - username
+              properties:
+                username: *id004
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                - message
+                - data
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    required:
+                    - user
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+        '400': *id005
+        '401': *id005
+        '409': *id005
+        '500': *id005
 components:
   securitySchemes:
     sessionCookie:
@@ -493,12 +603,18 @@ components:
           enum:
           - IMPORTANCE
           - TIME
+        username:
+          type: string
+          nullable: true
+          pattern: ^[a-z0-9_]{3,30}$
+          description: Unique, lowercase username; null until onboarding is completed.
       required:
       - id
       - email
       - displayName
       - avatarUrl
       - personalView
+      - username
     Task:
       type: object
       required:
@@ -521,18 +637,18 @@ components:
         description:
           type: string
           nullable: true
-        status: &id009
+        status: &id013
           type: string
-          enum: &id010
+          enum: &id014
           - TODO
           - IN_PROGRESS
           - DONE
-        importance: &id007
+        importance: &id011
           type: string
-          enum: &id003
+          enum: &id007
           - NORMAL
           - IMPORTANT
-        deadline: &id004
+        deadline: &id008
           type: string
           format: date-time
           nullable: true
@@ -555,18 +671,18 @@ components:
       required:
       - title
       properties:
-        title: &id005
+        title: &id009
           type: string
           minLength: 1
-        description: &id006
+        description: &id010
           type: string
           nullable: true
         importance:
           type: string
-          enum: *id003
+          enum: *id007
           default: NORMAL
-        deadline: *id004
-        subtasks: &id008
+        deadline: *id008
+        subtasks: &id012
           type: array
           items:
             $ref: '#/components/schemas/SubtaskInput'
@@ -575,12 +691,12 @@ components:
       additionalProperties: false
       minProperties: 1
       properties:
-        title: *id005
-        description: *id006
-        importance: *id007
-        deadline: *id004
-        subtasks: *id008
-        status: *id009
+        title: *id009
+        description: *id010
+        importance: *id011
+        deadline: *id008
+        subtasks: *id012
+        status: *id013
       description: If subtasks is supplied it replaces the full subtask list atomically; existing items must have
         IDs.
     ErrorResponse:
@@ -612,7 +728,7 @@ components:
           minLength: 1
         status:
           type: string
-          enum: *id010
+          enum: *id014
           default: TODO
     Subtask:
       type: object
@@ -626,4 +742,4 @@ components:
           format: uuid
         title:
           type: string
-        status: *id009
+        status: *id013

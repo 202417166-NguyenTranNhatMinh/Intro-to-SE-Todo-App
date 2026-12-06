@@ -14,17 +14,16 @@ When: người dùng tạo nhóm
 Then: người dùng là Host của nhóm
 And: nhóm có đúng một Host
 
-### AC-004-2: Mời email có tài khoản
-Given: email đã có tài khoản
-When: Host mời email đó
-Then: tạo lời mời Pending
-And: gửi email mời
+### AC-004-2: Mời username có tài khoản
+Given: username thuộc một tài khoản
+When: Host mời username đó
+Then: tạo lời mời Pending liên kết với user ID của người được mời
 
-### AC-004-3: Mời email chưa có tài khoản
-Given: email chưa có tài khoản
-When: Host mời email đó
+### AC-004-3: Username không tồn tại
+Given: username không thuộc tài khoản nào
+When: Host mời username đó
 Then: không tạo lời mời
-And: Host nhận thông báo cần nhờ người đó đăng nhập Google một lần rồi mời lại
+And: Host nhận thông báo username không tồn tại
 
 ### AC-004-4: Thu hồi lời mời Pending
 Given: lời mời đang Pending
