@@ -4,8 +4,8 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở [use-cases.md](use-cases.m
 
 ## Nhóm
 - **US-12** Là người dùng, tôi muốn tạo nhóm và trở thành Host. *(UC-004)*
-- **US-13** Là Host, tôi muốn mời thành viên qua email. *(UC-004)*
-- **US-14** Là Host, tôi muốn biết khi email chưa có tài khoản để nhờ người đó đăng nhập rồi mời lại. *(UC-004)*
+- **US-13** Là Host, tôi muốn mời thành viên bằng username. *(UC-004)*
+- **US-14** Là Host, tôi muốn biết khi username không tồn tại để kiểm tra và mời lại. *(UC-004)*
 - **US-15** Là Host, tôi muốn thu hồi lời mời chưa được trả lời. *(UC-004)*
 - **US-16** Là người được mời, tôi muốn chấp nhận hoặc từ chối lời mời. *(UC-005)*
 - **US-17** Là Host, tôi muốn tạo, sửa, xóa task của nhóm; xóa task thì mọi thứ liên quan (subtask, bình luận, lịch sử nhắc việc) cũng bị xóa. *(UC-006)*

@@ -3,4 +3,5 @@ export type AuthUser = {
   email: string;
   displayName: string;
   avatarUrl: string | null;
+  username: string | null;
 };

@@ -35,3 +35,33 @@ export async function logout(): Promise<void> {
     throw new Error(`Could not sign out (HTTP ${response.status}).`);
   }
 }
+
+export async function checkUsernameAvailability(
+  username: string,
+  signal?: AbortSignal,
+): Promise<{ username: string; available: boolean }> {
+  const response = await fetch(
+    `/api/users/username-availability?username=${encodeURIComponent(username)}`,
+    { credentials: "include", signal },
+  );
+  const result = (await response.json()) as ApiResponse<{
+    username: string;
+    available: boolean;
+  }>;
+  if (!response.ok || !result.data)
+    throw new Error(result.message || "Could not check username.");
+  return result.data;
+}
+
+export async function chooseUsername(username: string): Promise<AuthUser> {
+  const response = await fetch("/api/users/me/username", {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username }),
+  });
+  const result = (await response.json()) as ApiResponse<CurrentUserResponse>;
+  if (!response.ok || !result.data)
+    throw new Error(result.message || "Could not save username.");
+  return result.data.user;
+}

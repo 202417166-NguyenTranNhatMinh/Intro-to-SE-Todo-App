@@ -10,24 +10,26 @@ import {
 } from "../controllers/taskController";
 
 import { requireAuth } from "../middlewares/requireAuth";
+import { requireUsername } from "../middlewares/requireUsername";
 
 const router = Router();
+router.use(requireAuth, requireUsername);
 
 // 1. Tạo Task mới
-router.post("/", requireAuth, createTask);
+router.post("/", createTask);
 
 // 2. Lấy danh sách Task
-router.get("/", requireAuth, getTasks);
+router.get("/", getTasks);
 
-router.patch("/personal-view", requireAuth, patchPersonalView);
+router.patch("/personal-view", patchPersonalView);
 
 // 3. Lấy chi tiết Task theo ID
-router.get("/:id", requireAuth, getTaskById);
+router.get("/:id", getTaskById);
 
 // 4. Cập nhật Task theo ID
-router.patch("/:id", requireAuth, patchTask);
+router.patch("/:id", patchTask);
 
 // 5. Xóa Task theo ID
-router.delete("/:id", requireAuth, deleteTask);
+router.delete("/:id", deleteTask);
 
 export default router;

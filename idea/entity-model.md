@@ -16,9 +16,11 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 
 ## User
 - Đại diện: một người dùng đăng nhập bằng Google.
-- Thuộc tính: `google_id` (định danh), email, tên hiển thị, cách xem danh sách cá nhân (`IMPORTANCE` hoặc `TIME`, mặc định `IMPORTANCE`).
+- Thuộc tính: `google_id` (định danh), email, tên hiển thị, username duy nhất (không phân biệt hoa/thường, lưu chữ thường, không được đổi), cách xem danh sách cá nhân (`IMPORTANCE` hoặc `TIME`, mặc định `IMPORTANCE`).
 - Có nhiều: Task cá nhân, Membership, Comment.
 - Là Host của: nhiều Group.
+
+Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử dụng ứng dụng. Username gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới.
 
 ## Phiên đăng nhập (không phải entity lưu trong DB)
 - Phiên là một JWT do backend phát hành sau khi xác thực Google, lưu trong cookie HttpOnly. Không có bảng Session.
@@ -37,7 +39,7 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 - Có một: Host (User). Có nhiều: Membership, Invitation, Task nhóm, ProgressReport (tối đa 2). Bản nháp task của Host không thuộc Group trong DB (xem mục Bản nháp task).
 
 ## Invitation
-- Đại diện: lời mời một email tham gia nhóm.
+- Đại diện: lời mời một tài khoản tham gia nhóm. Host tìm người nhận bằng username; lời mời tham chiếu người nhận bằng user ID.
 - Thuộc: Group. Trạng thái: `Pending`, `Accepted`, `Rejected`.
 - Host chỉ thu hồi được lời mời `Pending`. Thu hồi coi như lời mời bị xóa (giả định, vì chưa có trạng thái riêng).
 
