@@ -1,25 +1,5 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-
-const previewTasks = [
-  {
-    title: "Finalize the product brief",
-    detail: "Today · 10:30 AM",
-    priority: "High",
-    done: true,
-  },
-  {
-    title: "Review sprint feedback",
-    detail: "Today · 1:00 PM",
-    priority: "Medium",
-    done: false,
-  },
-  {
-    title: "Share updates with the team",
-    detail: "Today · 3:30 PM",
-    priority: "Low",
-    done: false,
-  },
-];
 
 function PulseFlowMark() {
   return (
@@ -67,121 +47,6 @@ function SparkleIcon() {
   );
 }
 
-function TaskBoardPreview() {
-  return (
-    <div
-      className="preview-wrap"
-      aria-label="Preview of a PulseFlow personal task board"
-    >
-      <div className="preview-glow" />
-      <div className="floating-chip floating-chip--ai">
-        <span className="floating-chip__icon">
-          <SparkleIcon />
-        </span>
-        <span>
-          <strong>AI plan ready</strong>
-          <small>3 tasks prioritized</small>
-        </span>
-      </div>
-      <div className="floating-chip floating-chip--focus">
-        <span className="focus-dot" />
-        <span>
-          <strong>Focus time</strong>
-          <small>1h 25m protected</small>
-        </span>
-      </div>
-
-      <div className="task-preview">
-        <aside className="task-preview__sidebar">
-          <div className="task-preview__brand">
-            <PulseFlowMark />
-            <span>PulseFlow</span>
-          </div>
-          <div className="preview-nav preview-nav--active">
-            <span className="preview-nav__icon">◷</span> My day
-          </div>
-          <div className="preview-nav">
-            <span className="preview-nav__icon">▤</span> My tasks
-          </div>
-          <div className="preview-nav">
-            <span className="preview-nav__icon">♧</span> Groups
-          </div>
-          <div className="preview-sidebar-label">WORKSPACE</div>
-          <div className="preview-project">
-            <span className="project-dot project-dot--blue" /> Product launch
-          </div>
-          <div className="preview-project">
-            <span className="project-dot project-dot--violet" /> Design team
-          </div>
-        </aside>
-
-        <div className="task-preview__main">
-          <div className="preview-topbar">
-            <span>Tuesday, October 24</span>
-            <div className="preview-avatar">M</div>
-          </div>
-          <div className="preview-heading">
-            <div>
-              <span className="eyebrow">YOUR PERSONAL SPACE</span>
-              <h2>
-                Good morning, Minh <span aria-hidden="true">✦</span>
-              </h2>
-              <p>Make today count. You&apos;ve got this.</p>
-            </div>
-            <div className="preview-progress">
-              <span>DAILY PROGRESS</span>
-              <strong>2 of 5 done</strong>
-              <i>
-                <b />
-              </i>
-            </div>
-          </div>
-
-          <div className="preview-focus-card">
-            <span className="focus-card-icon">
-              <SparkleIcon />
-            </span>
-            <div>
-              <strong>Your day, in focus</strong>
-              <p>A balanced plan is ready based on your priorities.</p>
-            </div>
-            <span className="preview-focus-link">
-              View plan <ArrowIcon />
-            </span>
-          </div>
-
-          <div className="preview-task-heading">
-            <strong>Today&apos;s tasks</strong>
-            <span>+ Add task</span>
-          </div>
-          <div className="preview-tasks">
-            {previewTasks.map((task) => (
-              <div className="preview-task" key={task.title}>
-                <span
-                  className={`task-check${task.done ? " task-check--done" : ""}`}
-                >
-                  {task.done ? "✓" : ""}
-                </span>
-                <span className="preview-task__copy">
-                  <strong className={task.done ? "is-done" : ""}>
-                    {task.title}
-                  </strong>
-                  <small>{task.detail}</small>
-                </span>
-                <span
-                  className={`priority priority--${task.priority.toLowerCase()}`}
-                >
-                  {task.priority}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 const features = [
   {
     number: "01",
@@ -209,7 +74,117 @@ const features = [
   },
 ];
 
+const heroSlides = [
+  {
+    kicker: "YOUR WORK, IN A BETTER RHYTHM",
+    heading: "Make space for the work that",
+    accent: "moves you forward.",
+    description:
+      "Plan your day, keep your team in sync, and find your next priority — all in one thoughtful workspace.",
+  },
+  {
+    kicker: "PERSONAL FOCUS, TEAM MOMENTUM",
+    heading: "Bring your team into a",
+    accent: "better rhythm.",
+    description:
+      "Keep personal goals and shared tasks in sync, and make steady progress together — one thoughtful workspace.",
+  },
+];
+
 export function LandingPage() {
+  const heroRef = useRef<HTMLElement>(null);
+  const planeRef = useRef<HTMLSpanElement>(null);
+  const revealedBackgroundRef = useRef<HTMLDivElement>(null);
+  const baseMessageRef = useRef<HTMLDivElement>(null);
+  const revealedMessageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const plane = planeRef.current;
+    const revealedBackground = revealedBackgroundRef.current;
+    const baseMessage = baseMessageRef.current;
+    const revealedMessage = revealedMessageRef.current;
+
+    if (
+      !hero ||
+      !plane ||
+      !revealedBackground ||
+      !baseMessage ||
+      !revealedMessage ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let frameId = 0;
+    let startedAt = 0;
+    let width = 0;
+    let height = 0;
+
+    const measure = () => {
+      width = hero.clientWidth;
+      height = hero.clientHeight;
+    };
+
+    const animate = (now: number) => {
+      if (startedAt === 0) startedAt = now;
+
+      const elapsed = now - startedAt;
+      const flightDuration = 7000;
+      const turnDuration = 600;
+      const cycleDuration = flightDuration * 2 + turnDuration * 2;
+      const cycleTime = elapsed % cycleDuration;
+      let flightProgress: number;
+      let direction: 1 | -1;
+
+      if (cycleTime < flightDuration) {
+        const phase = cycleTime / flightDuration;
+        flightProgress = (1 - Math.cos(Math.PI * phase)) / 2;
+        direction = 1;
+      } else if (cycleTime < flightDuration + turnDuration) {
+        flightProgress = 1;
+        direction = -1;
+      } else if (cycleTime < flightDuration * 2 + turnDuration) {
+        const phase = (cycleTime - flightDuration - turnDuration) / flightDuration;
+        flightProgress = (1 + Math.cos(Math.PI * phase)) / 2;
+        direction = -1;
+      } else {
+        flightProgress = 0;
+        direction = 1;
+      }
+
+      const progress = flightProgress;
+      const x = -24 + flightProgress * (width * 1.2 + 48);
+      const waveAmplitude = Math.min(height * 0.12, width * 0.15);
+      const wavePhase = flightProgress * Math.PI * 3;
+      const y = height / 2 + waveAmplitude * Math.sin(wavePhase);
+      const slope =
+        (waveAmplitude * Math.PI * 3 * Math.cos(wavePhase)) / (width * 1.2 + 48);
+      const rotation =
+        (Math.atan(slope) * 180) / Math.PI +
+        20 +
+        (direction === -1 ? 180 : 0);
+      const fade = Math.min(1, Math.max(0, (progress - 0.46) / 0.08));
+
+      plane.style.opacity = "1";
+      plane.style.transform = `translate(${x - 24}px, ${y - 24}px) rotate(${rotation}deg)`;
+      revealedBackground.style.clipPath = `ellipse(${progress * 120}% 100% at 0% 50%)`;
+      baseMessage.style.opacity = String(1 - fade);
+      revealedMessage.style.opacity = String(fade);
+      hero.classList.toggle("is-revealed", fade === 1);
+      frameId = window.requestAnimationFrame(animate);
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    frameId = window.requestAnimationFrame(animate);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
   return (
     <main className="landing-page">
       <header className="site-header">
@@ -231,21 +206,51 @@ export function LandingPage() {
         </div>
       </header>
 
-      <section className="landing-hero">
+      <section className="landing-hero" ref={heroRef}>
+        <div
+          className="hero-background-reveal"
+          ref={revealedBackgroundRef}
+          aria-hidden="true"
+        />
+        <span className="hero-paper-plane" ref={planeRef} aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path
+              d="M27.5 4.5 14 18m13.5-13.5-8 23-5.5-9.5L4.5 13l23-8.5Z"
+              fill="white"
+              stroke="#168fc9"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="m14 18 5.5 4"
+              stroke="#168fc9"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
         <div className="hero-copy">
-          <div className="hero-kicker">
-            <span className="kicker-sparkle">
-              <SparkleIcon />
-            </span>{" "}
-            YOUR WORK, IN A BETTER RHYTHM
+          <div className="hero-copy__messages">
+            {heroSlides.map((slide, index) => (
+              <div
+                className={`hero-copy__message${index === 1 ? " hero-copy__message--reveal" : ""}`}
+                key={slide.kicker}
+                aria-hidden={index === 1}
+                ref={index === 0 ? baseMessageRef : revealedMessageRef}
+              >
+                <div className="hero-kicker">
+                  <span className="kicker-sparkle">
+                    <SparkleIcon />
+                  </span>{" "}
+                  {slide.kicker}
+                </div>
+                <h1>
+                  {slide.heading} <span>{slide.accent}</span>
+                </h1>
+                <p className="hero-description">{slide.description}</p>
+              </div>
+            ))}
           </div>
-          <h1>
-            Make space for the work that <span>moves you forward.</span>
-          </h1>
-          <p className="hero-description">
-            Plan your day, keep your team in sync, and find your next priority —
-            all in one thoughtful workspace.
-          </p>
           <div className="hero-actions">
             <Link className="button button--primary" to="/login">
               Start with Google <ArrowIcon />
@@ -264,7 +269,6 @@ export function LandingPage() {
           </div>
         </div>
 
-        <TaskBoardPreview />
         <span
           className="hero-decoration hero-decoration--one"
           aria-hidden="true"
