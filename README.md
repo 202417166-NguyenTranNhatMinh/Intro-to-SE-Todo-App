@@ -166,4 +166,14 @@ The integration test creates a randomly named temporary schema and removes it af
 
 After Google sign-in, new and existing users without a username must choose one before using task APIs. A username contains 3–30 ASCII letters, digits or underscores, is stored lowercase, is unique without regard to case, and cannot be changed. The UI checks availability after 500 ms; confirmation is checked again against the database unique index. Apply migration 005 with `npm run db:migrate` from `backend/`. Existing accounts keep their data and select a username on their next visit.
 
-`GET /api/users/username-availability?username=...` checks availability, and `PATCH /api/users/me/username` confirms it. Both require a Google session. Group invitations by username are specified but are not implemented yet.
+`GET /api/users/username-availability?username=...` checks availability, and `PATCH /api/users/me/username` confirms it. Both require a Google session. See the group invitation section below for inviting by username.
+
+## Group invitation emails
+
+Apply migration 007 with `npm run db:migrate` in `backend/`. Configure `RESEND_API_KEY`, `RESEND_FROM` (a sender on a domain verified in Resend) and `FRONTEND_URL` in `backend/.env`. Invitation emails link back to that frontend URL; deployed environments must use a URL reachable by recipients. Without Resend settings the invitation endpoint returns 503. Keep the API key private.
+
+A Host sends `POST /api/groups/:groupId/invitations` with `{ "username": "member_name" }`. The backend looks up the recipient email without returning it to the Host, sends the invitation and returns its expiration time. An unanswered invitation expires after 6 days; an unexpired pending invitation cannot be resent.
+
+Email links open the frontend, which asks the recipient to sign in if necessary and then posts an acceptance or rejection. Only the invited account can respond. The invitation link is kept in the same browser tab while the user signs in. Creating a group is implemented, but the group detail page and invitation-management screens are not yet implemented.
+
+Run `RUN_DB_INTEGRATION=1 npm test` (PowerShell: `$env:RUN_DB_INTEGRATION='1'; npm test`) from `backend/` to exercise the invitation flow with a mocked Resend endpoint; this does not send real email.

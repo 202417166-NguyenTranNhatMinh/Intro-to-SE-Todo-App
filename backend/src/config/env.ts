@@ -16,5 +16,7 @@ export const env = {
   googleClientSecret: required("GOOGLE_CLIENT_SECRET"),
   googleCallbackUrl: required("GOOGLE_CALLBACK_URL"),
   jwtSecret: required("JWT_SECRET"),
+  resendApiKey: process.env.RESEND_API_KEY,
+  resendFrom: process.env.RESEND_FROM,
   isProduction: process.env.NODE_ENV === "production",
 };
