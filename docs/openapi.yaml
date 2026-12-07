@@ -7,6 +7,65 @@ info:
 servers:
 - url: http://localhost:4000
 paths:
+  /api/groups:
+    post:
+      summary: Create a group
+      description: Creates a group and adds its host as a member in one transaction. The host is the authenticated
+        user.
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGroupRequest'
+            example:
+              name: Nhóm dự án
+      responses:
+        '201':
+          description: Group and host membership created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                - message
+                - data
+                properties:
+                  status:
+                    type: integer
+                    example: 201
+                  message:
+                    type: string
+                    example: Group created
+                  data:
+                    $ref: '#/components/schemas/Group'
+        '400':
+          description: Invalid group name or request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing or invalid session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Username must be selected first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/health:
     get:
       summary: Check API and database
@@ -577,6 +636,168 @@ paths:
         '401': *id005
         '409': *id005
         '500': *id005
+  /api/groups/{groupId}/invitations:
+    post:
+      summary: Invite a member by username
+      description: Only the group host can invite. Sends an email through Resend, without returning the recipient
+        email. A pending invitation is valid for six days.
+      security: &id007
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvitationRequest'
+      responses:
+        '201':
+          description: Invitation sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                - message
+                - data
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/InvitationCreated'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Username required or caller is not host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Group or username not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Already a member or pending invitation still valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Email service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/invitations/{token}/respond:
+    post:
+      summary: Accept or reject an invitation
+      description: Requires the invited account and a username. The token is provided by email. Accepted invitations
+        add the member in the same transaction; repeating the same completed action is idempotent.
+      security: *id007
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - action
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - accept
+                  - reject
+      responses:
+        '200':
+          description: Invitation processed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                - message
+                - data
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/InvitationResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Username required or wrong recipient
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Invitation not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Invitation expired or already answered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     sessionCookie:
@@ -584,6 +805,39 @@ components:
       in: cookie
       name: session
   schemas:
+    CreateGroupRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Nonblank group name; leading and trailing whitespace is trimmed.
+    Group:
+      type: object
+      required:
+      - id
+      - name
+      - hostId
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        hostId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     User:
       type: object
       properties:
@@ -637,18 +891,18 @@ components:
         description:
           type: string
           nullable: true
-        status: &id013
+        status: &id014
           type: string
-          enum: &id014
+          enum: &id015
           - TODO
           - IN_PROGRESS
           - DONE
-        importance: &id011
+        importance: &id012
           type: string
-          enum: &id007
+          enum: &id008
           - NORMAL
           - IMPORTANT
-        deadline: &id008
+        deadline: &id009
           type: string
           format: date-time
           nullable: true
@@ -671,18 +925,18 @@ components:
       required:
       - title
       properties:
-        title: &id009
+        title: &id010
           type: string
           minLength: 1
-        description: &id010
+        description: &id011
           type: string
           nullable: true
         importance:
           type: string
-          enum: *id007
+          enum: *id008
           default: NORMAL
-        deadline: *id008
-        subtasks: &id012
+        deadline: *id009
+        subtasks: &id013
           type: array
           items:
             $ref: '#/components/schemas/SubtaskInput'
@@ -691,12 +945,12 @@ components:
       additionalProperties: false
       minProperties: 1
       properties:
-        title: *id009
-        description: *id010
-        importance: *id011
-        deadline: *id008
-        subtasks: *id012
-        status: *id013
+        title: *id010
+        description: *id011
+        importance: *id012
+        deadline: *id009
+        subtasks: *id013
+        status: *id014
       description: If subtasks is supplied it replaces the full subtask list atomically; existing items must have
         IDs.
     ErrorResponse:
@@ -728,7 +982,7 @@ components:
           minLength: 1
         status:
           type: string
-          enum: *id014
+          enum: *id015
           default: TODO
     Subtask:
       type: object
@@ -742,4 +996,49 @@ components:
           format: uuid
         title:
           type: string
-        status: *id013
+        status: *id014
+    CreateInvitationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - username
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          description: Username of the recipient; case-insensitive.
+    InvitationCreated:
+      type: object
+      required:
+      - id
+      - status
+      - expiresAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+        expiresAt:
+          type: string
+          format: date-time
+    InvitationResponse:
+      type: object
+      required:
+      - groupId
+      - groupName
+      - status
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        groupName:
+          type: string
+        status:
+          type: string
+          enum:
+          - ACCEPTED
+          - REJECTED
