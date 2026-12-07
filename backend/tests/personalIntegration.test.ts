@@ -100,7 +100,7 @@ test(
       server = await new Promise((resolve) => {
         const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
       });
-      const address = server.address();
+      const address = server?.address();
       if (!address || typeof address === "string")
         throw new Error("No server address");
       const base = `http://127.0.0.1:${address.port}`;
