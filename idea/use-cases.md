@@ -121,11 +121,12 @@
 1. Người dùng đặt tên và tạo nhóm; họ trở thành Host (mỗi nhóm đúng một Host).
 2. Host nhập username người cần mời.
 3. Hệ thống kiểm tra username thuộc một tài khoản.
-4. Hệ thống tạo lời mời trạng thái Pending, liên kết với user ID của người nhận.
+4. Hệ thống tạo lời mời Pending liên kết user ID người nhận, có hạn 6 ngày, và gửi email qua Resend; email người nhận không được trả cho Host.
 5. Host thấy danh sách thành viên và trạng thái các lời mời.
 
 **Alternative Flows**
 - 3a. Username không tồn tại: hệ thống không tạo lời mời và thông báo cho Host.
+- 3b. Đã có lời mời Pending chưa hết hạn: từ chối gửi lại và thông báo đang chờ phản hồi. Nếu lời mời đã hết hạn, Host có thể mời lại.
 - 5a. Host thu hồi một lời mời Pending: lời mời bị thu hồi.
 
 **Exceptions**
@@ -138,20 +139,21 @@
 **Liên quan:** US-16 · BR-GRP-06
 
 **Actor:** Người được mời
-**Trigger:** Mở lời mời trong ứng dụng
-**Preconditions:** Lời mời đang Pending; người dùng đăng nhập bằng tài khoản được mời.
+**Trigger:** Bấm chấp nhận hoặc từ chối trong email lời mời
+**Preconditions:** Lời mời đang Pending và chưa hết hạn; người dùng đăng nhập bằng tài khoản được mời.
 
 **Main Flow**
-1. Người được mời mở lời mời.
-2. Người được mời chọn Chấp nhận.
-3. Lời mời chuyển sang Accepted và người dùng trở thành thành viên nhóm (Worker).
+1. Người được mời bấm Chấp nhận trong email và mở ứng dụng.
+2. Nếu chưa đăng nhập, người dùng đăng nhập Google (và chọn username nếu cần); ứng dụng tiếp tục đường dẫn lời mời.
+3. Backend kiểm tra đúng tài khoản được mời, lời mời còn hạn và Pending; sau đó chuyển sang Accepted và thêm thành viên trong một transaction.
 4. Nhóm xuất hiện trong danh sách nhóm của người dùng; họ thấy toàn bộ task của nhóm và có thể được Host giao việc.
 
 **Alternative Flows**
 - 2a. Người được mời chọn Từ chối: lời mời chuyển sang Rejected, người dùng không phải thành viên.
 
 **Exceptions**
-- E1. Lời mời đã bị thu hồi: thông báo lời mời không còn hiệu lực.
+- E1. Lời mời đã bị thu hồi hoặc hết hạn: thông báo lời mời không còn hiệu lực.
+- E2. Đăng nhập sai tài khoản: từ chối, không thay đổi lời mời hoặc thành viên; người dùng có thể đăng xuất và đăng nhập đúng tài khoản.
 
 ---
 

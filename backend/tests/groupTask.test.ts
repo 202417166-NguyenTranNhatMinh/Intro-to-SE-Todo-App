@@ -204,8 +204,11 @@ test(
         "003_personal_tasks.sql",
         "004_remove_legacy_task_fields.sql",
         "005_usernames.sql",
-        "006_group_tasks.sql",
+        "006_create_groups.sql",
+        "007_group_invitations.sql",
+        "008_group_tasks.sql",
       ];
+
 
       for (const filename of migrations) {
         const sql = fs.readFileSync(

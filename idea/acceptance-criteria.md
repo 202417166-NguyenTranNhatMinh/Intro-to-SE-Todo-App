@@ -203,13 +203,28 @@ And: nhóm có đúng một Host
 ### AC-004-2: Mời username có tài khoản
 Given: username thuộc một tài khoản
 When: Host mời username đó
-Then: tạo lời mời Pending liên kết với user ID của người được mời
+Then: tạo lời mời Pending liên kết với user ID của người được mời, hết hạn sau 6 ngày
+And: gửi email qua Resend mà không trả email người nhận cho Host
 
 ### AC-004-3: Username không tồn tại
 Given: username không thuộc tài khoản nào
 When: Host mời username đó
 Then: không tạo lời mời
 And: Host nhận thông báo username không tồn tại
+
+### AC-004-7: Không gửi lại lời mời còn hiệu lực
+Given: đã có lời mời Pending chưa hết hạn cho user và group
+When: Host mời lại user đó
+Then: từ chối, báo lời mời đang chờ phản hồi, không gửi thêm email
+
+### AC-004-8: Mời lại sau khi hết hạn
+Given: lời mời Pending đã quá 6 ngày
+When: Host mời lại user đó
+Then: tạo lời mời mới và gửi email mới
+
+### AC-004-9: Gửi email thất bại
+When: Resend báo lỗi
+Then: báo lỗi và không lưu lời mời Pending mới
 
 ### AC-004-4: Thu hồi lời mời Pending
 Given: lời mời đang Pending
@@ -234,6 +249,15 @@ Given: lời mời Pending
 When: người được mời chấp nhận
 Then: lời mời chuyển sang Accepted
 And: người đó là thành viên, thấy toàn bộ task của nhóm, và xuất hiện trong danh sách chọn người được giao
+
+### AC-005-5: Tiếp tục lời mời sau đăng nhập
+Given: người được mời chưa đăng nhập
+When: bấm chấp nhận trong email rồi đăng nhập đúng tài khoản
+Then: tiếp tục lời mời và thêm người dùng vào nhóm
+
+### AC-005-6: Sai tài khoản hoặc hết hạn
+When: người khác bấm chấp nhận hoặc lời mời hết hạn
+Then: từ chối, không thêm thành viên và không đổi lời mời
 
 ### AC-005-2: Từ chối
 Given: lời mời Pending
