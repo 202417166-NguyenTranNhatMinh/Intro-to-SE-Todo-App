@@ -4,6 +4,7 @@ import {
   checkUsernameAvailability,
   chooseUsername,
 } from "../features/auth/api";
+import { getPendingInvitation } from "../features/invitations/pending";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import "./ChooseUsernamePage.css";
 
@@ -71,7 +72,8 @@ export function ChooseUsernamePage() {
         </div>
       </main>
     );
-  if (auth.user.username) return <Navigate to="/personal" replace />;
+  if (auth.user.username)
+    return <Navigate to={getPendingInvitation() ?? "/personal"} replace />;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,7 +88,7 @@ export function ChooseUsernamePage() {
     setMessage("");
     try {
       await chooseUsername(normalized);
-      navigate("/personal", { replace: true });
+      navigate(getPendingInvitation() ?? "/personal", { replace: true });
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Could not save username.",

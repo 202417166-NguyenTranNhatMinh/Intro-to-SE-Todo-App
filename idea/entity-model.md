@@ -40,7 +40,7 @@ Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử
 
 ## Invitation
 - Đại diện: lời mời một tài khoản tham gia nhóm. Host tìm người nhận bằng username; lời mời tham chiếu người nhận bằng user ID.
-- Thuộc: Group. Trạng thái: `Pending`, `Accepted`, `Rejected`.
+- Thuộc: Group. Trạng thái: `Pending`, `Accepted`, `Rejected`, `Expired`. Lời mời có hạn 6 ngày, có token bí mật chỉ lưu dưới dạng hash; chỉ tài khoản được mời có thể phản hồi.
 - Host chỉ thu hồi được lời mời `Pending`. Thu hồi coi như lời mời bị xóa (giả định, vì chưa có trạng thái riêng).
 
 ## Membership

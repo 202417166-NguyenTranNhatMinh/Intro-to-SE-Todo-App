@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { CalendarPage } from "../pages/CalendarPage";
 import { ChooseUsernamePage } from "../pages/ChooseUsernamePage";
+import { InvitationResponsePage } from "../pages/InvitationResponsePage";
 import { LandingPage } from "../pages/LandingPage";
 import { LoginPage } from "../pages/LoginPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
@@ -23,6 +24,10 @@ export function AppRouter() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/invitations/:token"
+          element={<InvitationResponsePage />}
+        />
         <Route path="/choose-username" element={<ChooseUsernamePage />} />
         <Route path="/terms" element={<NotFoundPage mode="terms" />} />
         <Route path="/privacy" element={<NotFoundPage mode="privacy" />} />
