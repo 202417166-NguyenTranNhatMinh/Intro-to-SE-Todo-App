@@ -13,12 +13,32 @@ import {
 import {
   ImportanceGroupKey,
   PersonalViewMode,
+  RecurringConfig,
   TaskFormPayload,
   TaskImportance,
   TaskItem,
   TaskStatus,
   TimeGroupKey,
 } from "../types";
+
+const RECURRING_STORAGE_KEY = "pulseflow_task_recurring_v1";
+
+function loadRecurringMap(): Record<string, RecurringConfig> {
+  try {
+    const raw = localStorage.getItem(RECURRING_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, RecurringConfig>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveRecurringMap(map: Record<string, RecurringConfig>) {
+  try {
+    localStorage.setItem(RECURRING_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function getComparableDeadlineString(task: TaskItem): string | null {
   if (!task.dueDate) return null;
@@ -27,7 +47,6 @@ function getComparableDeadlineString(task: TaskItem): string | null {
     : `${task.dueDate}T23:59`;
 }
 
-// BR-TASK-11: Deadline sớm nhất trước -> không deadline cuối -> tạo sớm nhất trước
 function compareTasksTimeBased(a: TaskItem, b: TaskItem): number {
   const aDue = getComparableDeadlineString(a);
   const bDue = getComparableDeadlineString(b);
@@ -43,12 +62,10 @@ function compareTasksTimeBased(a: TaskItem, b: TaskItem): number {
   return a.createdAt.localeCompare(b.createdAt);
 }
 
-// BR-TASK-12: Task Done xếp theo cập nhật gần nhất đứng trước
 function compareDoneTasks(a: TaskItem, b: TaskItem): number {
   return b.updatedAt.localeCompare(a.updatedAt);
 }
 
-// BR-TASK-10: Xác định nhóm hiển thị theo Importance-based view
 function resolveImportanceGroupKey(task: TaskItem): ImportanceGroupKey {
   if (task.importance === "important") {
     return task.isOverdue ? "important_overdue" : "important_not_overdue";
@@ -66,6 +83,14 @@ export function useTasks() {
   const [viewMode, setViewModeState] = useState<PersonalViewMode>("importance");
   const viewSaveQueue = useRef<Promise<void>>(Promise.resolve());
 
+  const attachRecurringMetadata = useCallback((items: TaskItem[]): TaskItem[] => {
+    const recurringMap = loadRecurringMap();
+    return items.map((t) => ({
+      ...t,
+      recurring: recurringMap[t.id] ?? t.recurring ?? null,
+    }));
+  }, []);
+
   const setViewMode = useCallback((mode: PersonalViewMode) => {
     setViewModeState(mode);
     viewSaveQueue.current = viewSaveQueue.current
@@ -81,7 +106,7 @@ export function useTasks() {
     setErrorMessage("");
     try {
       const data = await fetchPersonalTasks();
-      setTasks(data);
+      setTasks(attachRecurringMetadata(data));
       setStatus("ready");
     } catch (err) {
       setErrorMessage(
@@ -91,14 +116,14 @@ export function useTasks() {
       );
       setStatus("error");
     }
-  }, []);
+  }, [attachRecurringMetadata]);
 
   useEffect(() => {
     let active = true;
     void Promise.all([fetchPersonalTasks(), getSavedViewMode()])
       .then(([data, mode]) => {
         if (!active) return;
-        setTasks(data);
+        setTasks(attachRecurringMetadata(data));
         setViewModeState(mode);
         setStatus("ready");
       })
@@ -114,7 +139,7 @@ export function useTasks() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attachRecurringMetadata]);
 
   const changeTaskStatus = useCallback(
     async (taskId: string, nextStatus: TaskStatus) => {
@@ -123,7 +148,11 @@ export function useTasks() {
           status: toBackendStatus(nextStatus),
         });
         setTasks((prev) =>
-          prev.map((task) => (task.id === taskId ? updated : task)),
+          prev.map((task) =>
+            task.id === taskId
+              ? { ...updated, recurring: task.recurring ?? null }
+              : task,
+          ),
         );
       } catch (err) {
         alert(
@@ -163,7 +192,11 @@ export function useTasks() {
           },
         );
         setTasks((prev) =>
-          prev.map((task) => (task.id === taskId ? updated : task)),
+          prev.map((task) =>
+            task.id === taskId
+              ? { ...updated, recurring: task.recurring ?? null }
+              : task,
+          ),
         );
       } catch (err) {
         alert(
@@ -198,7 +231,11 @@ export function useTasks() {
           { importance: task.importance, subtasks },
         );
         setTasks((prev) =>
-          prev.map((item) => (item.id === taskId ? updated : item)),
+          prev.map((item) =>
+            item.id === taskId
+              ? { ...updated, recurring: item.recurring ?? null }
+              : item,
+          ),
         );
       } catch (err) {
         alert(
@@ -213,7 +250,15 @@ export function useTasks() {
     if (!payload.title.trim()) return;
     try {
       const created = await createPersonalTask(payload);
-      setTasks((prev) => [created, ...prev]);
+      if (payload.recurring?.enabled) {
+        const map = loadRecurringMap();
+        map[created.id] = payload.recurring;
+        saveRecurringMap(map);
+      }
+      setTasks((prev) => [
+        { ...created, recurring: payload.recurring ?? null },
+        ...prev,
+      ]);
     } catch (err) {
       alert(
         err instanceof Error ? err.message : "Không thể tạo công việc mới.",
@@ -259,8 +304,20 @@ export function useTasks() {
           },
         );
 
+        const map = loadRecurringMap();
+        if (payload.recurring?.enabled) {
+          map[taskId] = payload.recurring;
+        } else {
+          delete map[taskId];
+        }
+        saveRecurringMap(map);
+
         setTasks((prev) =>
-          prev.map((task) => (task.id === taskId ? updated : task)),
+          prev.map((task) =>
+            task.id === taskId
+              ? { ...updated, recurring: payload.recurring ?? null }
+              : task,
+          ),
         );
       } catch (err) {
         alert(
@@ -271,10 +328,12 @@ export function useTasks() {
     [],
   );
 
-  // BR-TASK-04: Xóa task cha xóa sạch toàn bộ subtask
   const deleteTask = useCallback(async (taskId: string) => {
     try {
       await deletePersonalTask(taskId);
+      const map = loadRecurringMap();
+      delete map[taskId];
+      saveRecurringMap(map);
       setTasks((prev) => prev.filter((task) => task.id !== taskId));
     } catch (err) {
       alert(err instanceof Error ? err.message : "Không thể xóa công việc.");
@@ -296,18 +355,26 @@ export function useTasks() {
     };
 
     const deadlines = tasks
-      .filter((task) => task.status !== "completed" && !task.isOverdue && task.dueDate)
+      .filter(
+        (task) => task.status !== "completed" && !task.isOverdue && task.dueDate,
+      )
       .map((task) =>
-        new Date(`${task.dueDate}T${task.dueTime ?? "23:59"}:00+07:00`).getTime(),
+        new Date(
+          `${task.dueDate}T${task.dueTime ?? "23:59"}:00+07:00`,
+        ).getTime(),
       )
       .filter(Number.isFinite);
     const nextDeadline = deadlines.length ? Math.min(...deadlines) : null;
-    const timer = nextDeadline === null
-      ? null
-      : window.setTimeout(
-          refreshTaskTiming,
-          Math.min(Math.max(nextDeadline - Date.now() + 1, 1), 2_147_483_647),
-        );
+    const timer =
+      nextDeadline === null
+        ? null
+        : window.setTimeout(
+            refreshTaskTiming,
+            Math.min(
+              Math.max(nextDeadline - Date.now() + 1, 1),
+              2_147_483_647,
+            ),
+          );
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") refreshTaskTiming();

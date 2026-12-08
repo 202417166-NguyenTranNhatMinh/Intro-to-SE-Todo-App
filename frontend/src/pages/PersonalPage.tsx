@@ -1,19 +1,20 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTasks } from "../features/tasks/hooks/useTasks";
 import {
   ImportanceGroupKey,
   PersonalViewMode,
-  SubtaskItem,
   TaskFormPayload,
-  TaskImportance,
   TaskItem,
-  TaskStatus,
   TimeGroupKey,
 } from "../features/tasks/types";
 import {
   formatHeroDateHeading,
   getTodayDateString,
 } from "../features/tasks/api";
+import { TaskCardRow } from "../features/tasks/components/TaskCardRow";
+import { TaskFormModal } from "../features/tasks/components/TaskFormModal";
+import { TaskDetailModal } from "../features/tasks/components/TaskDetailModal";
 import "./PersonalPage.css";
 
 const IMPORTANCE_GROUPS: {
@@ -49,14 +50,13 @@ const TIME_GROUPS: {
   dotTone: "overdue" | "today";
 }[] = [{ key: "all", label: "Open Tasks", dotTone: "today" }];
 
-const HOURS_24 = Array.from({ length: 24 }, (_, i) =>
-  String(i).padStart(2, "0"),
-);
-const MINUTES_60 = Array.from({ length: 60 }, (_, i) =>
-  String(i).padStart(2, "0"),
-);
+export interface PersonalPageProps {
+  onSignOut: () => void;
+}
 
-export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
+export function PersonalPage({ onSignOut }: PersonalPageProps) {
+  const navigate = useNavigate();
+
   const {
     tasks,
     organizedLists,
@@ -84,13 +84,18 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
     important_not_overdue: false,
     normal_overdue: false,
     normal_not_overdue: false,
-    time_overdue: false,
-    time_not_overdue: false,
+    time_all: false,
     completed_section: false,
   });
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+  const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+
+  const detailTask = useMemo(() => {
+    if (!detailTaskId) return null;
+    return tasks.find((t) => t.id === detailTaskId) ?? null;
+  }, [detailTaskId, tasks]);
 
   const todayPercent =
     stats.todayTotal > 0
@@ -113,16 +118,16 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
 
   function openCreateModal() {
     setEditingTask(null);
-    setIsModalOpen(true);
+    setIsFormModalOpen(true);
   }
 
   function openEditModal(task: TaskItem) {
     setEditingTask(task);
-    setIsModalOpen(true);
+    setIsFormModalOpen(true);
   }
 
-  function closeModal() {
-    setIsModalOpen(false);
+  function closeFormModal() {
+    setIsFormModalOpen(false);
     setEditingTask(null);
   }
 
@@ -132,7 +137,7 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
     } else {
       void addTask(payload);
     }
-    closeModal();
+    closeFormModal();
   }
 
   return (
@@ -217,7 +222,11 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
                 </button>
               </li>
               <li>
-                <button type="button" className="pf-nav-item">
+                <button
+                  type="button"
+                  className="pf-nav-item"
+                  onClick={() => navigate("/groups")}
+                >
                   <span className="pf-nav-item__left">
                     <svg
                       width="18"
@@ -234,7 +243,6 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
                     </svg>
                     <span className="pf-nav-item__text">Team</span>
                   </span>
-                  <span className="pf-nav-badge">3</span>
                 </button>
               </li>
               <li>
@@ -261,54 +269,11 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
           <button type="button" className="pf-nav-item" onClick={onSignOut}>
             Sign out
           </button>
-          <nav className="pf-nav-group" aria-label="General">
-            <p className="pf-nav-label">General</p>
-            <ul className="pf-nav-list">
-              <li>
-                <button type="button" className="pf-nav-item">
-                  <span className="pf-nav-item__left">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <circle cx="12" cy="12" r="3" />
-                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.15.17.03.34.05.51.05H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                    </svg>
-                    <span className="pf-nav-item__text">Settings</span>
-                  </span>
-                </button>
-              </li>
-              <li>
-                <button type="button" className="pf-nav-item">
-                  <span className="pf-nav-item__left">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                      <line x1="12" y1="17" x2="12.01" y2="17" />
-                    </svg>
-                    <span className="pf-nav-item__text">Help & Docs</span>
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </nav>
         </div>
       </aside>
 
       {/* ================= MAIN WORKSPACE ================= */}
       <div className="pf-main-wrapper">
-        {/* Topbar */}
         <header className="pf-topbar">
           <div className="pf-topbar__actions">
             <button
@@ -348,7 +313,7 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
             </div>
           </section>
 
-          {/* View Mode */}
+          {/* Toolbar: View Mode */}
           <div className="pf-toolbar">
             <div className="pf-toolbar__left">
               <select
@@ -560,6 +525,7 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
                                 onChangeStatus={changeTaskStatus}
                                 onToggleImportance={toggleTaskImportance}
                                 onToggleSubtask={toggleSubtaskCompleted}
+                                onViewDetail={(t) => setDetailTaskId(t.id)}
                                 onEdit={openEditModal}
                                 onDelete={deleteTask}
                               />
@@ -614,6 +580,7 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
                                 onChangeStatus={changeTaskStatus}
                                 onToggleImportance={toggleTaskImportance}
                                 onToggleSubtask={toggleSubtaskCompleted}
+                                onViewDetail={(t) => setDetailTaskId(t.id)}
                                 onEdit={openEditModal}
                                 onDelete={deleteTask}
                               />
@@ -665,6 +632,7 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
                           onChangeStatus={changeTaskStatus}
                           onToggleImportance={toggleTaskImportance}
                           onToggleSubtask={toggleSubtaskCompleted}
+                          onViewDetail={(t) => setDetailTaskId(t.id)}
                           onEdit={openEditModal}
                           onDelete={deleteTask}
                         />
@@ -678,516 +646,27 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
         </main>
       </div>
 
-      {/* Modal Add / Edit Task */}
-      {isModalOpen && (
+      {/* Modal Add / Edit Personal Task */}
+      {isFormModalOpen && (
         <TaskFormModal
           initialTask={editingTask}
-          onClose={closeModal}
+          onClose={closeFormModal}
           onSave={handleModalSave}
         />
       )}
-    </div>
-  );
-}
 
-interface TaskCardRowProps {
-  task: TaskItem;
-  onToggle: (id: string) => void;
-  onChangeStatus: (id: string, nextStatus: TaskStatus) => void;
-  onToggleImportance: (id: string) => void;
-  onToggleSubtask: (taskId: string, subtaskId: string) => void;
-  onEdit: (task: TaskItem) => void;
-  onDelete: (id: string) => void;
-}
-
-function TaskCardRow({
-  task,
-  onToggle,
-  onChangeStatus,
-  onToggleImportance,
-  onToggleSubtask,
-  onEdit,
-  onDelete,
-}: TaskCardRowProps) {
-  const [isSubtasksOpen, setIsSubtasksOpen] = useState(false);
-
-  const isCompleted = task.status === "completed";
-  const isImportant = task.importance === "important";
-
-  const subtasks = task.subtasks ?? [];
-  const hasSubtasks = subtasks.length > 0;
-  const completedSubtasksCount = subtasks.filter((s) => s.completed).length;
-
-  return (
-    <article
-      className={`pf-task-card ${isCompleted ? "pf-task-card--completed" : ""}`}
-    >
-      <button
-        type="button"
-        className={`pf-task-checkbox ${
-          isCompleted ? "pf-task-checkbox--checked" : ""
-        }`}
-        aria-label={
-          isCompleted
-            ? `Mở lại công việc: ${task.title}`
-            : `Đánh dấu hoàn thành: ${task.title}`
-        }
-        onClick={() => onToggle(task.id)}
-      >
-        {isCompleted && (
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        )}
-      </button>
-
-      <div className="pf-task-body">
-        <h3 className="pf-task-title">{task.title}</h3>
-        {task.description && <p className="pf-task-desc">{task.description}</p>}
-
-        <div className="pf-task-meta">
-          {/* UC-007: Chọn trực tiếp Todo / In progress / Done (kể cả mở lại task Done) */}
-          <select
-            className={`pf-status-select pf-status-select--${task.status}`}
-            aria-label={`Trạng thái công việc: ${task.title}`}
-            value={task.status}
-            onChange={(e) =>
-              onChangeStatus(task.id, e.target.value as TaskStatus)
-            }
-          >
-            <option value="todo">Todo</option>
-            <option value="in_progress">In progress</option>
-            <option value="completed">Done</option>
-          </select>
-
-          <button
-            type="button"
-            className={`pf-meta-item pf-meta-item--priority-${
-              isImportant ? "high" : "none"
-            }`}
-            style={{
-              background: "transparent",
-              border: "none",
-              padding: 0,
-              cursor: "pointer",
-            }}
-            title="Nhấn để chuyển đổi Normal / Important"
-            onClick={() => onToggleImportance(task.id)}
-          >
-            {isImportant ? "★ Important" : "☆ Normal"}
-          </button>
-
-          <span
-            className={`pf-meta-item ${
-              task.isOverdue ? "pf-meta-item--overdue" : ""
-            }`}
-          >
-            ◷ {task.dueLabel}
-          </span>
-
-          {hasSubtasks && (
-            <span className="pf-meta-item">
-              ↳ {completedSubtasksCount}/{subtasks.length} subtasks
-            </span>
-          )}
-        </div>
-
-        {/* Subtask list xổ xuống khi bấm nút Chevron ở góc dưới phải */}
-        {hasSubtasks && isSubtasksOpen && (
-          <div className="pf-subtask-list">
-            {subtasks.map((sub) => (
-              <label key={sub.id} className="pf-subtask-item">
-                <input
-                  type="checkbox"
-                  checked={sub.completed}
-                  onChange={() => onToggleSubtask(task.id, sub.id)}
-                />
-                <span className={sub.completed ? "pf-subtask-item--done" : ""}>
-                  {sub.title}
-                </span>
-              </label>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="pf-task-right-col">
-        <div className="pf-task-actions">
-          <button
-            type="button"
-            className="pf-task-edit-btn"
-            aria-label={`Chỉnh sửa công việc: ${task.title}`}
-            onClick={() => onEdit(task)}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className="pf-task-delete-btn"
-            aria-label={`Xóa công việc: ${task.title}`}
-            onClick={() => onDelete(task.id)}
-          >
-            Delete
-          </button>
-        </div>
-
-        {hasSubtasks && (
-          <button
-            type="button"
-            className={`pf-chevron-btn ${
-              isSubtasksOpen ? "pf-chevron-btn--open" : ""
-            }`}
-            aria-expanded={isSubtasksOpen}
-            aria-label={
-              isSubtasksOpen
-                ? "Thu gọn danh sách subtask"
-                : "Mở rộng danh sách subtask"
-            }
-            onClick={() => setIsSubtasksOpen((prev) => !prev)}
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-        )}
-      </div>
-    </article>
-  );
-}
-
-interface TaskFormModalProps {
-  initialTask: TaskItem | null;
-  onClose: () => void;
-  onSave: (payload: TaskFormPayload) => void;
-}
-
-function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalProps) {
-  const [title, setTitle] = useState(initialTask?.title ?? "");
-  const [description, setDescription] = useState(
-    initialTask?.description ?? "",
-  );
-  const [importance, setImportance] = useState<TaskImportance>(
-    initialTask?.importance ?? "normal",
-  );
-  const [taskStatus, setTaskStatus] = useState<TaskStatus>(
-    initialTask?.status ?? "todo",
-  );
-  const [dueDate, setDueDate] = useState<string>(
-    initialTask ? (initialTask.dueDate ?? "") : getTodayDateString(),
-  );
-
-  const initialParts = (initialTask?.dueTime ?? "").split(":");
-  const [dueHour, setDueHour] = useState<string>(
-    initialParts.length === 2 ? initialParts[0] : "",
-  );
-  const [dueMinute, setDueMinute] = useState<string>(
-    initialParts.length === 2 ? initialParts[1] : "",
-  );
-
-  const [subtasks, setSubtasks] = useState<SubtaskItem[]>(
-    initialTask?.subtasks ?? [],
-  );
-  const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
-
-  function handleDateChange(nextDate: string) {
-    setDueDate(nextDate);
-    if (!nextDate) {
-      setDueHour("");
-      setDueMinute("");
-    }
-  }
-
-  function handleHourChange(nextHour: string) {
-    setDueHour(nextHour);
-    if (nextHour && !dueMinute) {
-      setDueMinute("00");
-    } else if (!nextHour) {
-      setDueMinute("");
-    }
-  }
-
-  function handleClearTime() {
-    setDueHour("");
-    setDueMinute("");
-  }
-
-  function handleAddSubtask() {
-    const trimmed = newSubtaskTitle.trim();
-    if (!trimmed) return;
-    setSubtasks((prev) => [
-      ...prev,
-      { id: `sub-${Date.now()}`, title: trimmed, completed: false },
-    ]);
-    setNewSubtaskTitle("");
-  }
-
-  function handleRemoveSubtask(subId: string) {
-    setSubtasks((prev) => prev.filter((s) => s.id !== subId));
-  }
-
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!title.trim()) return;
-    const composedDueTime =
-      dueDate && dueHour !== "" ? `${dueHour}:${dueMinute || "00"}` : null;
-
-    onSave({
-      title,
-      description,
-      status: taskStatus,
-      importance,
-      dueDate: dueDate ? dueDate : null,
-      dueTime: composedDueTime,
-      subtasks,
-    });
-  }
-
-  return (
-    <div
-      className="pf-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="task-modal-title"
-    >
-      <div className="pf-modal">
-        <header className="pf-modal__header">
-          <h2 id="task-modal-title" className="pf-modal__title">
-            {initialTask ? "Edit Task" : "Add New Task"}
-          </h2>
-          <button
-            type="button"
-            className="pf-modal__close"
-            aria-label="Đóng hộp thoại"
-            onClick={onClose}
-          >
-            ✕
-          </button>
-        </header>
-
-        <form className="pf-modal-form" onSubmit={handleSubmit}>
-          <div className="pf-modal__body">
-            <div className="pf-form-group">
-              <label htmlFor="task-title-input" className="pf-form-label">
-                Task Title <span className="pf-required-star">*</span>
-              </label>
-              <input
-                id="task-title-input"
-                type="text"
-                className="pf-form-input"
-                placeholder="e.g., Review Q4 design specifications"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </div>
-
-            <div className="pf-form-group">
-              <label htmlFor="task-desc-input" className="pf-form-label">
-                Description
-              </label>
-              <textarea
-                id="task-desc-input"
-                className="pf-form-textarea"
-                placeholder="Optional notes or details..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-
-            <div className="pf-form-row">
-              <div className="pf-form-group">
-                <label
-                  htmlFor="task-importance-select"
-                  className="pf-form-label"
-                >
-                  Importance
-                </label>
-                <select
-                  id="task-importance-select"
-                  className="pf-form-select"
-                  value={importance}
-                  onChange={(e) =>
-                    setImportance(e.target.value as TaskImportance)
-                  }
-                >
-                  <option value="normal">Normal</option>
-                  <option value="important">Important</option>
-                </select>
-              </div>
-
-              <div className="pf-form-group">
-                <label htmlFor="task-status-select" className="pf-form-label">
-                  Status
-                </label>
-                <select
-                  id="task-status-select"
-                  disabled={!initialTask}
-                  className="pf-form-select"
-                  value={taskStatus}
-                  onChange={(e) => setTaskStatus(e.target.value as TaskStatus)}
-                >
-                  <option value="todo">Todo</option>
-                  <option value="in_progress">In progress</option>
-                  <option value="completed">Done</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="pf-form-row">
-              <div className="pf-form-group">
-                <label htmlFor="task-due-input" className="pf-form-label">
-                  Deadline Date
-                </label>
-                <div style={{ display: "flex", gap: 6 }}>
-                  <input
-                    id="task-due-input"
-                    type="date"
-                    className="pf-form-input"
-                    style={{ flex: 1 }}
-                    value={dueDate}
-                    onChange={(e) => handleDateChange(e.target.value)}
-                  />
-                  {dueDate && (
-                    <button
-                      type="button"
-                      className="pf-btn-secondary"
-                      onClick={() => handleDateChange("")}
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="pf-form-group">
-                <label htmlFor="task-hour-select" className="pf-form-label">
-                  Deadline Time
-                </label>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <select
-                    id="task-hour-select"
-                    aria-label="Deadline hour"
-                    className="pf-form-select"
-                    style={{ flex: 1 }}
-                    disabled={!dueDate}
-                    value={dueHour}
-                    onChange={(e) => handleHourChange(e.target.value)}
-                  >
-                    <option value="">-- HH --</option>
-                    {HOURS_24.map((h) => (
-                      <option key={h} value={h}>
-                        {h}h
-                      </option>
-                    ))}
-                  </select>
-                  <span style={{ fontWeight: 600, color: "#64748b" }}>:</span>
-                  <select
-                    id="task-minute-select"
-                    aria-label="Deadline minute"
-                    className="pf-form-select"
-                    style={{ flex: 1 }}
-                    disabled={!dueDate || dueHour === ""}
-                    value={dueMinute}
-                    onChange={(e) => setDueMinute(e.target.value)}
-                  >
-                    <option value="">-- MM --</option>
-                    {MINUTES_60.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                  {dueDate && dueHour !== "" && (
-                    <button
-                      type="button"
-                      className="pf-btn-secondary"
-                      onClick={handleClearTime}
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Subtasks */}
-            <div className="pf-form-group">
-              <label htmlFor="new-subtask-input" className="pf-form-label">
-                Subtasks ({subtasks.length})
-              </label>
-              <div className="pf-modal-subtask-add">
-                <input
-                  id="new-subtask-input"
-                  type="text"
-                  className="pf-form-input"
-                  placeholder="Add a subtask step..."
-                  value={newSubtaskTitle}
-                  onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAddSubtask();
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  className="pf-btn-secondary"
-                  onClick={handleAddSubtask}
-                >
-                  Add
-                </button>
-              </div>
-
-              {subtasks.length > 0 && (
-                <div className="pf-modal-subtasks">
-                  {subtasks.map((sub) => (
-                    <div key={sub.id} className="pf-modal-subtask-row">
-                      <span>{sub.title}</span>
-                      <button
-                        type="button"
-                        className="pf-task-delete-btn"
-                        onClick={() => handleRemoveSubtask(sub.id)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <footer className="pf-modal__footer">
-            <button
-              type="button"
-              className="pf-btn-secondary"
-              onClick={onClose}
-            >
-              Cancel
-            </button>
-            <button type="submit" className="pf-btn-primary">
-              {initialTask ? "Save Changes" : "Create Task"}
-            </button>
-          </footer>
-        </form>
-      </div>
+      {/* Modal Personal Task Detail */}
+      {detailTask && (
+        <TaskDetailModal
+          task={detailTask}
+          onClose={() => setDetailTaskId(null)}
+          onToggleStatus={(id, next) => void changeTaskStatus(id, next)}
+          onToggleImportance={(id) => void toggleTaskImportance(id)}
+          onToggleSubtask={(id, subId) => void toggleSubtaskCompleted(id, subId)}
+          onEdit={openEditModal}
+          onDelete={(id) => void deleteTask(id)}
+        />
+      )}
     </div>
   );
 }

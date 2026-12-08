@@ -892,3 +892,343 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+/* ================= SEARCH & FILTER BAR ================= */
+.pf-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pf-search-input {
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #0f172a;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  min-width: 220px;
+  outline: none;
+}
+
+.pf-search-input:focus {
+  border-color: #2563eb;
+}
+
+.pf-filter-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+/* ================= SEPARATE REFERENCED GROUP TASKS SECTION ================= */
+.pf-ref-section {
+  background-color: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pf-ref-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pf-group-dot--group {
+  background-color: #7c3aed;
+}
+
+.pf-group-count--group {
+  background-color: #ede9fe;
+  color: #5b21b6;
+}
+
+.pf-ref-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #7c3aed;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pf-ref-add-btn:hover {
+  background-color: #6d28d9;
+}
+
+.pf-ref-empty {
+  background-color: #ffffff;
+  border: 1px dashed #c4b5fd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13px;
+  color: #64748b;
+  text-align: center;
+}
+
+.pf-task-card--group-ref {
+  border-left: 4px solid #7c3aed;
+}
+
+.pf-ref-pin-icon {
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 6px;
+  background-color: #ede9fe;
+  color: #6d28d9;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pf-ref-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pf-task-title-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pf-task-title-btn:hover .pf-task-title {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.pf-source-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.pf-source-badge--group {
+  background-color: #ede9fe;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+}
+
+.pf-source-badge--personal {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.pf-personal-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.pf-section-heading {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* ================= RECURRING UI ================= */
+.pf-recurring-box {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pf-recurring-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.pf-recurring-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.pf-recurring-badge {
+  font-size: 11px;
+  font-weight: 600;
+  background-color: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+/* ================= DETAIL MODAL & GROUP PICKER ================= */
+.pf-detail-modal {
+  max-width: 580px;
+}
+
+.pf-detail-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pf-detail-desc {
+  margin: 0;
+  font-size: 14px;
+  color: #334155;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.pf-detail-desc--empty {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.pf-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.pf-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pf-detail-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.pf-detail-value {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.pf-detail-pill-btn {
+  align-self: flex-start;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #475569;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pf-detail-pill-btn--important {
+  border-color: #fde68a;
+  background-color: #fffbeb;
+  color: #d97706;
+}
+
+.pf-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pf-detail-subtask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.pf-detail-empty-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.pf-detail-timestamps {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pf-ref-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pf-ref-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background-color: #ffffff;
+}
+
+.pf-ref-picker-item__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+@media (max-width: 640px) {
+  .pf-recurring-fields,
+  .pf-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

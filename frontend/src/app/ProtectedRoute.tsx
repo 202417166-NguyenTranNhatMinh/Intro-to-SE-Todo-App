@@ -1,7 +1,13 @@
+import { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import { PersonalPage } from "../pages/PersonalPage";
-export function ProtectedRoute() {
+
+export interface ProtectedRouteProps {
+  renderPage?: (onSignOut: () => void) => ReactNode;
+}
+
+export function ProtectedRoute({ renderPage }: ProtectedRouteProps) {
   const auth = useAuth();
   if (auth.status === "loading") return <p>Loading your account...</p>;
   if (auth.status === "error")
@@ -13,5 +19,11 @@ export function ProtectedRoute() {
     );
   if (auth.status === "unauthenticated")
     return <Navigate to="/login" replace />;
-  return <PersonalPage onSignOut={() => void auth.signOut()} />;
+
+  const handleSignOut = () => void auth.signOut();
+  return renderPage ? (
+    <>{renderPage(handleSignOut)}</>
+  ) : (
+    <PersonalPage onSignOut={handleSignOut} />
+  );
 }

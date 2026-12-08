@@ -17,6 +17,23 @@ export interface SubtaskItem {
   status?: TaskStatus;
 }
 
+export type RecurringFrequency = "daily" | "weekly" | "monthly";
+
+export interface RecurringConfig {
+  enabled: boolean;
+  frequency: RecurringFrequency;
+  interval: number;
+  endDate?: string | null; // "YYYY-MM-DD" or null
+}
+
+export interface GroupReferenceInfo {
+  groupId: string;
+  groupName: string;
+  originalTaskId: string;
+  assigneeName?: string;
+  canEdit?: boolean;
+}
+
 export interface TaskItem {
   id: string;
   title: string;
@@ -30,6 +47,8 @@ export interface TaskItem {
   createdAt: string;
   updatedAt: string;
   subtasks?: SubtaskItem[];
+  recurring?: RecurringConfig | null;
+  groupReference?: GroupReferenceInfo | null;
 }
 
 export interface TaskFormPayload {
@@ -40,4 +59,5 @@ export interface TaskFormPayload {
   dueDate: string | null; // "YYYY-MM-DD" or null
   dueTime: string | null; // "HH:mm" or null
   subtasks: SubtaskItem[];
+  recurring?: RecurringConfig | null;
 }
