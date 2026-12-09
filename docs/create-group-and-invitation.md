@@ -1,0 +1,107 @@
+# Tạo nhóm và mời thành viên
+
+Tài liệu này mô tả luồng đang được triển khai. API dùng cookie `session` sau khi đăng nhập Google; người gọi cũng phải chọn username. Các response có dạng `{ "status": number, "message": string, "data": ... }`. Chi tiết contract xem thêm trong OpenAPI tại `docs/`.
+
+## 1. Tạo nhóm
+
+`POST /api/groups`
+
+```json
+{ "name": "Nhóm học tập" }
+```
+
+Tên nhóm được loại bỏ khoảng trắng hai đầu và không được để trống. Backend lấy người dùng từ session, tạo nhóm với người đó là host và thêm host vào `group_members` trong cùng một transaction.
+
+Response `201`:
+
+```json
+{
+  "status": 201,
+  "message": "Group created",
+  "data": {
+    "id": "e2c6b41f-2688-4939-bf5a-08a2863f9e4f",
+    "name": "Nhóm học tập",
+    "hostId": "9d3947fb-5dc7-4d31-a8c1-9525e5c6197f",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+  }
+}
+```
+
+## 2. Gửi lời mời
+
+`POST /api/groups/:groupId/invitations`
+
+```json
+{ "username": "member_name" }
+```
+
+Chỉ host của nhóm được mời. Người được mời phải có tài khoản và username; backend tra cứu email từ username và không trả email đó trong response. Người đã là thành viên không thể được mời lại. Lời mời đang chờ và chưa hết hạn cũng không thể gửi lại; sau khi hết hạn, host có thể gửi lời mời mới.
+
+Response `201`:
+
+```json
+{
+  "status": 201,
+  "message": "Invitation sent",
+  "data": {
+    "id": "b8a4f309-2fb0-4926-ab17-09f117b48518",
+    "status": "PENDING",
+    "expiresAt": "2026-12-13T10:00:00.000Z"
+  }
+}
+```
+
+Lời mời có hiệu lực 6 ngày. Backend tạo token ngẫu nhiên riêng cho từng lời mời, lưu bản băm SHA-256 trong database và gửi link chứa token qua email. Email gồm link chấp nhận và từ chối; token không được trả cho host trong API response.
+
+## 3. Phản hồi lời mời
+
+Khi mở link `/invitations/:token?action=accept` hoặc `?action=reject`, frontend kiểm tra phiên đăng nhập. Nếu chưa đăng nhập hoặc chưa chọn username, link được lưu trong `sessionStorage` để tiếp tục sau khi người dùng hoàn tất bước tương ứng trong cùng tab.
+
+Frontend gọi `POST /api/invitations/:token/respond`:
+
+```json
+{ "action": "accept" }
+```
+
+Giá trị `action` là `accept` hoặc `reject`. Backend kiểm tra token, danh tính người được mời và thời hạn. Khi chấp nhận, backend thêm member và cập nhật trạng thái lời mời trong cùng transaction; khi từ chối, trạng thái chuyển thành `REJECTED`. Frontend hiển thị kết quả và liên kết về trang cá nhân.
+
+Response `200` khi chấp nhận:
+
+```json
+{
+  "status": 200,
+  "message": "Invitation processed",
+  "data": {
+    "groupId": "e2c6b41f-2688-4939-bf5a-08a2863f9e4f",
+    "groupName": "Nhóm học tập",
+    "status": "ACCEPTED"
+  }
+}
+```
+
+## 4. Cấu hình và kiểm thử local
+
+Trong `backend/.env`, cấu hình database, Google OAuth và các biến sau:
+
+```env
+FRONTEND_URL=http://localhost:5173
+RESEND_API_KEY=re_your_api_key
+RESEND_FROM="PulseFlow <onboarding@resend.dev>"
+```
+
+Chạy `npm run db:migrate` trong `backend/`, rồi khởi động backend và frontend. Địa chỉ gửi thử của Resend chỉ phù hợp để thử với email của tài khoản Resend; để gửi đến người nhận khác cần cấu hình domain gửi đã được xác thực. Link `localhost` phải được mở trên máy chạy frontend.
+
+Để test bằng Postman:
+
+1. Chuẩn bị hai tài khoản đã chọn username. Đăng nhập host trên trình duyệt và sao chép giá trị cookie `session` vào cookie của Postman cho `localhost`. Không chia sẻ cookie này.
+2. Gọi `GET /api/auth/me` để xác nhận session, sau đó tạo nhóm và lưu `data.id`.
+3. Gửi lời mời bằng username của tài khoản thứ hai. Với địa chỉ gửi thử ở trên, email của tài khoản được mời phải trùng email đăng ký Resend.
+4. Mở link trong email, đăng nhập đúng tài khoản được mời và xác nhận kết quả. Có thể kiểm tra bảng `group_members` và `group_invitations` trong database.
+5. Gửi lại lời mời đang chờ để kiểm tra `409`; tạo nhóm mới nếu cần thử lại sau khi đã chấp nhận.
+
+Các lỗi thường gặp: `400` khi request không hợp lệ, `401` khi thiếu session, `403` khi chưa có username hoặc không đủ quyền, `404` khi không tìm thấy nhóm/người dùng/lời mời, `409` khi trạng thái xung đột và `503` khi dịch vụ email chưa cấu hình hoặc gửi thất bại.
+
+## 5. Giới hạn hiện tại
+
+Chưa có giao diện tạo nhóm và mời thành viên, cũng chưa có API xóa thành viên khỏi nhóm. Có thể dùng Postman cho hai API tạo nhóm và gửi lời mời; trang phản hồi lời mời đã có trên frontend.

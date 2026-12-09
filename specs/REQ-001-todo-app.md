@@ -12,11 +12,11 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 |---|---|
 | Người dùng cá nhân | Dùng Personal Mode, quản lý task riêng |
 | Host | Người tạo nhóm. Mỗi nhóm có đúng một Host. Là người duy nhất được thêm, sửa, xóa, giao task, nhắc việc và lập báo cáo tiến độ. Là người duy nhất dùng AI (tạo task từ văn bản, báo cáo tiến độ). Cũng có thể đổi trạng thái và bình luận như Worker |
-| Worker | Thành viên của nhóm không phải Host. Xem toàn bộ task của nhóm, đổi trạng thái và bình luận trên **bất kỳ** task nào, không phụ thuộc task có được giao cho mình hay không |
+| Worker | Thành viên của nhóm không phải Host. Xem toàn bộ task, đổi trạng thái, quản lý subtask và bình luận trên **bất kỳ** task nào, không phụ thuộc task có được giao cho mình hay không |
 | Người được giao | Không phải một vai trò quyền hạn, chỉ là thuộc tính của task: thành viên (Host hoặc Worker) chịu trách nhiệm chính cho task đó |
 | Hệ thống | Gửi email, gọi LLM |
 
-**Phân quyền trong nhóm (tóm tắt):** khác biệt giữa Host và Worker là Host được thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc và lập báo cáo; Worker chỉ đổi trạng thái và bình luận. Mọi thành viên thấy cùng một màn hình, cùng danh sách task, cùng bộ lọc.
+**Phân quyền trong nhóm (tóm tắt):** Host được thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc và lập báo cáo. Mọi thành viên được đổi trạng thái task, quản lý subtask và bình luận; cùng thấy danh sách task và bộ lọc.
 
 ## Success Metrics (đề xuất)
 - 100% Acceptance Criteria của phạm vi hiện tại có ít nhất một test tự động.
@@ -36,8 +36,8 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 - **Group Mode:**
   - Tạo nhóm, mời bằng username và gửi lời mời qua email bằng Resend (không lộ email cho Host), trả lời lời mời trong hạn 6 ngày, giao việc, nhắc việc qua email.
   - **Màn hình nhóm dùng chung:** Host và Worker nhìn cùng một màn hình gồm danh sách toàn bộ task của nhóm và cửa sổ chat (bình luận) của task đang chọn. Danh sách luôn theo thời gian, task nhóm không có mức quan trọng.
-  - **Bộ lọc dùng chung:** mọi thành viên đều lọc và tìm theo tên người được giao, trạng thái, deadline, từ khóa trong tiêu đề.
-  - **Quyền:** chỉ Host thêm, sửa, xóa, giao task. Mọi thành viên đổi trạng thái và bình luận trên mọi task.
+  - **Bộ lọc dùng chung:** mọi thành viên đều lọc và tìm theo username người được giao, trạng thái, deadline, từ khóa trong tiêu đề.
+  - **Quyền:** chỉ Host thêm, sửa, xóa, giao task. Mọi thành viên đổi trạng thái task, quản lý subtask và bình luận trên mọi task.
   - **Xóa task nhóm:** xóa toàn bộ dữ liệu gắn với task (subtask, bình luận, lịch sử nhắc việc).
 - **AI (Group Mode, chỉ Host):**
   - **Tạo task từ văn bản:**

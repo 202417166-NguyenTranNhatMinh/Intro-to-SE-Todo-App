@@ -1,0 +1,47 @@
+import { pool } from "../config/db";
+import type { z } from "zod";
+import type { groupSubtaskUpdateSchema } from "../contracts/groupTask";
+
+export async function groupTaskExists(groupId: string, taskId: string) {
+  const result = await pool.query("SELECT 1 FROM tasks WHERE id = $1 AND group_id = $2", [taskId, groupId]);
+  return !!result.rowCount;
+}
+
+export async function selectSubtasks(taskId: string) {
+  const result = await pool.query("SELECT id, title, status FROM subtasks WHERE task_id = $1 ORDER BY created_at, id", [taskId]);
+  return result.rows;
+}
+
+export async function selectSubtask(groupId: string, taskId: string, subtaskId: string) {
+  const result = await pool.query(
+    `SELECT s.id, s.title, s.status FROM subtasks s JOIN tasks t ON t.id = s.task_id
+     WHERE s.id = $1 AND s.task_id = $2 AND t.group_id = $3`,
+    [subtaskId, taskId, groupId],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function insertSubtask(groupId: string, taskId: string, title: string) {
+  const result = await pool.query(
+    `INSERT INTO subtasks (task_id, title) SELECT id, $3 FROM tasks WHERE id = $1 AND group_id = $2 RETURNING id, title, status`,
+    [taskId, groupId, title],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function updateSubtaskRecord(groupId: string, taskId: string, subtaskId: string, data: z.infer<typeof groupSubtaskUpdateSchema>) {
+  const result = await pool.query(
+    `UPDATE subtasks s SET title = COALESCE($4, s.title), status = COALESCE($5::task_status, s.status), updated_at = NOW()
+     FROM tasks t WHERE s.id = $1 AND s.task_id = $2 AND t.id = s.task_id AND t.group_id = $3 RETURNING s.id, s.title, s.status`,
+    [subtaskId, taskId, groupId, data.title ?? null, data.status ?? null],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function deleteSubtaskRecord(groupId: string, taskId: string, subtaskId: string) {
+  const result = await pool.query(
+    `DELETE FROM subtasks s USING tasks t WHERE s.id = $1 AND s.task_id = $2 AND t.id = s.task_id AND t.group_id = $3`,
+    [subtaskId, taskId, groupId],
+  );
+  return !!result.rowCount;
+}

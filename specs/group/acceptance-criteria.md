@@ -94,7 +94,7 @@ Then: bị từ chối, người đó không trở thành thành viên
 
 ### AC-006-1: Host tạo task nhóm
 When: Host tạo task với tiêu đề và deadline
-Then: task có trạng thái Todo, chưa giao ai
+Then: task có trạng thái Todo và có thể chưa giao hoặc đã giao cho thành viên được chọn theo username
 And: task không có mức quan trọng
 
 ### AC-006-2: Giao việc
@@ -108,10 +108,11 @@ Given: Host, B (Accepted), C (Pending), D (Rejected)
 When: Host mở "Assign Worker"
 Then: danh sách chỉ gồm Host và B
 
-### AC-006-4: Lọc theo tên khi gõ
-Given: danh sách gồm các thành viên "Nguyên", "Minh", "Long"
-When: Host gõ "ng"
-Then: danh sách chỉ còn các thành viên có tên chứa "ng"
+### AC-006-4: Chọn người được giao từ dropdown
+Given: nhóm có các thành viên "nguyen", "minh", "long"
+When: Host mở dropdown giao task
+Then: danh sách có username các thành viên và lựa chọn None, không cần nhập chữ
+And: chọn None để task chưa giao hoặc bỏ giao người hiện tại
 
 ### AC-006-5: Giao lại cho người khác
 Given: task đang giao cho A
@@ -220,3 +221,8 @@ And: B không còn thấy nhóm
 Given: B đã rời nhóm
 When: Host mở "Assign Worker"
 Then: B không còn trong danh sách
+
+### Quản lý subtask nhóm
+Given: một task thuộc nhóm
+When: Host hoặc Worker xem, tạo, sửa tiêu đề, đổi trạng thái hoặc xóa subtask
+Then: thao tác được phép; người ngoài nhóm bị từ chối

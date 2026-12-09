@@ -16,6 +16,9 @@ import {
 } from "../utils";
 
 interface TimeBlockGridProps {
+  taskOnly?: boolean;
+  onEditTask?: (task: TaskItem) => void;
+  onViewAllTasks?: (date: string, hour?: number) => void;
   viewMode: CalendarViewMode;
   selectedDate: string;
   todayStr: string;
@@ -32,7 +35,7 @@ interface TimeBlockGridProps {
   onToggleTaskCompleted: (taskId: string) => void;
 }
 
-const HOUR_HEIGHT = 64;
+const HOUR_HEIGHT = 96;
 const HOURS_24 = Array.from({ length: 24 }, (_, idx) => idx);
 const MONTH_HEADERS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -126,6 +129,9 @@ function renderCategoryIcon(category: TimeBlockCategory) {
 }
 
 export function TimeBlockGrid({
+  taskOnly = false,
+  onEditTask,
+  onViewAllTasks,
   viewMode,
   selectedDate,
   todayStr,
@@ -272,7 +278,7 @@ export function TimeBlockGrid({
                   >
                     {cell.dayNumber}
                   </span>
-                  <button
+                  {!taskOnly && <button
                     type="button"
                     className="cal-month-cell__add"
                     title="Add block on this day"
@@ -283,7 +289,7 @@ export function TimeBlockGrid({
                     }}
                   >
                     +
-                  </button>
+                  </button>}
                 </div>
 
                 <div className="cal-month-cell__items">
@@ -307,17 +313,22 @@ export function TimeBlockGrid({
                     <div
                       key={task.id}
                       className={`cal-month-pill cal-month-pill--deadline ${
-                        task.status === "completed" ? "cal-month-pill--done" : ""
+                        task.status === "completed" ? "cal-month-pill--done" : task.status === "in_progress" ? "cal-month-pill--in-progress" : ""
                       }`}
                       title={`Task deadline: ${task.title}`}
+                      onClick={(event) => { event.stopPropagation(); onEditTask?.(task); }}
                     >
                       ⚑ {task.title}
                     </div>
                   ))}
                   {combinedCount > 3 && (
-                    <span className="cal-month-cell__more">
-                      +{combinedCount - 3} more
-                    </span>
+                    <div className="cal-month-cell__more">
+                      <span>+{combinedCount - 3} more</span>
+                      {taskOnly && <button type="button" className="cal-view-all" onClick={(event) => {
+                        event.stopPropagation();
+                        onViewAllTasks?.(cell.date);
+                      }}>View all</button>}
+                    </div>
                   )}
                 </div>
               </div>
@@ -340,14 +351,14 @@ export function TimeBlockGrid({
       <div className="cal-surface-card cal-schedule-list" aria-label="Agenda schedule view">
         {sortedDates.length === 0 ? (
           <div className="cal-empty-state">
-            <p>No time blocks or dated tasks scheduled yet.</p>
-            <button
+            <p>{taskOnly ? "No tasks with deadlines yet." : "No time blocks or dated tasks scheduled yet."}</p>
+            {!taskOnly && <button
               type="button"
               className="pf-btn-primary"
               onClick={() => onCreateAtSlot(selectedDate, "09:00")}
             >
               + Add Your First Time Block
-            </button>
+            </button>}
           </div>
         ) : (
           sortedDates.map((dateStr) => {
@@ -364,13 +375,13 @@ export function TimeBlockGrid({
                     {isToday && <span className="cal-stat-pill cal-stat-pill--blue">Today</span>}
                     <h3>{formatLongDate(dateStr)}</h3>
                   </div>
-                  <button
+                  {!taskOnly && <button
                     type="button"
                     className="cal-link-btn"
                     onClick={() => onCreateAtSlot(dateStr, "09:00")}
                   >
                     + Add block
-                  </button>
+                  </button>}
                 </header>
 
                 <div className="cal-agenda-day__items">
@@ -430,7 +441,7 @@ export function TimeBlockGrid({
                       <span className="cal-agenda-row__time">
                         Due {task.dueTime ? formatTime12h(task.dueTime) : "11:59 PM"}
                       </span>
-                      <div className="cal-agenda-row__body">
+                      <div className="cal-agenda-row__body" onClick={() => onEditTask?.(task)}>
                         <p className="cal-agenda-row__title">{task.title}</p>
                         <span className="cal-agenda-row__meta">
                           Personal Task Deadline
@@ -566,7 +577,7 @@ export function TimeBlockGrid({
                 className={`cal-day-column ${
                   isToday ? "cal-day-column--today" : ""
                 }`}
-                onDragOver={(e) => handleColumnDragOver(e, col.date)}
+                onDragOver={taskOnly ? undefined : (e) => handleColumnDragOver(e, col.date)}
                 onDragLeave={(e) => {
                   if (!e.currentTarget.contains(e.relatedTarget as Node)) {
                     setDragPreview((prev) =>
@@ -574,7 +585,7 @@ export function TimeBlockGrid({
                     );
                   }
                 }}
-                onDrop={(e) => handleColumnDrop(e, col.date)}
+                onDrop={taskOnly ? undefined : (e) => handleColumnDrop(e, col.date)}
               >
                 {/* Hour click slots */}
                 {HOURS_24.map((hour) => (
@@ -587,7 +598,7 @@ export function TimeBlockGrid({
                       .filter(Boolean)
                       .join(" ")}
                     style={{ height: `${HOUR_HEIGHT}px` }}
-                    onClick={() =>
+                    onClick={taskOnly ? undefined : () =>
                       onCreateAtSlot(col.date, minutesToHHmm(hour * 60))
                     }
                   />
@@ -605,44 +616,28 @@ export function TimeBlockGrid({
                   </div>
                 )}
 
-                {/* Real Task deadline markers (stacked cleanly if multiple share same time) */}
-                {(() => {
-                  const placedTops: number[] = [];
-                  const maxTop = HOURS_24.length * HOUR_HEIGHT - 26;
-                  return dayTasks.map((task) => {
-                    const dueMin = task.dueTime
-                      ? Number(task.dueTime.slice(0, 2)) * 60 +
-                        Number(task.dueTime.slice(3, 5))
-                      : 23 * 60 + 30;
-                    let topPx = Math.max(
-                      4,
-                      Math.min(maxTop, (dueMin / 60) * HOUR_HEIGHT - 12),
-                    );
-                    const step = topPx > maxTop - 72 ? -22 : 22;
-                    while (placedTops.some((t) => Math.abs(t - topPx) < 20)) {
-                      const next = topPx + step;
-                      if (next < 4 || next > maxTop) break;
-                      topPx = next;
-                    }
-                    placedTops.push(topPx);
-                    return (
-                      <div
-                        key={`due-${task.id}`}
-                        className={`cal-deadline-marker ${
-                          task.isOverdue ? "cal-deadline-marker--overdue" : ""
-                        } ${
-                          task.status === "completed"
-                            ? "cal-deadline-marker--done"
-                            : ""
-                        }`}
-                        style={{ top: `${topPx}px` }}
-                        title={`Task deadline: ${task.title} (${task.dueLabel})`}
-                      >
-                        ⚑ Due: {task.title}
-                      </div>
-                    );
-                  });
-                })()}
+                {HOURS_24.map((hour) => {
+                  const hourTasks = dayTasks
+                    .filter((task) => Number((task.dueTime ?? "23:59").slice(0, 2)) === hour)
+                    .sort((a, b) => (a.dueTime ?? "23:59").localeCompare(b.dueTime ?? "23:59"));
+                  if (!hourTasks.length) return null;
+                  return (
+                    <div key={hour} className="cal-hour-tasks" style={{ top: `${hour * HOUR_HEIGHT}px`, height: `${HOUR_HEIGHT}px` }}>
+                      {hourTasks.slice(0, 3).map((task) => (
+                        <button type="button" key={task.id}
+                          className={`cal-hour-task ${task.isOverdue ? "cal-deadline-marker--overdue" : ""} ${task.status === "completed" ? "cal-deadline-marker--done" : task.status === "in_progress" ? "cal-hour-task--in-progress" : ""}`}
+                          title={`Task deadline: ${task.title} (${task.dueLabel})`}
+                          onClick={() => onEditTask?.(task)}>
+                          ⚑ {task.dueTime ?? "23:59"} · {task.title}
+                        </button>
+                      ))}
+                      {hourTasks.length > 3 && <div className="cal-hour-tasks__more">
+                        <span>+{hourTasks.length - 3} more</span>
+                        <button type="button" onClick={() => onViewAllTasks?.(col.date, hour)}>View all</button>
+                      </div>}
+                    </div>
+                  );
+                })}
 
                 {/* Time Block Cards */}
                 {laidOut.map(({ block, startMinutes, endMinutes, columnIndex, columnCount }) => {

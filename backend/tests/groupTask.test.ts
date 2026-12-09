@@ -207,10 +207,22 @@ test(
         "006_create_groups.sql",
         "007_group_invitations.sql",
         "008_group_tasks.sql",
+        "009_group_task_importance.sql",
       ];
 
 
       for (const filename of migrations) {
+        if (filename === "009_group_task_importance.sql") {
+          await client.query(`
+            INSERT INTO users (google_id, email, display_name, username)
+            VALUES ('migration-test', 'migration@example.test', 'Migration', 'migration_test');
+            INSERT INTO groups (name, host_id)
+            SELECT 'Migration group', id FROM users WHERE google_id = 'migration-test';
+            INSERT INTO tasks (group_id, title) SELECT id, 'Existing group task' FROM groups WHERE name = 'Migration group';
+            INSERT INTO tasks (owner_user_id, title, importance)
+            SELECT id, 'Existing personal task', 'IMPORTANT' FROM users WHERE google_id = 'migration-test';
+          `);
+        }
         const sql = fs.readFileSync(
           path.join(
             __dirname,
@@ -221,6 +233,13 @@ test(
         );
 
         await client.query(sql);
+        if (filename === "009_group_task_importance.sql") {
+          const migrated = await client.query("SELECT title, importance FROM tasks WHERE title LIKE 'Existing %' ORDER BY title");
+          assert.deepEqual(migrated.rows.map((row) => row.importance), [null, "IMPORTANT"]);
+          await client.query("DELETE FROM tasks WHERE title LIKE 'Existing %'");
+          await client.query("DELETE FROM groups WHERE name = 'Migration group'");
+          await client.query("DELETE FROM users WHERE google_id = 'migration-test'");
+        }
       }
 
       // Create Host, Worker and Outsider.
@@ -342,6 +361,17 @@ test(
       const groupUrl =
         `/api/groups/${groupId}/tasks`;
 
+      const createWithUsername = await request(groupUrl, hostId, "POST", {
+        title: "Assigned by username", assigneeUsername: "GT_WORKER",
+      });
+      assert.equal(createWithUsername.status, 201);
+      const usernameTask = ((await createWithUsername.json()) as any).data;
+      assert.equal(usernameTask.assignee.username, "gt_worker");
+      assert.equal((await request(`${groupUrl}/${usernameTask.id}`, hostId, "DELETE")).status, 204);
+      assert.equal((await request(groupUrl, hostId, "POST", {
+        title: "Invalid assignee", assigneeUsername: "gt_outsider",
+      })).status, 400);
+
       // ------------------------------------------
       // A. Create Group Tasks
       // ------------------------------------------
@@ -370,6 +400,9 @@ test(
       assert.equal(created.status, "TODO");
       assert.equal(created.isOverdue, true);
       assert.equal(created.assignee.id, workerId);
+      assert.equal(created.assignee.username, "gt_worker");
+      assert.deepEqual(created.subtasks, []);
+      assert.equal((await client.query("SELECT importance FROM tasks WHERE id = $1", [created.id])).rows[0].importance, null);
       assert.equal(
         created.deadline,
         "2020-01-01T00:00:00.000Z",
@@ -377,6 +410,31 @@ test(
 
       const taskUrl =
         `${groupUrl}/${created.id}`;
+
+      const membersResponse = await request(`/api/groups/${groupId}/members`, hostId);
+      assert.equal(membersResponse.status, 200);
+      const members = ((await membersResponse.json()) as any).data;
+      assert.deepEqual(members.map((member: any) => member.username), ["gt_host", "gt_worker"]);
+      assert.equal((await request(`/api/groups/${groupId}/members?search=worker`, hostId)).status, 400);
+      assert.equal((await request(`/api/groups/${groupId}/members`, outsiderId)).status, 404);
+
+      const usernameFilter = await request(`${groupUrl}?assigneeUsername=GT_WORKER`, workerId);
+      assert.equal(usernameFilter.status, 200);
+      assert.equal(((await usernameFilter.json()) as any).data.pagination.total, 1);
+
+      const subtaskUrl = `${taskUrl}/subtasks`;
+      const subtaskCreated = await request(subtaskUrl, workerId, "POST", { title: "Worker subtask" });
+      assert.equal(subtaskCreated.status, 201);
+      const subtask = ((await subtaskCreated.json()) as any).data;
+      assert.equal(subtask.status, "TODO");
+      assert.equal((await request(`${subtaskUrl}/${subtask.id}`, hostId)).status, 200);
+      const subtaskUpdated = await request(`${subtaskUrl}/${subtask.id}`, workerId, "PATCH", { title: "Updated", status: "DONE" });
+      assert.equal(subtaskUpdated.status, 200);
+      assert.equal(((await subtaskUpdated.json()) as any).data.status, "DONE");
+      assert.equal(((await (await request(taskUrl, workerId)).json()) as any).data.subtasks.length, 1);
+      assert.equal((await request(`${subtaskUrl}/${subtask.id}`, outsiderId, "DELETE")).status, 404);
+      assert.equal((await request(`${subtaskUrl}/${subtask.id}`, workerId, "DELETE")).status, 204);
+      assert.equal((await request(`${subtaskUrl}/${subtask.id}`, workerId, "DELETE")).status, 404);
 
       const futureResponse = await request(
         groupUrl,
@@ -395,6 +453,13 @@ test(
       ).data;
 
       assert.equal(future.assignee, null);
+      const assignedByUsername = await request(`${groupUrl}/${future.id}`, hostId, "PATCH", { assigneeUsername: "GT_WORKER" });
+      assert.equal(assignedByUsername.status, 200);
+      assert.equal(((await assignedByUsername.json()) as any).data.assignee.username, "gt_worker");
+      assert.equal((await request(`${groupUrl}/${future.id}`, hostId, "PATCH", { assigneeUsername: "gt_outsider" })).status, 400);
+      assert.equal((await request(`${groupUrl}/${future.id}`, hostId, "PATCH", { assigneeUsername: null })).status, 200);
+      const unassigned = await request(`${groupUrl}?assigneeId=unassigned`, workerId);
+      assert.equal(((await unassigned.json()) as any).data.pagination.total, 1);
 
       // ------------------------------------------
       // B. List, Filters and Pagination

@@ -117,7 +117,7 @@ And: lọc "chưa giao" chỉ hiển thị task chưa giao
 
 ### AC-003-14: Mọi thành viên dùng được bộ lọc nhóm
 Given: Worker B (không phải Host)
-When: B lọc theo tên người được giao, trạng thái, deadline hoặc từ khóa trong tiêu đề
+When: B lọc theo username người được giao, trạng thái, deadline hoặc từ khóa trong tiêu đề
 Then: lọc thành công, kết quả giống với khi Host lọc cùng điều kiện
 
 ### AC-003-15: Mở lại task Done, xem theo thời gian
