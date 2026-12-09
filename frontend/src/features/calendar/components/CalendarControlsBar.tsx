@@ -2,6 +2,7 @@ import { CalendarViewMode, TimeBlockCategory } from "../types";
 import { formatRangeHeading } from "../utils";
 
 interface CalendarControlsBarProps {
+  taskOnly?: boolean;
   viewMode: CalendarViewMode;
   onChangeViewMode: (mode: CalendarViewMode) => void;
   selectedDate: string;
@@ -16,10 +17,10 @@ const VIEW_TABS: { key: CalendarViewMode; label: string }[] = [
   { key: "day", label: "Day" },
   { key: "week", label: "Week" },
   { key: "month", label: "Month" },
-  { key: "schedule", label: "Schedule" },
 ];
 
 export function CalendarControlsBar({
+  taskOnly = false,
   viewMode,
   onChangeViewMode,
   selectedDate,
@@ -54,7 +55,7 @@ export function CalendarControlsBar({
           })}
         </div>
 
-        <div className="cal-controls-bar__filters">
+        {!taskOnly && <div className="cal-controls-bar__filters">
           <select
             className="cal-filter-select"
             aria-label="Filter blocks by category"
@@ -70,7 +71,7 @@ export function CalendarControlsBar({
             <option value="habit">Personal Habits</option>
             <option value="wellness">Buffer &amp; Wellness</option>
           </select>
-        </div>
+        </div>}
       </div>
 
       <div className="cal-controls-bar__bottom">
@@ -103,9 +104,9 @@ export function CalendarControlsBar({
           </button>
         </div>
 
-        <span className="cal-timezone-hint">
+        {!taskOnly && <span className="cal-timezone-hint">
           Click any slot to create · Drag tasks or blocks to reschedule
-        </span>
+        </span>}
       </div>
     </div>
   );

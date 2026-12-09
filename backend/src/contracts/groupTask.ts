@@ -1,6 +1,7 @@
 
 import { z } from "zod";
 import { taskStatusSchema } from "./task";
+import { usernameSchema } from "./auth";
 
 // ==================================================
 // 1. COMMON VALIDATION
@@ -55,8 +56,9 @@ export const createGroupTaskSchema = z
       .optional(),
 
     assigneeId: z.uuid().nullable().optional(),
+    assigneeUsername: usernameSchema.nullable().optional(),
   })
-  .strict();
+  .strict().refine((value) => !("assigneeId" in value && "assigneeUsername" in value), "Choose one assignee identifier");
 
 // ==================================================
 // 4. UPDATE GROUP TASK
@@ -75,8 +77,10 @@ export const updateGroupTaskSchema = z
       .optional(),
 
     assigneeId: z.uuid().nullable().optional(),
+    assigneeUsername: usernameSchema.nullable().optional(),
   })
   .strict()
+  .refine((value) => !("assigneeId" in value && "assigneeUsername" in value), "Choose one assignee identifier")
   .refine(
     (value) => Object.keys(value).length > 0,
     "No fields to update",
@@ -110,6 +114,7 @@ export const listGroupTasksQuerySchema = z
         z.literal("unassigned"),
       ])
       .optional(),
+    assigneeUsername: z.union([usernameSchema, z.literal("unassigned")]).optional(),
 
     deadlineFrom: groupTaskDeadlineSchema.optional(),
 
@@ -147,9 +152,21 @@ export const listGroupTasksQuerySchema = z
 
 export const groupTaskAssigneeSchema = z.object({
   id: z.uuid(),
+  username: usernameSchema,
   displayName: z.string(),
   avatarUrl: z.string().nullable(),
 });
+
+export const groupMemberSchema = z.object({
+  id: z.uuid(), username: usernameSchema, displayName: z.string(),
+  avatarUrl: z.string().nullable(), role: z.enum(["HOST", "WORKER"]),
+});
+export const groupMembersQuerySchema = z.object({}).strict();
+export const groupSubtaskParamsSchema = groupTaskParamsSchema.extend({ subtaskId: z.uuid() });
+export const groupSubtaskCreateSchema = z.object({ title: groupTaskTitleSchema }).strict();
+export const groupSubtaskUpdateSchema = z.object({ title: groupTaskTitleSchema.optional(), status: taskStatusSchema.optional() }).strict()
+  .refine((value) => Object.keys(value).length > 0, "No fields to update");
+export const groupSubtaskResponseSchema = z.object({ id: z.uuid(), title: z.string(), status: taskStatusSchema });
 
 export const groupTaskResponseSchema = z.object({
   id: z.uuid(),
@@ -164,6 +181,7 @@ export const groupTaskResponseSchema = z.object({
   isOverdue: z.boolean(),
 
   assignee: groupTaskAssigneeSchema.nullable(),
+  subtasks: z.array(groupSubtaskResponseSchema),
 
   createdAt: z.string(),
   updatedAt: z.string(),

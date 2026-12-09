@@ -798,6 +798,577 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/groups/{groupId}/members:
+    get:
+      summary: List group members
+      security:
+      - sessionCookie: []
+      parameters:
+      - &groupapi003
+        name: groupId
+        in: path
+        required: true
+        schema: &groupapi001
+          type: string
+          format: uuid
+      description: Returns all current members for a username dropdown; no text search is needed.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: *groupapi001
+                        username: &groupapi004
+                          type: string
+                          minLength: 3
+                          maxLength: 30
+                          pattern: ^[a-zA-Z0-9_]{3,30}$
+                        displayName: &groupapi006
+                          type: string
+                        avatarUrl: &groupapi007
+                          type: string
+                          nullable: true
+                        role:
+                          type: string
+                          enum:
+                          - HOST
+                          - WORKER
+                      required:
+                      - id
+                      - username
+                      - displayName
+                      - avatarUrl
+                      - role
+                required:
+                - status
+                - message
+                - data
+        '400': &groupapi002
+          description: Request error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+  /api/groups/{groupId}/tasks:
+    get:
+      summary: List group tasks
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - name: status
+        in: query
+        required: false
+        schema: &groupapi005
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+      - name: assigneeUsername
+        in: query
+        required: false
+        schema: *groupapi004
+        description: Exact username, case-insensitive; use assigneeId=unassigned for unassigned tasks.
+      - name: assigneeId
+        in: query
+        required: false
+        schema:
+          type: string
+        description: UUID or unassigned; retained for compatibility.
+      - name: deadlineFrom
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: deadlineTo
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: &groupapi008
+                          type: object
+                          properties:
+                            id: *groupapi001
+                            groupId: *groupapi001
+                            title:
+                              type: string
+                            description:
+                              type: string
+                              nullable: true
+                            status: *groupapi005
+                            deadline:
+                              type: string
+                              format: date-time
+                              nullable: true
+                            isOverdue:
+                              type: boolean
+                            assignee:
+                              type: object
+                              properties:
+                                id: *groupapi001
+                                username: *groupapi004
+                                displayName: *groupapi006
+                                avatarUrl: *groupapi007
+                              required:
+                              - id
+                              - username
+                              - displayName
+                              - avatarUrl
+                              nullable: true
+                            subtasks:
+                              type: array
+                              items: &groupapi011
+                                type: object
+                                properties:
+                                  id: *groupapi001
+                                  title:
+                                    type: string
+                                  status: *groupapi005
+                                required:
+                                - id
+                                - title
+                                - status
+                            createdAt:
+                              type: string
+                              format: date-time
+                            updatedAt:
+                              type: string
+                              format: date-time
+                          required:
+                          - id
+                          - groupId
+                          - title
+                          - description
+                          - status
+                          - deadline
+                          - isOverdue
+                          - assignee
+                          - subtasks
+                          - createdAt
+                          - updatedAt
+                      pagination:
+                        type: object
+                        properties:
+                          page:
+                            type: integer
+                          limit:
+                            type: integer
+                          total:
+                            type: integer
+                        required:
+                        - page
+                        - limit
+                        - total
+                    required:
+                    - items
+                    - pagination
+                required:
+                - status
+                - message
+                - data
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+    post:
+      summary: Create group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      description: Host only. May assign at creation. Supply either assigneeUsername or the legacy assigneeId, not both.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &groupapi010
+                title:
+                  type: string
+                  minLength: 1
+                description:
+                  type: string
+                  nullable: true
+                deadline:
+                  type: string
+                  format: date-time
+                  nullable: true
+                assigneeUsername:
+                  type: string
+                  minLength: 3
+                  maxLength: 30
+                  pattern: ^[a-zA-Z0-9_]{3,30}$
+                  nullable: true
+                assigneeId:
+                  type: string
+                  format: uuid
+                  nullable: true
+              required:
+              - title
+              additionalProperties: false
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data: *groupapi008
+                required:
+                - status
+                - message
+                - data
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+  /api/groups/{groupId}/tasks/{taskId}:
+    get:
+      summary: Get group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - &groupapi009
+        name: taskId
+        in: path
+        required: true
+        schema: *groupapi001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data: *groupapi008
+                required:
+                - status
+                - message
+                - data
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+    patch:
+      summary: Update group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - *groupapi009
+      description: Host only. Set assigneeUsername to null to unassign.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *groupapi010
+              required: []
+              additionalProperties: false
+              minProperties: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data: *groupapi008
+                required:
+                - status
+                - message
+                - data
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+    delete:
+      summary: Delete group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - *groupapi009
+      description: Host only; subtasks are deleted.
+      responses:
+        '204':
+          description: Deleted
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+  /api/groups/{groupId}/tasks/{taskId}/status:
+    patch:
+      summary: Change group task status
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - *groupapi009
+      description: Any group member.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: *groupapi005
+              required:
+              - status
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data: *groupapi008
+                required:
+                - status
+                - message
+                - data
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+  /api/groups/{groupId}/tasks/{taskId}/subtasks:
+    get:
+      summary: List group task subtasks
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - *groupapi009
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items: *groupapi011
+                required:
+                - status
+                - message
+                - data
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+    post:
+      summary: Create group subtask
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - *groupapi009
+      description: Any group member; initial status is TODO.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+              required:
+              - title
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data: *groupapi011
+                required:
+                - status
+                - message
+                - data
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+  /api/groups/{groupId}/tasks/{taskId}/subtasks/{subtaskId}:
+    patch:
+      summary: Update group subtask
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - *groupapi009
+      - &groupapi012
+        name: subtaskId
+        in: path
+        required: true
+        schema: *groupapi001
+      description: Any group member.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                status: *groupapi005
+              required: []
+              minProperties: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+                  data: *groupapi011
+                required:
+                - status
+                - message
+                - data
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+    get:
+      summary: Get group subtask
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - *groupapi009
+      - *groupapi012
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, data]
+                properties:
+                  status: {type: integer}
+                  message: {type: string}
+                  data: *groupapi011
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
+    delete:
+      summary: Delete group subtask
+      security:
+      - sessionCookie: []
+      parameters:
+      - *groupapi003
+      - *groupapi009
+      - *groupapi012
+      description: Any group member.
+      responses:
+        '204':
+          description: Deleted
+        '400': *groupapi002
+        '401': *groupapi002
+        '403': *groupapi002
+        '404': *groupapi002
 components:
   securitySchemes:
     sessionCookie:

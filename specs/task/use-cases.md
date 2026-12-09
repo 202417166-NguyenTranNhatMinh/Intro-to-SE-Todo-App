@@ -63,7 +63,7 @@
 
 **Alternative Flows**
 - 2a. Người dùng cá nhân bấm nút chuyển cách xem: danh sách sắp xếp lại; hệ thống lưu lựa chọn theo tài khoản và dùng lại ở lần mở sau, kể cả thiết bị khác.
-- 2b. Ở danh sách nhóm, mọi thành viên (Host, Worker) lọc theo trạng thái, deadline, người được giao (theo tên, gồm cả "chưa giao") và tìm theo từ khóa trong tiêu đề. Danh sách cá nhân không có lọc hay tìm kiếm: người dùng chỉ dùng hai cách xem.
+- 2b. Ở danh sách nhóm, mọi thành viên (Host, Worker) chọn bộ lọc người được giao từ dropdown thành viên, tất cả hoặc "chưa giao"; có thể lọc theo trạng thái, deadline và tìm từ khóa trong tiêu đề. Danh sách cá nhân không có lọc hay tìm kiếm: người dùng chỉ dùng hai cách xem.
 - 3a. Task Done được mở lại (UC-007): task rời phần Done và quay lại phần việc đang làm, đúng vị trí theo cách xem hiện tại (theo thời gian, hoặc theo nhóm mức quan trọng ở danh sách cá nhân).
 - 4a. Khi thời điểm deadline (ngày, giờ và phút) đã qua: task chưa Done trở thành quá hạn và tự chuyển nhóm.
 

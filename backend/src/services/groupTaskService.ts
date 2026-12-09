@@ -15,6 +15,8 @@ import {
   updateGroupTaskFields,
   updateGroupTaskStatus,
   removeGroupTask,
+  findGroupMemberByUsername,
+  listGroupMembers,
 } from "../repo/groupTaskRepo";
 
 import { AppError } from "../utils/AppError";
@@ -23,7 +25,7 @@ import { AppError } from "../utils/AppError";
 // 1. GROUP ACCESS AND PERMISSIONS
 // ==================================================
 
-async function requireGroupAccess(
+export async function requireGroupAccess(
   userId: string,
   groupId: string,
   hostOnly = false,
@@ -40,6 +42,22 @@ async function requireGroupAccess(
       "Only the group host can perform this action",
     );
   }
+}
+
+export async function getGroupMembersForUser(userId: string, groupId: string) {
+  await requireGroupAccess(userId, groupId);
+  return listGroupMembers(groupId);
+}
+
+async function resolveAssignee(groupId: string, data: { assigneeId?: string | null; assigneeUsername?: string | null }) {
+  if (data.assigneeUsername === undefined) {
+    await validateAssignee(groupId, data.assigneeId);
+    return data.assigneeId;
+  }
+  if (data.assigneeUsername === null) return null;
+  const id = await findGroupMemberByUsername(groupId, data.assigneeUsername);
+  if (!id) throw AppError.badRequest("Assignee must be a group member");
+  return id;
 }
 
 // ==================================================
@@ -95,12 +113,8 @@ export async function createGroupTaskForUser(
 ) {
   await requireGroupAccess(userId, groupId, true);
 
-  await validateAssignee(
-    groupId,
-    data.assigneeId,
-  );
-
-  return insertGroupTask(groupId, data);
+  const assigneeId = await resolveAssignee(groupId, data);
+  return insertGroupTask(groupId, { ...data, assigneeId });
 }
 
 // ==================================================
@@ -131,15 +145,12 @@ export async function updateGroupTaskForUser(
 ) {
   await requireGroupAccess(userId, groupId, true);
 
-  await validateAssignee(
-    groupId,
-    data.assigneeId,
-  );
+  const assigneeId = await resolveAssignee(groupId, data);
 
   return updateGroupTaskFields(
     groupId,
     taskId,
-    data,
+    { ...data, assigneeId },
   );
 }
 
