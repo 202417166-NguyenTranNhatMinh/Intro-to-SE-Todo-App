@@ -1,3 +1,4 @@
+import { FocusShieldIcon, FocusProgressRingIcon } from "../../../components/icons/FocusShieldCardIcons";
 import { CalendarStats, FocusShieldSettings } from "../types";
 
 interface FocusShieldCardProps {
@@ -28,17 +29,7 @@ export function FocusShieldCard({
     <section className="cal-widget-card" aria-label="Focus Shield">
       <div className="cal-widget-card__header">
         <div className="cal-widget-card__title-row">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#2563eb"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="M12 2L4 6v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V6l-8-4z" />
-          </svg>
+          <FocusShieldIcon />
           <h3 className="cal-widget-card__title">Focus Shield</h3>
         </div>
         <span className="cal-stat-pill cal-stat-pill--blue">
@@ -48,28 +39,7 @@ export function FocusShieldCard({
 
       <div className="cal-focus-progress">
         <div className="cal-focus-ring" aria-hidden="true">
-          <svg width="64" height="64" viewBox="0 0 64 64">
-            <circle
-              cx="32"
-              cy="32"
-              r={RING_RADIUS}
-              fill="none"
-              stroke="#dbeafe"
-              strokeWidth="6"
-            />
-            <circle
-              cx="32"
-              cy="32"
-              r={RING_RADIUS}
-              fill="none"
-              stroke="#2563eb"
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray={RING_CIRCUMFERENCE}
-              strokeDashoffset={dashOffset}
-              transform="rotate(-90 32 32)"
-            />
-          </svg>
+          <FocusProgressRingIcon radius={RING_RADIUS} circumference={RING_CIRCUMFERENCE} dashOffset={dashOffset} />
           <span className="cal-focus-ring__text">
             {stats.focusTargetPercent}%
           </span>

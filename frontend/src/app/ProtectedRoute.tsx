@@ -2,6 +2,7 @@ import { Navigate, Outlet, useOutletContext } from "react-router-dom";
 import type { AuthUser } from "../features/auth/types";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import { getPendingInvitation } from "../features/invitations/pending";
+import { TasksProvider } from "../features/tasks/TasksContext";
 
 export interface ProtectedOutletContext {
   user: AuthUser;
@@ -35,11 +36,13 @@ export function ProtectedRoute() {
   if (pending) return <Navigate to={pending} replace />;
 
   return (
-    <Outlet
-      context={{
-        user: auth.user,
-        onSignOut: () => void auth.signOut(),
-      }}
-    />
+    <TasksProvider key={auth.user.id}>
+      <Outlet
+        context={{
+          user: auth.user,
+          onSignOut: () => void auth.signOut(),
+        }}
+      />
+    </TasksProvider>
   );
 }
