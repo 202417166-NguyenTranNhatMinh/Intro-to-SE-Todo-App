@@ -3,7 +3,7 @@
 - **Thuộc:** REQ-001
 - **Quy ước:** mục có ghi *(đề xuất)* là hành vi hợp lý nhưng chưa có trong Business Rules, cần nhóm xác nhận. Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
 - **Ngày:** các ví dụ về ngày theo giờ Việt Nam (UTC+7).
-- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái và bình luận trên mọi task của nhóm.
+- **Phân quyền nhóm:** chỉ Host thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI), nhắc việc và lập báo cáo. Mọi thành viên (Host và Worker) xem toàn bộ task, lọc, đổi trạng thái, quản lý subtask và bình luận trên mọi task của nhóm.
 
 | ID | Tên | Actor chính |
 |---|---|---|
@@ -76,13 +76,13 @@
 
 **Main Flow (tạo và giao)**
 1. Host nhập tiêu đề, mô tả, deadline (task nhóm không có mức quan trọng).
-2. Hệ thống tạo task trạng thái Todo, chưa giao ai.
+2. Hệ thống tạo task trạng thái Todo; Host có thể để trống hoặc chọn ngay một thành viên theo username.
 3. Host bấm "Assign Worker".
 4. Hệ thống hiển thị sẵn danh sách thành viên đã chấp nhận lời mời (gồm cả Host).
-5. Host gõ dần tên; danh sách rút gọn theo tên khớp.
-6. Host chọn một người.
+5. Dropdown hiển thị username các thành viên và lựa chọn None, không cần nhập chữ.
+6. Host chọn một thành viên hoặc None để chưa giao.
 7. Hệ thống kiểm tra người đó thuộc nhóm, rồi lưu người được giao.
-8. Task xuất hiện trong danh sách chung của nhóm, hiển thị tên người được giao.
+8. Task xuất hiện trong danh sách chung của nhóm, hiển thị username người được giao.
 
 **Alternative Flows**
 - 6a. Host chọn chính mình: hợp lệ.
@@ -154,3 +154,7 @@
 - E1. Host rời nhóm: chưa quy định (xem Câu hỏi mở).
 
 ---
+
+## Quản lý subtask nhóm
+
+Host và Worker đều có thể xem, tạo, sửa tiêu đề, đổi trạng thái và xóa subtask của bất kỳ task nào trong nhóm. Khi xóa task cha, các subtask bị xóa theo. Người ngoài nhóm không có quyền truy cập.

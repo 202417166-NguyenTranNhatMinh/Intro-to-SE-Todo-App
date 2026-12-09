@@ -50,11 +50,15 @@ const selection = `
       WHEN t.assignee_id IS NULL THEN NULL
       ELSE json_build_object(
         'id', a.id,
+        'username', a.username,
         'displayName',
           COALESCE(a.display_name, a.username, a.email),
         'avatarUrl', a.avatar_url
       )
     END AS assignee,
+
+    COALESCE((SELECT json_agg(json_build_object('id', s.id, 'title', s.title, 'status', s.status) ORDER BY s.created_at, s.id)
+      FROM subtasks s WHERE s.task_id = t.id), '[]'::json) AS subtasks,
 
     t.created_at AS "createdAt",
     t.updated_at AS "updatedAt"
@@ -153,6 +157,27 @@ export async function isGroupAssignee(
   return !!result.rowCount;
 }
 
+export async function findGroupMemberByUsername(groupId: string, username: string): Promise<string | null> {
+  const result = await pool.query<{ id: string }>(
+    `SELECT u.id FROM group_members gm JOIN users u ON u.id = gm.user_id
+     WHERE gm.group_id = $1 AND u.username = $2`,
+    [groupId, username],
+  );
+  return result.rows[0]?.id ?? null;
+}
+
+export async function listGroupMembers(groupId: string) {
+  const result = await pool.query(
+    `SELECT u.id, u.username, u.display_name AS "displayName", u.avatar_url AS "avatarUrl",
+       CASE WHEN g.host_id = u.id THEN 'HOST' ELSE 'WORKER' END AS role
+     FROM group_members gm JOIN users u ON u.id = gm.user_id JOIN groups g ON g.id = gm.group_id
+     WHERE gm.group_id = $1 AND u.username IS NOT NULL
+     ORDER BY u.username`,
+    [groupId],
+  );
+  return result.rows;
+}
+
 // ==================================================
 // 6. GET ONE TASK (INTERNAL)
 // ==================================================
@@ -207,6 +232,11 @@ export async function selectGroupTasks(
     conditions.push(
       `t.assignee_id = $${values.length}`,
     );
+  }
+
+  if (query.assigneeUsername !== undefined) {
+    values.push(query.assigneeUsername);
+    conditions.push(`EXISTS (SELECT 1 FROM users au WHERE au.id = t.assignee_id AND au.username = $${values.length})`);
   }
 
   // Filter deadline from

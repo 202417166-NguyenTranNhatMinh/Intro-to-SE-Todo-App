@@ -2,7 +2,6 @@
 
 ## Câu hỏi mở
 
-1. Subtask trong task nhóm: đề xuất Host tạo, sửa, xóa (như một phần của sửa task), mọi thành viên đổi được trạng thái subtask (cùng tinh thần với trạng thái task). Cần xác nhận; BR-TASK-03 áp dụng cho cả hai chế độ nhưng chưa có luật nhóm.
 2. Host rời nhóm hoặc xóa nhóm thì xử lý thế nào? Host có xóa được thành viên không?
 3. Mời username đã là thành viên: API hiện từ chối; xác nhận chính sách sản phẩm. Lời mời Pending chưa hết hạn không gửi lại.
 4. Xóa task nhóm giữ ảnh chụp task trong báo cáo đã lưu (để báo cáo sau nhận ra task bị xóa): xác nhận lại.

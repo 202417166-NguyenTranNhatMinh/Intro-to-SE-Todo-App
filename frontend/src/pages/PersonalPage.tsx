@@ -695,7 +695,7 @@ interface TaskFormModalProps {
   onSave: (payload: TaskFormPayload) => void;
 }
 
-function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalProps) {
+export function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalProps) {
   const [title, setTitle] = useState(initialTask?.title ?? "");
   const [description, setDescription] = useState(
     initialTask?.description ?? "",

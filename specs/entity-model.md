@@ -62,7 +62,7 @@ Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử
 ## Subtask
 - Đại diện: công việc con của một task.
 - Thuộc đúng một Task cha. Có trạng thái riêng. Xóa task cha thì xóa subtask.
-- Subtask của task nhóm: Host tạo, sửa, xóa; mọi thành viên đổi được trạng thái (đề xuất, BR-GRP-12).
+- Subtask của task nhóm: mọi thành viên nhóm, gồm Host và Worker, được xem, tạo, sửa, xóa và đổi trạng thái (BR-GRP-12).
 
 ## Comment
 - Đại diện: một bình luận văn bản trên task nhóm; các bình luận của một task tạo thành cửa sổ chat của task đó.
