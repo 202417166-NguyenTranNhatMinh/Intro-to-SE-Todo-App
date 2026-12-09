@@ -1,3 +1,4 @@
+import { GoogleCalendarIcon, IcloudIcon } from "../../../components/icons/ConnectedCalendarsCardIcons";
 import { useState } from "react";
 import { FocusShieldSettings } from "../types";
 
@@ -36,28 +37,7 @@ export function ConnectedCalendarsCard({
         <div className="cal-account-row">
           <div className="cal-account-row__info">
             <div className="cal-account-row__icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <rect
-                  x="3"
-                  y="4"
-                  width="18"
-                  height="17"
-                  rx="3"
-                  stroke="#2563eb"
-                  strokeWidth="2"
-                />
-                <path d="M3 9h18" stroke="#2563eb" strokeWidth="2" />
-                <text
-                  x="12"
-                  y="17"
-                  textAnchor="middle"
-                  fontSize="8"
-                  fontWeight="700"
-                  fill="#2563eb"
-                >
-                  G
-                </text>
-              </svg>
+              <GoogleCalendarIcon />
             </div>
             <div className="cal-account-row__text">
               <p className="cal-account-row__email">{settings.googleEmail}</p>
@@ -87,16 +67,7 @@ export function ConnectedCalendarsCard({
         <div className="cal-account-row">
           <div className="cal-account-row__info">
             <div className="cal-account-row__icon" aria-hidden="true">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#0f172a"
-                strokeWidth="1.9"
-              >
-                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-              </svg>
+              <IcloudIcon />
             </div>
             <div className="cal-account-row__text">
               <p className="cal-account-row__email">Personal iCloud</p>

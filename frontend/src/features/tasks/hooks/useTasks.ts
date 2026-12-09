@@ -65,6 +65,7 @@ export function useTasks() {
 
   const [viewMode, setViewModeState] = useState<PersonalViewMode>("importance");
   const viewSaveQueue = useRef<Promise<void>>(Promise.resolve());
+  const initialLoad = useRef<Promise<[TaskItem[], PersonalViewMode]> | null>(null);
 
   const setViewMode = useCallback((mode: PersonalViewMode) => {
     setViewModeState(mode);
@@ -95,7 +96,8 @@ export function useTasks() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([fetchPersonalTasks(), getSavedViewMode()])
+    initialLoad.current ??= Promise.all([fetchPersonalTasks(), getSavedViewMode()]);
+    void initialLoad.current
       .then(([data, mode]) => {
         if (!active) return;
         setTasks(data);

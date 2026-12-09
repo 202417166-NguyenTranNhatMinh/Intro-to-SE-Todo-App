@@ -24,3 +24,11 @@ Ví dụ tạo task:
 Khi PATCH, nếu gửi `subtasks`, danh sách đó thay thế toàn bộ subtask hiện tại trong cùng transaction. Subtask đã có phải kèm `id`; subtask mới không gửi `id`. API từ chối ID không thuộc task, dữ liệu không hợp lệ và trường không được phép cập nhật.
 
 UI hiển thị hai cách xem và tự cập nhật nhóm theo deadline. Task cá nhân không có lọc hoặc tìm kiếm.
+
+## Lưu ý về request đồng thời
+
+Hiện frontend cập nhật state task sau khi API thành công, nhưng chưa xếp hàng các request sửa cùng task. Nếu nhiều request chạy đồng thời, response có thể về khác thứ tự và khiến state tạm thời không khớp database. Việc gửi lại danh sách subtask cũ cũng có thể ghi đè thay đổi vừa lưu.
+
+**Hướng cân nhắc, chưa triển khai:** xếp hàng request theo từng task ID trong frontend. Các thao tác trên cùng task được gửi lần lượt và lấy dữ liệu mới nhất khi xử lý; các task khác nhau vẫn có thể được cập nhật song song. Cần xác định cách báo lỗi và xử lý thao tác tiếp theo khi một request thất bại. State chính chỉ cập nhật sau khi API thành công.
+
+Hàng đợi frontend chỉ điều phối trong một tab. Để phát hiện xung đột giữa nhiều tab hoặc thiết bị, cần cân nhắc thêm version/optimistic locking ở backend.
