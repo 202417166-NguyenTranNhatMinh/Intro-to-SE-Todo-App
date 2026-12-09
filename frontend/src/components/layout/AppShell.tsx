@@ -1,6 +1,6 @@
 import { WorkspaceLogoIcon, TasksNavigationIcon, CalendarNavigationIcon, TeamNavigationIcon, ProfileNavigationIcon, SignOutIcon, SettingsIcon, HelpIcon, NotificationIcon } from "../icons/AppShellIcons";
 import { ReactNode, useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import type { AuthUser } from "../../features/auth/types";
 
 interface AppShellProps {
@@ -29,6 +29,7 @@ export function AppShell({
   topbarLeft,
   children,
 }: AppShellProps) {
+  const location = useLocation();
   const [shellNotice, setShellNotice] = useState<string>("");
   const [avatarFailed, setAvatarFailed] = useState(false);
 
@@ -101,22 +102,16 @@ export function AppShell({
                 </NavLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  className="pf-nav-item"
-                  title="Group Mode workspace (coming soon)"
-                  onClick={() =>
-                    setShellNotice(
-                      "Team workspaces are planned for the Group Mode sprint.",
-                    )
-                  }
+                <NavLink
+                  to="/team/tasks"
+                  className={`pf-nav-item ${location.pathname.startsWith("/team") ? "pf-nav-item--active" : ""}`}
                 >
                   <span className="pf-nav-item__left">
                     <TeamNavigationIcon />
                     <span className="pf-nav-item__text">Team</span>
                   </span>
                   <span className="pf-nav-badge">3</span>
-                </button>
+                </NavLink>
               </li>
               <li>
                 <NavLink

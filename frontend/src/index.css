@@ -284,9 +284,14 @@ a {
 }
 
 .landing-page {
+  position: relative;
   overflow: hidden;
-  background: #fff;
-  color: #172033;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle, rgba(187, 222, 255, 0.13) 1px, transparent 1.25px) 0 0 / 22px 22px,
+    radial-gradient(ellipse at 50% 20%, rgba(28, 132, 194, 0.32), transparent 55%),
+    linear-gradient(155deg, #0d6199 0%, #094d82 49%, #062b55 100%);
+  color: #f5f8ff;
 }
 
 .site-header {
@@ -423,7 +428,7 @@ a {
   position: relative;
   isolation: isolate;
   width: 100%;
-  min-height: 850px;
+  min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -431,11 +436,11 @@ a {
   gap: 2px;
   margin: 0;
   padding: 150px 32px 86px;
+  overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 3%, rgba(255, 255, 255, 0.98), transparent 40%),
-    linear-gradient(150deg, #effaff 0%, #dff4ff 46%, #cceeff 100%);
-  background-size: 100% 100%, 180% 180%;
-  animation: sky-drift 18s ease-in-out infinite alternate;
+    radial-gradient(circle, rgba(187, 222, 255, 0.13) 1px, transparent 1.25px) 0 0 / 22px 22px,
+    radial-gradient(ellipse at 50% 20%, rgba(28, 132, 194, 0.32), transparent 55%),
+    linear-gradient(155deg, #0d6199 0%, #094d82 49%, #062b55 100%);
 }
 
 .landing-hero::before {
@@ -447,8 +452,8 @@ a {
   height: 650px;
   border-radius: 50%;
   background:
-    radial-gradient(ellipse at 63% 45%, rgba(93, 186, 233, 0.26), transparent 49%),
-    radial-gradient(ellipse at 37% 56%, rgba(178, 229, 255, 0.54), transparent 55%);
+    radial-gradient(ellipse at 63% 45%, rgba(93, 186, 233, 0.2), transparent 49%),
+    radial-gradient(ellipse at 37% 56%, rgba(34, 128, 187, 0.26), transparent 55%);
   content: "";
   filter: blur(34px);
   animation: cloud-drift 12s ease-in-out infinite alternate;
@@ -459,8 +464,9 @@ a {
   z-index: 0;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(99, 207, 255, 0.25), transparent 48%),
-    linear-gradient(145deg, #0879b8 0%, #075b9c 48%, #123f78 100%);
+    radial-gradient(circle, rgba(187, 222, 255, 0.13) 1px, transparent 1.25px) 0 0 / 22px 22px,
+    radial-gradient(ellipse at 50% 20%, rgba(28, 132, 194, 0.32), transparent 55%),
+    linear-gradient(155deg, #0d6199 0%, #094d82 49%, #062b55 100%);
   clip-path: ellipse(0% 100% at 0% 50%);
   pointer-events: none;
 }
@@ -512,7 +518,7 @@ a {
 }
 
 .hero-copy .hero-copy__message--reveal h1 span {
-  color: #a8e7ff;
+  color: #b6e8ff;
 }
 
 .hero-copy .hero-copy__message--reveal .hero-description {
@@ -524,7 +530,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #168fc9;
+  color: rgba(245, 250, 255, 0.9);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.35px;
@@ -535,10 +541,10 @@ a {
   height: 22px;
   display: grid;
   place-items: center;
-  border: 1px solid #cceefa;
+  border: 1px solid rgba(226, 242, 255, 0.34);
   border-radius: 7px;
-  color: #168fc9;
-  background: #f1fbff;
+  color: #e4f6ff;
+  background: rgba(229, 244, 255, 0.12);
 }
 
 .kicker-sparkle svg {
@@ -549,7 +555,7 @@ a {
 .hero-copy h1 {
   max-width: 850px;
   margin: 25px auto 18px;
-  color: #172033;
+  color: #f5f8ff;
   font-size: clamp(54px, 7vw, 92px);
   font-weight: 650;
   line-height: 0.99;
@@ -558,7 +564,7 @@ a {
 
 .hero-copy h1 span {
   display: block;
-  color: #168fc9;
+  color: #b6e8ff;
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 500;
   font-style: italic;
@@ -568,7 +574,7 @@ a {
 .hero-description {
   max-width: 510px;
   margin: 0 auto;
-  color: #60798b;
+  color: rgba(240, 250, 255, 0.84);
   font-size: 15px;
   line-height: 1.75;
 }
@@ -585,14 +591,14 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #536d80;
+  color: rgba(245, 250, 255, 0.9);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .text-link span {
-  color: #168fc9;
+  color: #b6e8ff;
   font-size: 18px;
 }
 
@@ -610,7 +616,7 @@ a {
   justify-content: center;
   gap: 12px;
   margin-top: 28px;
-  color: #8992a2;
+  color: rgba(240, 250, 255, 0.78);
   font-size: 11px;
 }
 
