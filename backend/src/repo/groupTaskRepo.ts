@@ -239,33 +239,6 @@ export async function selectGroupTasks(
     conditions.push(`EXISTS (SELECT 1 FROM users au WHERE au.id = t.assignee_id AND au.username = $${values.length})`);
   }
 
-  // Filter deadline from
-  if (query.deadlineFrom !== undefined) {
-    values.push(query.deadlineFrom);
-    conditions.push(
-      `t.due_at >= $${values.length}`,
-    );
-  }
-
-  // Filter deadline to
-  if (query.deadlineTo !== undefined) {
-    values.push(query.deadlineTo);
-    conditions.push(
-      `t.due_at <= $${values.length}`,
-    );
-  }
-
-  // Case-insensitive title search
-  if (query.search) {
-    values.push(query.search);
-    conditions.push(
-      `STRPOS(
-        LOWER(t.title),
-        LOWER($${values.length}::text)
-      ) > 0`,
-    );
-  }
-
   const whereClause = conditions.join(" AND ");
 
   // Count matching tasks for pagination
@@ -299,21 +272,7 @@ export async function selectGroupTasks(
     WHERE ${whereClause}
 
     ORDER BY
-      CASE
-        WHEN t.status = 'DONE' THEN 1
-        ELSE 0
-      END ASC,
-
-      CASE
-        WHEN t.status <> 'DONE'
-        THEN t.due_at
-      END ASC NULLS LAST,
-
-      CASE
-        WHEN t.status = 'DONE'
-        THEN t.updated_at
-      END DESC NULLS LAST,
-
+      t.due_at ASC NULLS LAST,
       t.created_at ASC,
       t.id ASC
 

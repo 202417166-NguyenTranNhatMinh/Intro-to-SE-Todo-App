@@ -1,5 +1,7 @@
 # REQ-001: To-do App tích hợp AI
 
+> Specs mô tả cả chức năng hiện tại và dự kiến. Comment/chat lưu trữ, nhắc việc, báo cáo AI, rời nhóm và thu hồi lời mời chưa có API; giao diện chat hiện có chưa kết nối backend. Xem tài liệu API trong thư mục docs để biết các endpoint đã triển khai.
+
 - **Trạng thái:** draft
 - **Luật chi tiết:** `business-rules.md` (các mã BR-xxx)
 - **Tài liệu liên quan:** [auth](auth/use-cases.md), [task](task/use-cases.md), [group](group/use-cases.md), [AI](ai/use-cases.md), [entity-model.md](entity-model.md)
@@ -31,12 +33,12 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 
 ## In Scope (phạm vi hiện tại)
 - **Tài khoản:** đăng nhập và đăng xuất bằng Google, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; username có thể đổi trong Profile sau khi kiểm tra duy nhất.
-- **Task (cả hai chế độ):** tiêu đề, mô tả, deadline (ngày, giờ và phút), trạng thái, subtask, sắp xếp tự động, task Done ở phần riêng. Lọc và tìm kiếm chỉ có ở danh sách nhóm. Task Done được mở lại (về Todo hoặc In progress) thì rời phần Done và quay lại phần việc đang làm, đúng vị trí theo cách xem hiện tại của người dùng (theo thời gian hoặc theo mức quan trọng).
+- **Task (cả hai chế độ):** tiêu đề, mô tả, deadline (ngày, giờ và phút), trạng thái, subtask, sắp xếp tự động. Task cá nhân Done ở phần riêng; task nhóm giữ vị trí theo deadline dù trạng thái thay đổi. Bộ lọc thành viên và trạng thái chỉ có ở danh sách nhóm.
 - **Personal Mode:** mức quan trọng (Bình thường, Quan trọng), hai cách xem (theo mức quan trọng, theo thời gian) và lựa chọn được nhớ theo tài khoản. Không có lọc và tìm kiếm (hai cách xem đã đủ để sắp xếp). Không có AI.
 - **Group Mode:**
   - Tạo nhóm, mời bằng username và gửi lời mời qua email bằng Resend (không lộ email cho Host), trả lời lời mời trong hạn 6 ngày, giao việc, nhắc việc qua email.
   - **Màn hình nhóm dùng chung:** Host và Worker nhìn cùng một màn hình gồm danh sách toàn bộ task của nhóm và cửa sổ chat (bình luận) của task đang chọn. Danh sách luôn theo thời gian, task nhóm không có mức quan trọng.
-  - **Bộ lọc dùng chung:** mọi thành viên đều lọc và tìm theo username người được giao, trạng thái, deadline, từ khóa trong tiêu đề.
+  - **Bộ lọc dùng chung:** mọi thành viên lọc theo người được giao và trạng thái; kết quả được phân trang.
   - **Quyền:** chỉ Host thêm, sửa, xóa, giao task. Mọi thành viên đổi trạng thái task, quản lý subtask và bình luận trên mọi task.
   - **Xóa task nhóm:** xóa toàn bộ dữ liệu gắn với task (subtask, bình luận, lịch sử nhắc việc).
 - **AI (Group Mode, chỉ Host):**

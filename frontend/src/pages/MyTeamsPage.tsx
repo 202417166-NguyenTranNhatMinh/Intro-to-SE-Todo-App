@@ -1,9 +1,10 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
-import { inviteGroupMember } from "../features/groups/api";
-import { MY_TEAMS, type TeamRole, type TeamSummary } from "../features/teams/data";
+import { inviteGroupMember, fetchGroups, createGroup, fetchInvitationCount } from "../features/groups/api";
+import { CirclePlusIcon } from "../components/icons/CirclePlusIcon";
+import { type TeamRole, type TeamSummary } from "../features/teams/data";
 import { useSharedTasks } from "../features/tasks/TasksContext";
 import "./MyTeamsPage.css";
 
@@ -27,7 +28,39 @@ export function MyTeamsPage({
   const { stats } = useSharedTasks();
   const [search, setSearch] = useState("");
   const [teamMode, setTeamMode] = useState<TeamRole>("host");
-  const [showInviteDetails, setShowInviteDetails] = useState(false);
+  const [teams, setTeams] = useState<TeamSummary[]>([]);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [loadError, setLoadError] = useState("");
+  const [loadingTeams, setLoadingTeams] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [groupName, setGroupName] = useState("");
+  const [groupDescription, setGroupDescription] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  async function loadTeams() {
+    const groups = await fetchGroups();
+    setTeams(groups.map((group) => ({
+      id: group.id, name: group.name, role: group.role === "HOST" ? "host" : "worker",
+      description: group.description, memberCount: group.memberCount, openTaskCount: group.openTaskCount,
+      joinedOn: new Date(group.joinedAt).toLocaleDateString("en-GB"),
+      avatarInitials: group.members.map((member) => (member.displayName || member.username || "U").trim().charAt(0).toUpperCase()),
+      iconText: group.name.trim().charAt(0).toUpperCase(), accent: "blue",
+    })));
+  }
+  useEffect(() => {
+    void loadTeams()
+      .catch((error) => setLoadError(error instanceof Error ? error.message : "Could not load teams."))
+      .finally(() => setLoadingTeams(false));
+    void fetchInvitationCount().then((result) => setPendingCount(result.count)).catch(() => setLoadError("Could not load invitations."));
+  }, []);
+  async function submitGroup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!groupName.trim() || creating) return;
+    setCreating(true); setLoadError("");
+    try { await createGroup(groupName.trim(), groupDescription); await loadTeams(); setShowCreate(false); setGroupName(""); setGroupDescription(""); }
+    catch (error) { setLoadError(error instanceof Error ? error.message : "Could not create group."); }
+    finally { setCreating(false); }
+  }
   const [showInviteBanner, setShowInviteBanner] = useState(true);
   const [showTeamPicker, setShowTeamPicker] = useState(false);
   const [inviteTeam, setInviteTeam] = useState<TeamSummary | null>(null);
@@ -36,17 +69,17 @@ export function MyTeamsPage({
   const [inviteSuccess, setInviteSuccess] = useState("");
   const [isSendingInvite, setIsSendingInvite] = useState(false);
 
-  const hostTeamCount = MY_TEAMS.filter((team) => team.role === "host").length;
-  const workerTeamCount = MY_TEAMS.filter((team) => team.role === "worker").length;
+  const hostTeamCount = teams.filter((team) => team.role === "host").length;
+  const workerTeamCount = teams.filter((team) => team.role === "worker").length;
   const filteredTeams = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return MY_TEAMS.filter((team) => {
+    return teams.filter((team) => {
       const matchesSearch =
         !query ||
         `${team.name} ${team.description}`.toLocaleLowerCase().includes(query);
       return matchesSearch && team.role === teamMode;
     });
-  }, [search, teamMode]);
+  }, [search, teamMode, teams]);
 
   function openInviteDialog(team: TeamSummary) {
     setInviteTeam(team);
@@ -108,20 +141,12 @@ export function MyTeamsPage({
       onSignOut={onSignOut}
     >
       <main className="pf-content my-teams-content">
-        {showInviteBanner && (
+        {showInviteBanner && pendingCount > 0 && (
           <section className="my-teams-invite" aria-label="Group invitation">
             <span className="my-teams-invite__icon" aria-hidden="true">✉</span>
             <p>
-              You have <strong>1 pending invitation</strong> to join a new team.
+              You have <strong>{pendingCount} pending {pendingCount === 1 ? "invitation" : "invitations"}</strong> to join a new team.
             </p>
-            <button
-              type="button"
-              className="my-teams-invite__link"
-              onClick={() => setShowInviteDetails((visible) => !visible)}
-              aria-expanded={showInviteDetails}
-            >
-              {showInviteDetails ? "Hide invitation" : "View invitation"}
-            </button>
             <button
               type="button"
               className="my-teams-invite__close"
@@ -131,11 +156,6 @@ export function MyTeamsPage({
               ×
             </button>
           </section>
-        )}
-        {showInviteBanner && showInviteDetails && (
-          <p className="my-teams-invite__details" role="status">
-            Pending team invitations will appear here.
-          </p>
         )}
 
         <header className="my-teams-header">
@@ -186,7 +206,10 @@ export function MyTeamsPage({
           </button>
         </div>
 
-        {filteredTeams.length > 0 ? (
+        {loadError && <p role="alert">{loadError}</p>}
+        {teamMode === "host" && <button type="button" className="my-teams-create-btn" onClick={() => setShowCreate(true)}><CirclePlusIcon /> Create team</button>}
+
+        {loadingTeams ? <p role="status">Loading teams...</p> : filteredTeams.length > 0 ? (
           <section className="my-teams-grid" aria-label="Team list">
             {filteredTeams.map((team) => (
               <article className="my-team-card" key={team.id}>
@@ -244,6 +267,16 @@ export function MyTeamsPage({
           </div>
         )}
       </main>
+
+      {showCreate && <div className="my-teams-picker-backdrop" onMouseDown={() => { if (!creating) setShowCreate(false); }}>
+        <form className="my-teams-picker my-teams-invite-dialog" role="dialog" aria-modal="true" aria-labelledby="create-team-title" onSubmit={(event) => void submitGroup(event)} onMouseDown={(event) => event.stopPropagation()}>
+          <header><div><p>Managed Teams</p><h2 id="create-team-title">Create team</h2></div><button type="button" aria-label="Close" onClick={() => setShowCreate(false)}>×</button></header>
+          <label>Team name<input autoFocus required maxLength={200} value={groupName} onChange={(event) => setGroupName(event.target.value)} /></label>
+          <label>Description<textarea maxLength={2000} value={groupDescription} onChange={(event) => setGroupDescription(event.target.value)} /></label>
+          {loadError && <p role="alert" className="my-teams-invite-dialog__error">{loadError}</p>}
+          <footer><button type="button" onClick={() => setShowCreate(false)}>Cancel</button><button type="submit" disabled={creating || !groupName.trim()}>{creating ? "Creating..." : "Create team"}</button></footer>
+        </form>
+      </div>}
 
       {inviteTeam && (
         <div
@@ -336,7 +369,7 @@ export function MyTeamsPage({
             </header>
             <p>Choose a team to open its task workspace.</p>
             <div className="my-teams-picker__list">
-              {MY_TEAMS.filter((team) => team.role === "host").map((team) => (
+              {teams.filter((team) => team.role === "host").map((team) => (
                 <button
                   type="button"
                   key={team.id}

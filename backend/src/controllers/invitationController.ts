@@ -3,12 +3,17 @@ import { AuthenticatedRequest } from "../middlewares/requireAuth";
 import {
   invitationCreatedSchema,
   invitationResponseSchema,
+  pendingInvitationCountSchema,
 } from "../contracts/invitation";
 import {
   createInvitationForGroup,
   respondToGroupInvitation,
+  getPendingInvitationCount,
 } from "../services/invitationService";
 import { sendSuccess } from "../utils/response";
+export async function countPendingInvitations(req: AuthenticatedRequest, res: Response) {
+  return sendSuccess(res, await getPendingInvitationCount(req.userId!), "Success", 200, pendingInvitationCountSchema);
+}
 
 export async function createInvitation(
   req: AuthenticatedRequest,

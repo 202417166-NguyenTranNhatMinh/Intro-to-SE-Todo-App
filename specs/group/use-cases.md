@@ -9,7 +9,7 @@
 |---|---|---|
 | UC-001 | Đăng nhập và đăng xuất bằng Google | Người dùng |
 | UC-002 | Quản lý task cá nhân | Người dùng |
-| UC-003 | Xem danh sách task (lọc và tìm kiếm chỉ ở nhóm) | Người dùng, Host, Worker |
+| UC-003 | Xem danh sách task (lọc theo thành viên và trạng thái ở nhóm) | Người dùng, Host, Worker |
 | UC-004 | Tạo nhóm và mời thành viên | Host |
 | UC-005 | Trả lời lời mời | Người được mời |
 | UC-006 | Tạo, sửa, xóa và giao task nhóm | Host |
@@ -158,3 +158,7 @@
 ## Quản lý subtask nhóm
 
 Host và Worker đều có thể xem, tạo, sửa tiêu đề, đổi trạng thái và xóa subtask của bất kỳ task nào trong nhóm. Khi xóa task cha, các subtask bị xóa theo. Người ngoài nhóm không có quyền truy cập.
+
+## Danh sách và phân trang task nhóm
+
+Danh sách nhóm lọc theo thành viên (bao gồm chưa giao) và trạng thái. Backend lọc rồi sắp xếp mọi task theo deadline tăng dần, không deadline cuối, sau đó phân trang 20 task. Khi đổi trang hoặc bộ lọc frontend tải trang tương ứng; đổi bộ lọc trở về trang đầu. Có hai nhóm hiển thị Overdue và Upcoming theo thời điểm deadline; task Done vẫn giữ trạng thái Done và vị trí theo deadline. Task Done có deadline đã qua được nhóm vào Overdue theo ngày, không được tính là task quá hạn trong thống kê.

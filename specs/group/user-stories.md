@@ -12,7 +12,7 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở [use-cases.md](use-cases.m
 - **US-18** Là Host, tôi muốn chọn username của thành viên hoặc None từ dropdown khi giao task. *(UC-006)*
 - **US-19** Là thành viên nhóm (Host hoặc Worker), tôi muốn thấy toàn bộ task của nhóm cùng cửa sổ chat trên một màn hình chung để cả nhóm cùng nắm tình hình. *(UC-003)*
 - **US-20** Là Worker, tôi muốn đổi trạng thái bất kỳ task nào của nhóm để cập nhật tiến độ chung. *(UC-007)*
-- **US-21** Là thành viên nhóm (Host hoặc Worker), tôi muốn lọc và tìm task nhóm theo người được giao, trạng thái, deadline, từ khóa. *(UC-003)*
+- **US-21** Là thành viên nhóm (Host hoặc Worker), tôi muốn lọc task nhóm theo người được giao và trạng thái. *(UC-003)*
 - **US-22** Là Host hoặc Worker, tôi muốn bình luận trên bất kỳ task nào của nhóm để trao đổi. *(UC-008)*
 - **US-23** Là Host, tôi muốn gửi email nhắc người được giao về task. *(UC-011)*
 - **US-24** Là thành viên, tôi muốn rời nhóm. *(UC-012)*

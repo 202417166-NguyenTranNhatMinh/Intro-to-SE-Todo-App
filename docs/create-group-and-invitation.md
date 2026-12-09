@@ -7,7 +7,7 @@ Tài liệu này mô tả luồng đang được triển khai. API dùng cookie 
 `POST /api/groups`
 
 ```json
-{ "name": "Nhóm học tập" }
+{ "name": "Nhóm học tập", "description": "Cùng nhau học tập" }
 ```
 
 Tên nhóm được loại bỏ khoảng trắng hai đầu và không được để trống. Backend lấy người dùng từ session, tạo nhóm với người đó là host và thêm host vào `group_members` trong cùng một transaction.
@@ -21,6 +21,7 @@ Response `201`:
   "data": {
     "id": "e2c6b41f-2688-4939-bf5a-08a2863f9e4f",
     "name": "Nhóm học tập",
+    "description": "Cùng nhau học tập",
     "hostId": "9d3947fb-5dc7-4d31-a8c1-9525e5c6197f",
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z"
@@ -104,4 +105,8 @@ Các lỗi thường gặp: `400` khi request không hợp lệ, `401` khi thi�
 
 ## 5. Giới hạn hiện tại
 
-The Managed Teams cards now include an Invite member dialog that calls the invitation API. The team directory is still populated with frontend sample data rather than persisted group records, so invitations require the team list to provide a real group UUID. The group-creation and member-removal interfaces are not implemented. The create-group and invitation APIs can still be tested with Postman; the invitation-response page is available in the frontend.
+Trang My Teams tải các nhóm thực tế qua API; Host có thể tạo nhóm và mời thành viên bằng các hộp thoại trên trang. Người nhận phản hồi lời mời qua liên kết trong email. Giao diện và API xóa thành viên khỏi nhóm chưa được triển khai.
+
+## Danh sách nhóm và số lời mời
+
+`GET /api/groups` trả các nhóm user tham gia, role, thời điểm tham gia, số thành viên, số task chưa Done và tối đa ba thành viên tham gia đầu tiên để hiển thị. `GET /api/invitations/pending/count` trả `{ "count": number }` chỉ tính lời mời Pending chưa hết hạn của tài khoản trong session. Lời mời vẫn được phản hồi qua link email.

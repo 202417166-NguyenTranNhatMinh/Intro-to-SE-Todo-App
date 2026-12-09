@@ -14,6 +14,10 @@ function hashToken(token: string) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
+export async function getPendingInvitationCount(userId: string) {
+  return { count: await repo.countPendingInvitationsForUser(userId) };
+}
+
 export async function createInvitationForGroup(
   hostId: string,
   groupId: unknown,

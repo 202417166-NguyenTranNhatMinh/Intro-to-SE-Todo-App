@@ -34,8 +34,10 @@ Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử
 - Deadline trong bản nháp do backend đổi từ cách viết trong văn bản: ngày tương đối được tính từ ngày hôm nay (giờ Việt Nam), ghi ngày nhưng không ghi giờ thì là 23:59 ngày đó; nếu ghi giờ và phút cụ thể thì giữ thời gian đó. Không xác định được thì để trống.
 
 ## Group
+
+- Nhóm có tên và mô tả tùy chọn.
 - Đại diện: một nhóm làm việc.
-- Thuộc tính: tên.
+- Thuộc tính: tên, mô tả tùy chọn.
 - Có một: Host (User). Có nhiều: Membership, Invitation, Task nhóm, ProgressReport (tối đa 2). Bản nháp task của Host không thuộc Group trong DB (xem mục Bản nháp task).
 
 ## Invitation
@@ -51,7 +53,7 @@ Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử
 ## Task
 - Đại diện: một công việc.
 - Thuộc tính: tiêu đề (bắt buộc), mô tả, deadline (ngày, giờ và phút, có thể trống), trạng thái, thời điểm tạo, thời điểm cập nhật.
-- Trạng thái: `Todo`, `In progress`, `Done` (đổi qua lại theo mọi hướng). Task `Done` được đổi về `Todo` hoặc `In progress` thì không còn thuộc phần Done: vị trí của nó được tính lại như mọi task chưa Done (theo thời gian, hoặc theo mức quan trọng với task cá nhân), và quá hạn nếu deadline đã qua.
+- Trạng thái: `Todo`, `In progress`, `Done` (đổi qua lại theo mọi hướng). Khi mở lại, task cá nhân rời phần Done; task nhóm giữ thứ tự deadline. Task chưa Done quá hạn nếu deadline đã qua.
 - Phạm vi: thuộc **một User** (task cá nhân) hoặc thuộc **một Group** (task nhóm).
 - Chỉ task cá nhân có: mức quan trọng `Normal` (mặc định) hoặc `Important`. Task nhóm không có mức quan trọng.
 - Chỉ task nhóm có: người được giao (User, tối đa một, có thể trống).
@@ -93,5 +95,5 @@ Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử
 - ProgressReport 1 — n ReportTaskSnapshot.
 
 ## Vòng đời
-- **Task:** `Todo`, `In progress`, `Done`; đi qua lại theo mọi hướng, kể cả `Done` về `In progress` hoặc `Todo` (khi đó task quay lại phần việc đang làm theo cách xem hiện tại).
+- **Task:** `Todo`, `In progress`, `Done`; đi qua lại theo mọi hướng, kể cả `Done` về `In progress` hoặc `Todo` (task cá nhân quay lại phần việc đang làm; task nhóm giữ thứ tự deadline).
 - **Invitation:** `Pending` đến `Accepted` hoặc `Rejected`; `Pending` có thể bị Host thu hồi.

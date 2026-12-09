@@ -21,4 +21,5 @@ export const invitationResponseSchema = z.object({
   groupName: z.string(),
   status: z.enum(["ACCEPTED", "REJECTED"]),
 });
+export const pendingInvitationCountSchema = z.object({ count: z.number().int().nonnegative() });
 export type CreateInvitationRequest = z.infer<typeof createInvitationSchema>;

@@ -34,11 +34,12 @@
 .team-heading { display: flex; flex-direction: column; gap: 16px; }
 .team-heading__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .team-heading__copy { display: flex; flex-direction: column; gap: 4px; }
-.team-heading__back { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+.team-heading__back { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; text-transform: none; }
 .team-heading__back-icon { font-size: 15px; line-height: 1; }
 .team-heading__back:hover { color: #2864ce; text-decoration: underline; }
 .team-heading__separator { color: #c0c7d1; }
 .team-heading p { margin: 0 0 4px; color: #9aa3b1; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.team-heading__group-name, .team-heading p.team-heading__description { text-transform: none; }
 .team-heading h1 { margin: 0; font-size: 24px; letter-spacing: -.04em; }
 .team-heading__button { width: auto; min-width: 144px; height: 38px; flex: 0 0 auto; padding: 0 16px; }
 .team-date-card { width: 100%; padding: 20px 24px; border: 1px solid #dbeafe; border-radius: 14px; background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%); }
@@ -78,9 +79,9 @@
 .team-assignees { display: flex; }
 .team-assignees span { width: 24px; height: 24px; display: grid; place-items: center; margin-right: -5px; border: 2px solid #fff; border-radius: 50%; background: #dde8f8; color: #55709a; font-size: 8px; font-weight: 800; }
 .team-task-card__counts { display: flex; align-items: center; gap: 7px; color: #9aa3b1; font-size: 9px; }
-.team-task-chat-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; padding: 4px 7px; border: 1px solid #edf0f4; border-radius: 6px; background: #fafbfc; color: #69758a; font-size: 10px; cursor: pointer; }
+.team-task-chat-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; padding: 4px 7px; border: 1px solid #111827; border-radius: 6px; background: #fafbfc; color: #111827; font-size: 10px; cursor: pointer; }
 .team-task-chat-link .team-icon { width: 13px; height: 13px; }
-.team-task-chat-link:hover { border-color: #cbd9f5; background: #f1f5ff; color: #2864ce; }
+.team-task-chat-link:hover { border-color: #111827; background: #f1f5ff; color: #111827; }
 .team-task-chat-link__count { color: #98a1af; }
 .team-task-groups { display: flex; flex-direction: column; gap: 20px; }
 .team-task-group > .pf-group-header { cursor: default; }
@@ -186,3 +187,50 @@
   .team-pagination { align-items: flex-start; flex-direction: column; }
   .team-pagination__controls { flex-wrap: wrap; }
 }
+.group-task-section { margin-top: 24px; display: grid; gap: 12px; }
+.group-task-section h2 { margin: 0 0 2px; color: #17233a; font-size: 17px; }
+.group-task-section h2 span { padding: 2px 8px; border-radius: 999px; background: #e8eef8; color: #64748b; font-size: 12px; }
+.group-task-actions { display: flex; gap: 7px; align-self: flex-start; }
+.group-task-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 24px 0; color: #64748b; font-size: 13px; }
+.group-task-pagination button { padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer; }
+.group-task-pagination button:disabled { opacity: .5; cursor: not-allowed; }
+.group-task-form { display: grid; gap: 14px; padding: 22px 24px; }
+.group-task-form label { display: grid; gap: 6px; color: #334155; font-size: 13px; font-weight: 600; }
+.group-task-form textarea { min-height: 80px; resize: vertical; }
+.group-task-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.group-task-form__footer { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid #e2e8f0; }
+.group-subtask-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12px; }
+.group-subtask-row span, .group-subtask-row input:not([type="checkbox"]) { flex: 1; min-width: 0; }
+.group-subtask-row input:not([type="checkbox"]) { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.group-subtask-row button { padding: 5px 8px; border: 1px solid #dbe3ee; border-radius: 6px; background: #fff; color: #334155; cursor: pointer; }
+.group-task-date-actions { display: flex; gap: 8px; }
+.group-task-date-actions button { padding: 0; border: 0; background: transparent; color: #2563eb; font: inherit; font-size: 12px; cursor: pointer; }
+.group-task-date-warning { margin: 0; color: #b45309; font-size: 12px; }
+.group-task-assignee { color: #111827; max-width: min(240px, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-chat-back { border: 0; padding: 0; background: none; color: #2563eb; font: inherit; cursor: pointer; }
+.team-chat-temporary { margin: 0; padding: 8px 16px; color: #64748b; font-size: 12px; }
+.group-task-empty { margin: 24px 0; color: #64748b; font-family: inherit; font-size: 13px; line-height: 1.5; }
+
+/* Match the task and account pages while keeping secondary labels understated. */
+.team-heading p,
+.team-chat-page__breadcrumb { font-size: 12px; }
+.team-heading p.team-heading__description,
+.team-chat-page__description,
+.team-list-controls label,
+.team-tabs button { font-size: 13px; }
+.team-list-controls select { max-width: 180px; }
+.team-task-chat-link { font-size: 12px; }
+.team-task-chat-link .team-icon { width: 15px; height: 15px; }
+.group-subtask-row,
+.group-task-date-actions button,
+.group-task-date-warning,
+.team-chat-temporary { font-size: 13px; }
+.team-chat-conversation__header h2 { font-size: 15px; }
+.team-chat-conversation__header p,
+.team-chat-conversation__header > span,
+.team-chat-empty,
+.team-chat-message time { font-size: 12px; }
+.team-chat-message header strong,
+.team-chat-message p,
+.team-chat-composer input,
+.team-chat-composer button { font-size: 13px; }

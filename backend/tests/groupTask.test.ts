@@ -109,12 +109,10 @@ test("Group Task: list filters and pagination", () => {
   const filters = validate(listGroupTasksQuerySchema, {
     status: "TODO",
     assigneeId: "unassigned",
-    search: "  report  ",
     page: "2",
     limit: "5",
   });
 
-  assert.equal(filters.search, "report");
   assert.equal(filters.page, 2);
   assert.equal(filters.limit, 5);
 
@@ -486,7 +484,7 @@ test(
       const filteredResponse = await request(
         groupUrl +
           `?status=TODO&assigneeId=${workerId}` +
-          "&search=Overdue&page=1&limit=1",
+          "&page=1&limit=1",
         hostId,
       );
 
@@ -579,6 +577,8 @@ test(
 
       assert.equal(done.status, "DONE");
       assert.equal(done.isOverdue, false);
+      const afterDone = ((await (await request(groupUrl, workerId)).json()) as any).data;
+      assert.deepEqual(afterDone.items.map((item: any) => item.id), [created.id, future.id]);
 
       const reopenedResponse = await request(
         `${taskUrl}/status`,
@@ -863,6 +863,20 @@ test(
         ).status,
         200,
       );
+
+      await client.query(`INSERT INTO tasks (group_id, title, assignee_id, status, due_at)
+        SELECT $1, 'Page task ' || n, $2,
+          CASE WHEN n = 1 THEN 'DONE'::task_status ELSE 'IN_PROGRESS'::task_status END,
+          '2030-01-01 00:00:00+00'::timestamptz + (n * interval '1 minute')
+        FROM generate_series(1, 21) n`, [groupId, workerId]);
+      const firstPage = ((await (await request(`${groupUrl}?assigneeId=${workerId}&page=1`, hostId)).json()) as any).data;
+      const secondPage = ((await (await request(`${groupUrl}?assigneeId=${workerId}&page=2`, hostId)).json()) as any).data;
+      assert.equal(firstPage.pagination.total, 21);
+      assert.equal(firstPage.items.length, 20);
+      assert.equal(firstPage.items[0].status, "DONE");
+      assert.equal(secondPage.items.length, 1);
+      const filteredPages = ((await (await request(`${groupUrl}?assigneeId=${workerId}&status=IN_PROGRESS`, hostId)).json()) as any).data;
+      assert.equal(filteredPages.pagination.total, 20);
 
     } finally {
       // Restore the real PostgreSQL connection pool.
