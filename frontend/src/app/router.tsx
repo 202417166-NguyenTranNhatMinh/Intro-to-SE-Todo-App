@@ -6,6 +6,7 @@ import { LandingPage } from "../pages/LandingPage";
 import { LoginPage } from "../pages/LoginPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PersonalPage } from "../pages/PersonalPage";
+import { MyProfilePage } from "../pages/ProfilePage";
 import { ProtectedRoute, useProtectedAuth } from "./ProtectedRoute";
 
 function PersonalRoute() {
@@ -16,6 +17,11 @@ function PersonalRoute() {
 function CalendarRoute() {
   const { user, onSignOut } = useProtectedAuth();
   return <CalendarPage user={user} onSignOut={onSignOut} />;
+}
+
+function ProfileRoute() {
+  const { user, onSignOut } = useProtectedAuth();
+  return <MyProfilePage user={user} onSignOut={onSignOut} />;
 }
 
 export function AppRouter() {
@@ -34,6 +40,7 @@ export function AppRouter() {
         <Route element={<ProtectedRoute />}>
           <Route path="/personal" element={<PersonalRoute />} />
           <Route path="/calendar" element={<CalendarRoute />} />
+          <Route path="/profile" element={<ProfileRoute />} />
         </Route>
         <Route path="*" element={<NotFoundPage mode="not-found" />} />
       </Routes>
