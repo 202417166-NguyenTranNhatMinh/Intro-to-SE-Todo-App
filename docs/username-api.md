@@ -2,7 +2,7 @@
 
 Sau khi đăng nhập Google, người dùng chưa có username cần chọn username trước khi sử dụng các tính năng được bảo vệ. Username là duy nhất và hiện chỉ được chọn một lần; phiên bản này chưa hỗ trợ đổi username.
 
-Hai API dưới đây yêu cầu cookie `session` hợp lệ. Response JSON có dạng `{ "status", "message", "data" }`. 
+Hai API dưới đây yêu cầu cookie `session` hợp lệ. Response JSON có dạng `{ "status", "message", "data" }`.
 
 ## Quy tắc username
 

@@ -6,6 +6,7 @@ import type { AuthUser } from "../../features/auth/types";
 interface AppShellProps {
   primaryActionLabel?: string;
   onPrimaryAction?: () => void;
+  showPrimaryAction?: boolean;
   taskCountBadge?: number;
   user?: AuthUser;
   onSignOut?: () => void;
@@ -21,6 +22,7 @@ function getUserInitial(user?: AuthUser): string {
 export function AppShell({
   primaryActionLabel = "New Task",
   onPrimaryAction,
+  showPrimaryAction = true,
   taskCountBadge,
   user,
   onSignOut,
@@ -55,14 +57,16 @@ export function AppShell({
             </div>
           </div>
 
-          <button
-            type="button"
-            className="pf-new-task-btn"
-            onClick={onPrimaryAction}
-          >
-            <span aria-hidden="true">+</span>
-            <span className="pf-new-task-btn__text">{primaryActionLabel}</span>
-          </button>
+          {showPrimaryAction && (
+            <button
+              type="button"
+              className="pf-new-task-btn"
+              onClick={onPrimaryAction}
+            >
+              <span aria-hidden="true">+</span>
+              <span className="pf-new-task-btn__text">{primaryActionLabel}</span>
+            </button>
+          )}
 
           <nav className="pf-nav-group" aria-label="Main Menu">
             <p className="pf-nav-label">Main Menu</p>
@@ -115,23 +119,17 @@ export function AppShell({
                 </button>
               </li>
               <li>
-                <button
-                  type="button"
-                  className="pf-nav-item"
-                  title="Account summary"
-                  onClick={() =>
-                    setShellNotice(
-                      user
-                        ? `Signed in as ${user.displayName} (${user.email}).`
-                        : "Signed in to Personal Workspace.",
-                    )
+                <NavLink
+                  to="/profile"
+                  className={({ isActive }) =>
+                    `pf-nav-item ${isActive ? "pf-nav-item--active" : ""}`
                   }
                 >
                   <span className="pf-nav-item__left">
                     <ProfileNavigationIcon />
                     <span className="pf-nav-item__text">Profile</span>
                   </span>
-                </button>
+                </NavLink>
               </li>
             </ul>
           </nav>
