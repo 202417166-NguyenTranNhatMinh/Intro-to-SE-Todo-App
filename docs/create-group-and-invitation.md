@@ -104,4 +104,4 @@ Các lỗi thường gặp: `400` khi request không hợp lệ, `401` khi thi�
 
 ## 5. Giới hạn hiện tại
 
-Chưa có giao diện tạo nhóm và mời thành viên, cũng chưa có API xóa thành viên khỏi nhóm. Có thể dùng Postman cho hai API tạo nhóm và gửi lời mời; trang phản hồi lời mời đã có trên frontend.
+The Managed Teams cards now include an Invite member dialog that calls the invitation API. The team directory is still populated with frontend sample data rather than persisted group records, so invitations require the team list to provide a real group UUID. The group-creation and member-removal interfaces are not implemented. The create-group and invitation APIs can still be tested with Postman; the invitation-response page is available in the frontend.

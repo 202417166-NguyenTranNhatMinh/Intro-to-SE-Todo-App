@@ -21,34 +21,6 @@ function SparkleIcon() {
     <LandingSparkleIcon />
   );
 }
-
-const features = [
-  {
-    number: "01",
-    icon: "◷",
-    title: "A clearer personal day",
-    description:
-      "Bring your tasks, deadlines, and priorities into one calm, focused view.",
-    tone: "blue",
-  },
-  {
-    number: "02",
-    icon: "♧",
-    title: "Better work, together",
-    description:
-      "Keep group work organized with shared spaces for teams and projects.",
-    tone: "violet",
-  },
-  {
-    number: "03",
-    icon: "✦",
-    title: "Priorities that make sense",
-    description:
-      "Use AI-assisted sorting to find a sensible order for the work ahead.",
-    tone: "mint",
-  },
-];
-
 const heroSlides = [
   {
     kicker: "YOUR WORK, IN A BETTER RHYTHM",
@@ -105,7 +77,7 @@ export function LandingPage() {
       if (startedAt === 0) startedAt = now;
 
       const elapsed = now - startedAt;
-      const flightDuration = 7000;
+      const flightDuration = 5000;
       const turnDuration = 600;
       const cycleDuration = flightDuration * 2 + turnDuration * 2;
       const cycleTime = elapsed % cycleDuration;
@@ -131,7 +103,7 @@ export function LandingPage() {
       const progress = flightProgress;
       const x = -24 + flightProgress * (width * 1.2 + 48);
       const waveAmplitude = Math.min(height * 0.12, width * 0.15);
-      const wavePhase = flightProgress * Math.PI * 3;
+      const wavePhase = flightProgress * Math.PI * 5;
       const y = height / 2 + waveAmplitude * Math.sin(wavePhase);
       const slope =
         (waveAmplitude * Math.PI * 3 * Math.cos(wavePhase)) / (width * 1.2 + 48);
@@ -167,10 +139,6 @@ export function LandingPage() {
           <PulseFlowMark />
           <span>PulseFlow</span>
         </Link>
-        <nav className="site-nav" aria-label="Main navigation">
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How it works</a>
-        </nav>
         <div className="site-header__actions">
           <Link className="sign-in-link" to="/login">
             Sign in
@@ -201,7 +169,7 @@ export function LandingPage() {
               >
                 <div className="hero-kicker">
                   <span className="kicker-sparkle">
-                    <SparkleIcon />
+                   <SparkleIcon />
                   </span>{" "}
                   {slide.kicker}
                 </div>
@@ -211,22 +179,6 @@ export function LandingPage() {
                 <p className="hero-description">{slide.description}</p>
               </div>
             ))}
-          </div>
-          <div className="hero-actions">
-            <Link className="button button--primary" to="/login">
-              Start with Google <ArrowIcon />
-            </Link>
-            <a className="text-link" href="#features">
-              Explore PulseFlow <span>↓</span>
-            </a>
-          </div>
-          <div className="hero-note">
-            <span className="avatar-stack" aria-hidden="true">
-              <i>M</i>
-              <i>A</i>
-              <i>J</i>
-            </span>
-            <span>A calmer way to get things done.</span>
           </div>
         </div>
 
@@ -239,100 +191,6 @@ export function LandingPage() {
           aria-hidden="true"
         />
       </section>
-
-      <section className="trust-strip" aria-label="PulseFlow workspace modes">
-        <span>MADE FOR THE WAY YOU WORK</span>
-        <div>
-          <span className="trust-icon">◷</span> Personal focus
-        </div>
-        <div>
-          <span className="trust-icon">♧</span> Shared workspaces
-        </div>
-        <div>
-          <span className="trust-icon">✦</span> AI-assisted planning
-        </div>
-      </section>
-
-      <section className="features-section" id="features">
-        <div className="section-heading">
-          <span className="eyebrow">ONE WORKSPACE, MORE MOMENTUM</span>
-          <h2>Everything in its right place.</h2>
-          <p>
-            From your own to-do list to the work you share, PulseFlow helps you
-            keep moving with clarity.
-          </p>
-        </div>
-        <div className="feature-grid">
-          {features.map((feature) => (
-            <article className="feature-card" key={feature.number}>
-              <div
-                className={`feature-card__icon feature-card__icon--${feature.tone}`}
-                aria-hidden="true"
-              >
-                {feature.icon}
-              </div>
-              <span className="feature-number">{feature.number}</span>
-              <h3>{feature.title}</h3>
-              <p>{feature.description}</p>
-              <a
-                href="#how-it-works"
-                aria-label={`Learn about ${feature.title}`}
-              >
-                <ArrowIcon />
-              </a>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="workflow-section" id="how-it-works">
-        <div className="workflow-copy">
-          <span className="eyebrow">A LITTLE LESS BUSYWORK</span>
-          <h2>Get it out of your head. Get it moving.</h2>
-          <p>
-            Start with what matters today. Organize work on your own or with
-            your group, then let a suggested priority order help you take the
-            next step.
-          </p>
-          <Link className="button button--dark" to="/login">
-            Find your flow <ArrowIcon />
-          </Link>
-        </div>
-        <div className="workflow-steps">
-          <article>
-            <span>1</span>
-            <div>
-              <h3>Capture what needs doing</h3>
-              <p>Keep tasks and plans together in one workspace.</p>
-            </div>
-          </article>
-          <article>
-            <span>2</span>
-            <div>
-              <h3>Bring the right people in</h3>
-              <p>Switch between personal focus and group work.</p>
-            </div>
-          </article>
-          <article>
-            <span>3</span>
-            <div>
-              <h3>Choose your next move</h3>
-              <p>Review priorities and make progress at your pace.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <footer className="site-footer">
-        <Link className="site-brand" to="/">
-          <PulseFlowMark />
-          <span>PulseFlow</span>
-        </Link>
-        <span>Make room for meaningful progress.</span>
-        <Link to="/login">
-          Sign in <ArrowIcon />
-        </Link>
-      </footer>
     </main>
   );
 }
