@@ -8,7 +8,7 @@ Changes from the previous version are marked (changed) or (new). Rules moved out
 - BR-AUTH-02: A session lasts 7 days and is stored in an HttpOnly cookie. After it expires, the user must log in again.
 - BR-AUTH-03: Only Google accounts with a verified email can sign in.
 - BR-AUTH-04: Logging out clears the session cookie.
-- BR-AUTH-05 (new): After Google authentication, users without a username must select a unique username before accessing the application, including existing accounts. A selected username cannot be changed in v1.
+- BR-AUTH-05 (new): After Google authentication, users without a username must select a unique username before accessing the application, including existing accounts. Users may change their username in Profile. The new username must be different and unique; the frontend checks availability after 500 ms, and the backend checks again on confirmation.
 - BR-AUTH-06 (new): Usernames contain 3–30 ASCII letters, digits or underscores. They are normalized to lowercase and are unique case-insensitively. The client checks availability after 500 ms without typing; the backend and database check again when the user confirms.
 
 ## Tasks (both modes)

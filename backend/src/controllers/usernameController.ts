@@ -4,7 +4,7 @@ import {
   chooseUsernameResponseSchema,
 } from "../contracts/auth";
 import { AuthenticatedRequest } from "../middlewares/requireAuth";
-import { checkUsername, chooseUsername } from "../services/usernameService";
+import { checkUsername, chooseUsername, changeUsername } from "../services/usernameService";
 import { sendSuccess } from "../utils/response";
 
 export async function getUsernameAvailability(
@@ -18,6 +18,10 @@ export async function getUsernameAvailability(
     200,
     usernameAvailabilityResponseSchema,
   );
+}
+
+export async function changeCurrentUsername(req: AuthenticatedRequest, res: Response) {
+  return sendSuccess(res, await changeUsername(req.userId!, req.body), "Username updated", 200, chooseUsernameResponseSchema);
 }
 
 export async function confirmUsername(

@@ -30,7 +30,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 - Host nhận được bản nháp task hoặc báo cáo trong thời gian chấp nhận được khi demo (đề xuất dưới 10 giây).
 
 ## In Scope (phạm vi hiện tại)
-- **Tài khoản:** đăng nhập và đăng xuất bằng Google, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; username không được đổi.
+- **Tài khoản:** đăng nhập và đăng xuất bằng Google, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; username có thể đổi trong Profile sau khi kiểm tra duy nhất.
 - **Task (cả hai chế độ):** tiêu đề, mô tả, deadline, trạng thái, subtask, sắp xếp tự động, task Done ở phần riêng. Lọc và tìm kiếm chỉ có ở danh sách nhóm. Task Done được mở lại (về Todo hoặc In progress) thì rời phần Done và quay lại phần việc đang làm, đúng vị trí theo cách xem hiện tại của người dùng (theo thời gian hoặc theo mức quan trọng).
 - **Personal Mode:** mức quan trọng (Bình thường, Quan trọng), hai cách xem (theo mức quan trọng, theo thời gian) và lựa chọn được nhớ theo tài khoản. Không có lọc và tìm kiếm (hai cách xem đã đủ để sắp xếp). Không có AI.
 - **Group Mode:**

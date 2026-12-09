@@ -594,7 +594,7 @@ paths:
         '500': *id005
   /api/users/me/username:
     patch:
-      summary: Select an immutable username
+      summary: Select an initial username
       description: Available to authenticated users who have not yet selected a username. Rechecked atomically against
         the database unique index.
       security: *id006
@@ -634,6 +634,43 @@ paths:
                         $ref: '#/components/schemas/User'
         '400': *id005
         '401': *id005
+        '409': *id005
+        '500': *id005
+  /api/users/me/username/change:
+    patch:
+      summary: Change the current username
+      description: Requires an authenticated account with an existing username. The normalized new username must differ from the current username and be unique.
+      security: *id006
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [username]
+              properties:
+                username: *id004
+      responses:
+        '200':
+          description: Username updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, data]
+                properties:
+                  status: {type: integer, example: 200}
+                  message: {type: string, example: Username updated}
+                  data:
+                    type: object
+                    required: [user]
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+        '400': *id005
+        '401': *id005
+        '403': *id005
         '409': *id005
         '500': *id005
   /api/groups/{groupId}/invitations:

@@ -50,7 +50,7 @@ Then: phải chọn username trước khi sử dụng
 Given: người dùng nhập username hợp lệ
 When: ngừng gõ 500 ms và xác nhận
 Then: frontend kiểm tra khả dụng; backend kiểm tra lại và lưu username duy nhất
-And: username được chuẩn hóa thành chữ thường và không được đổi sau khi chọn
+And: username được chuẩn hóa thành chữ thường và có thể đổi trong Profile
 
 ### AC-001-9: Username trùng hoặc không hợp lệ
 When: xác nhận username trùng hoặc không đúng định dạng 3–30 chữ cái ASCII, chữ số, dấu gạch dưới
@@ -669,3 +669,9 @@ And: B không còn thấy nhóm
 Given: B đã rời nhóm
 When: Host mở "Assign Worker"
 Then: B không còn trong danh sách
+
+### AC-001-10: Đổi username trong Profile
+Given: người dùng đã có username
+When: chọn username mới khác, hợp lệ và chưa được sử dụng
+Then: kiểm tra sau 500 ms, xác nhận và lưu username mới; hiển thị username mới trong Profile
+And: username trùng hiện tại, sai định dạng hoặc đã sử dụng không được xác nhận

@@ -70,3 +70,17 @@ export async function chooseUsername(username: string): Promise<AuthUser> {
     throw new Error(result.message || "Could not save username.");
   return result.data.user;
 }
+
+export async function changeUsername(username: string): Promise<AuthUser> {
+  const response = await fetch("/api/users/me/username/change", {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username }),
+  });
+  const result = (await response.json()) as ApiResponse<CurrentUserResponse>;
+  if (!response.ok || !result.data) {
+    throw new Error(result.message || "Không thể đổi username.");
+  }
+  return result.data.user;
+}

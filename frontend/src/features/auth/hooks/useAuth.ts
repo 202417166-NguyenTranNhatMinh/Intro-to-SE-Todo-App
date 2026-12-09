@@ -48,5 +48,13 @@ export function useAuth() {
     }
   }, []);
 
-  return { ...state, refresh, signOut };
+  const updateUser = useCallback((user: AuthUser) => {
+    setState((current) =>
+      current.status === "authenticated" && current.user.id === user.id
+        ? { status: "authenticated", user }
+        : current,
+    );
+  }, []);
+
+  return { ...state, refresh, signOut, updateUser };
 }

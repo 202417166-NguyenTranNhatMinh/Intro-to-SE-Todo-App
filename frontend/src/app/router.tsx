@@ -20,8 +20,8 @@ function CalendarRoute() {
 }
 
 function ProfileRoute() {
-  const { user, onSignOut } = useProtectedAuth();
-  return <MyProfilePage user={user} onSignOut={onSignOut} />;
+  const { user, onSignOut, onUserUpdated } = useProtectedAuth();
+  return <MyProfilePage user={user} onSignOut={onSignOut} onUserUpdated={onUserUpdated} />;
 }
 
 export function AppRouter() {
