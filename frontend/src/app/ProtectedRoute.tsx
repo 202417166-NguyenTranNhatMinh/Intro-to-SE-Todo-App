@@ -7,6 +7,7 @@ import { TasksProvider } from "../features/tasks/TasksContext";
 export interface ProtectedOutletContext {
   user: AuthUser;
   onSignOut: () => void;
+  onUserUpdated: (user: AuthUser) => void;
 }
 
 export function useProtectedAuth() {
@@ -41,6 +42,7 @@ export function ProtectedRoute() {
         context={{
           user: auth.user,
           onSignOut: () => void auth.signOut(),
+          onUserUpdated: auth.updateUser,
         }}
       />
     </TasksProvider>

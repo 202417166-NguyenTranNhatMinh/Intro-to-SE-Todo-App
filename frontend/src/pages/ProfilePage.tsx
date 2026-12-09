@@ -1,12 +1,15 @@
+import { ProfileInfoIcon, ProfileUsernameIcon, ProfileTabIcon } from "../components/icons/ProfileIcons";
 import { useEffect, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
+import { ChangeUsernameDialog } from "../features/profile/ChangeUsernameDialog";
 import "./PersonalPage.css";
 import "./ProfilePage.css";
 
 interface MyProfilePageProps {
   user: AuthUser;
   onSignOut: () => void;
+  onUserUpdated: (user: AuthUser) => void;
 }
 
 function getUserInitial(user: AuthUser): string {
@@ -74,17 +77,7 @@ function BasicInformationSection({ user }: { user: AuthUser }) {
     >
       <header className="profile-card__header">
         <div className="profile-card__icon" aria-hidden="true">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          >
-            <circle cx="12" cy="8" r="4" />
-            <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-          </svg>
+          <ProfileInfoIcon />
         </div>
         <div>
           <h2 id="profile-info-title">Basic Information</h2>
@@ -104,7 +97,7 @@ function BasicInformationSection({ user }: { user: AuthUser }) {
   );
 }
 
-function ChangeUsernameCard({ user }: { user: AuthUser }) {
+function ChangeUsernameCard({ user, onOpen }: { user: AuthUser; onOpen: () => void }) {
   return (
     <section
       className="profile-card profile-username-card"
@@ -112,27 +105,7 @@ function ChangeUsernameCard({ user }: { user: AuthUser }) {
     >
       <header className="profile-card__header">
         <div className="profile-card__icon" aria-hidden="true">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          >
-            <circle cx="9" cy="8" r="4" />
-            <path d="M2.5 21v-2a6.5 6.5 0 0 1 11-4.7" />
-            <text
-              x="14"
-              y="19"
-              fill="currentColor"
-              stroke="none"
-              fontSize="11"
-              fontWeight="700"
-            >
-              @
-            </text>
-          </svg>
+          <ProfileUsernameIcon />
         </div>
         <div>
           <h2 id="change-username-title">Change Username</h2>
@@ -143,39 +116,9 @@ function ChangeUsernameCard({ user }: { user: AuthUser }) {
       <div className="profile-username-form">
         <label className="profile-username-field">
           <span>Current Username</span>
-          <input
-            type="text"
-            value={user.username ? `@${user.username}` : "Username not set"}
-            readOnly
-            aria-readonly="true"
-          />
+          <input type="text" value={user.username ? `@${user.username}` : "Username not set"} readOnly />
         </label>
-
-        <label className="profile-username-field">
-          <span>New Username</span>
-          <input
-            type="text"
-            placeholder="Username changes unavailable"
-            disabled
-            aria-describedby="username-change-help username-change-status"
-          />
-        </label>
-
-        <p className="profile-username-help" id="username-change-help">
-          Usernames must be unique and contain 3–30 letters, numbers, or
-          underscores. They are stored in lowercase.
-        </p>
-
-        <p
-          className="profile-username-status"
-          id="username-change-status"
-          role="status"
-        >
-          Username changes are unavailable after initial selection. The current
-          API only allows choosing a username once.
-        </p>
-
-        <button className="profile-username-submit" type="button" disabled>
+        <button className="profile-username-submit" type="button" onClick={onOpen}>
           Change Username
         </button>
       </div>
@@ -183,8 +126,10 @@ function ChangeUsernameCard({ user }: { user: AuthUser }) {
   );
 }
 
-export function MyProfilePage({ user, onSignOut }: MyProfilePageProps) {
+export function MyProfilePage({ user, onSignOut, onUserUpdated }: MyProfilePageProps) {
+  const [changingUsername, setChangingUsername] = useState(false);
   return (
+    <>
     <AppShell user={user} onSignOut={onSignOut} showPrimaryAction={false}>
       <main className="profile-page">
         <header className="profile-page__header">
@@ -206,17 +151,7 @@ export function MyProfilePage({ user, onSignOut }: MyProfilePageProps) {
             aria-current="location"
           >
             <span className="profile-tabs__icon" aria-hidden="true">
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-              </svg>
+              <ProfileTabIcon />
             </span>
             General Profile
           </a>
@@ -224,9 +159,14 @@ export function MyProfilePage({ user, onSignOut }: MyProfilePageProps) {
 
         <div className="profile-content-grid">
           <BasicInformationSection user={user} />
-          <ChangeUsernameCard user={user} />
+          <ChangeUsernameCard user={user} onOpen={() => setChangingUsername(true)} />
         </div>
       </main>
     </AppShell>
+    {changingUsername && user.username && (
+      <ChangeUsernameDialog currentUsername={user.username} onClose={() => setChangingUsername(false)}
+        onSuccess={(updatedUser) => { onUserUpdated(updatedUser); setChangingUsername(false); }} />
+    )}
+    </>
   );
 }

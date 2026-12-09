@@ -118,7 +118,12 @@ test(
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         });
       const [a, b] = users.rows.map((row) => row.id);
+      assert.equal((await fetch(`${base}/api/users/me/username/change`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "new_name" }),
+      })).status, 401);
       assert.equal((await call("/api/tasks", a)).status, 403);
+      assert.equal((await call("/api/users/me/username/change", b, "PATCH", { username: "new_bob" })).status, 403);
       const available = await call(
         "/api/users/username-availability?username=Alice",
         a,
@@ -158,6 +163,14 @@ test(
           .status,
         200,
       );
+      assert.equal((await call("/api/users/me/username/change", a, "PATCH", { username: " ALICE " })).status, 409);
+      assert.equal((await call("/api/users/me/username/change", a, "PATCH", { username: "BOB" })).status, 409);
+      assert.equal((await call("/api/users/me/username/change", a, "PATCH", { username: "x" })).status, 400);
+      const changed = await call("/api/users/me/username/change", a, "PATCH", { username: " Alice_New " });
+      assert.equal(changed.status, 200);
+      assert.equal(((await changed.json()) as any).data.user.username, "alice_new");
+      assert.equal(((await (await call("/api/auth/me", a)).json()) as any).data.user.username, "alice_new");
+      assert.equal(((await (await call("/api/users/username-availability?username=alice", b)).json()) as any).data.available, true);
       const create = await call("/api/tasks", a, "POST", {
         title: "Report",
         importance: "IMPORTANT",

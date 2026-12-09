@@ -187,7 +187,7 @@ export function ChooseUsernamePage() {
           </p>
           <p id="username-hint" className="username-hint">
             Sử dụng 3–30 ký tự gồm chữ cái, chữ số hoặc dấu gạch dưới. Username
-            không thể thay đổi sau khi lưu.
+            có thể thay đổi sau trong trang Profile.
           </p>
 
           {suggestions.length > 0 && (

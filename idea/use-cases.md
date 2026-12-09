@@ -48,7 +48,7 @@
 **Chọn username bắt buộc**
 - Sau khi đăng nhập, tài khoản mới hoặc cũ chưa có username được đưa tới màn hình chọn username trước khi vào ứng dụng.
 - Frontend chờ 500 ms sau lần gõ cuối để kiểm tra khả dụng. Khi xác nhận, backend và database kiểm tra lại tính duy nhất.
-- Username lưu chữ thường, gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới, và không được đổi sau khi chốt.
+- Username lưu chữ thường, gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới, và có thể đổi trong Profile.
 - Sau khi xác nhận thành công, người dùng tiếp tục vào ứng dụng. Người chưa chọn username không được sử dụng các API nghiệp vụ.
 - E3. Phiên đã quá 7 ngày: yêu cầu đăng nhập lại.
 
@@ -345,3 +345,7 @@
 7. "Tuần sau" tính từ ngày hôm nay (lúc Host bấm tạo bản nháp), không phải từ ngày họp ghi trong biên bản; tuần chạy từ thứ 2 đến chủ nhật. Biên bản cũ có thể cho ngày sai, Host sửa trong popup. Cần xác nhận cách hiểu này.
 8. Giới hạn đề xuất (tệp 5 MB, khoảng 5.000 từ, 30 task mỗi bản nháp): nhóm xác nhận hoặc chỉnh lại.
 9. Host có chọn người được giao ngay trong popup được không (đang cho phép, vì AI không gợi ý nhưng Host chỉnh sửa tùy ý). Nếu muốn bỏ thì chỉ giao việc sau khi chốt, theo UC-006.
+
+## Đổi username trong Profile
+
+Người đã đăng nhập mở hộp thoại đổi username, nhập username mới và đợi 500 ms để kiểm tra. Nếu trùng username hiện tại, không hợp lệ hoặc đã được sử dụng, không cho xác nhận. Backend chuẩn hóa, kiểm tra lại tính duy nhất và cập nhật tài khoản; username mới được hiển thị ngay sau khi thành công.

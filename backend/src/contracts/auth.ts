@@ -29,6 +29,7 @@ export const usernameAvailabilityQuerySchema = z
 export const chooseUsernameRequestSchema = z
   .object({ username: usernameSchema })
   .strict();
+export const changeUsernameRequestSchema = chooseUsernameRequestSchema;
 export const usernameAvailabilityResponseSchema = z.object({
   username: usernameSchema,
   available: z.boolean(),

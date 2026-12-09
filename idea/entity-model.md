@@ -16,7 +16,7 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 
 ## User
 - Đại diện: một người dùng đăng nhập bằng Google.
-- Thuộc tính: `google_id` (định danh), email, tên hiển thị, username duy nhất (không phân biệt hoa/thường, lưu chữ thường, không được đổi), cách xem danh sách cá nhân (`IMPORTANCE` hoặc `TIME`, mặc định `IMPORTANCE`).
+- Thuộc tính: `google_id` (định danh), email, tên hiển thị, username duy nhất (không phân biệt hoa/thường, lưu chữ thường, có thể đổi trong Profile), cách xem danh sách cá nhân (`IMPORTANCE` hoặc `TIME`, mặc định `IMPORTANCE`).
 - Có nhiều: Task cá nhân, Membership, Comment.
 - Là Host của: nhiều Group.
 

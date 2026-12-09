@@ -25,10 +25,24 @@ Khi PATCH, nếu gửi `subtasks`, danh sách đó thay thế toàn bộ subtask
 
 UI hiển thị hai cách xem và tự cập nhật nhóm theo deadline. Task cá nhân không có lọc hoặc tìm kiếm.
 
-## Lưu ý về request đồng thời
+## Lưu ý về request đồng thời(race condition-out-of-order responses, stale response overwrite)
 
 Hiện frontend cập nhật state task sau khi API thành công, nhưng chưa xếp hàng các request sửa cùng task. Nếu nhiều request chạy đồng thời, response có thể về khác thứ tự và khiến state tạm thời không khớp database. Việc gửi lại danh sách subtask cũ cũng có thể ghi đè thay đổi vừa lưu.
 
 **Hướng cân nhắc, chưa triển khai:** xếp hàng request theo từng task ID trong frontend. Các thao tác trên cùng task được gửi lần lượt và lấy dữ liệu mới nhất khi xử lý; các task khác nhau vẫn có thể được cập nhật song song. Cần xác định cách báo lỗi và xử lý thao tác tiếp theo khi một request thất bại. State chính chỉ cập nhật sau khi API thành công.
 
 Hàng đợi frontend chỉ điều phối trong một tab. Để phát hiện xung đột giữa nhiều tab hoặc thiết bị, cần cân nhắc thêm version/optimistic locking ở backend.
+
+## Hướng mở rộng API subtask
+
+**Đề xuất cho tương lai, chưa triển khai:** tách các thao tác trên một subtask thành endpoint riêng để tránh gửi lại toàn bộ danh sách khi chỉ thay đổi một mục:
+
+```text
+POST   /api/tasks/:taskId/subtasks
+PATCH  /api/tasks/:taskId/subtasks/:subtaskId
+DELETE /api/tasks/:taskId/subtasks/:subtaskId
+```
+
+Ví dụ, đổi trạng thái một subtask có thể gửi `{ "status": "DONE" }`. Backend cần kiểm tra task thuộc người dùng và subtask thuộc task trước khi xử lý. Cách này giảm dữ liệu gửi và nguy cơ một thao tác trên subtask ghi đè thay đổi của subtask khác.
+
+Cần thiết kế riêng cách lưu khi người dùng chỉnh sửa task và nhiều subtask trong cùng 1 lần popup: gọi các API riêng hoặc dùng một API lưu toàn bộ trong transaction. Nếu giữ cách gửi cả danh sách, vẫn cần xử lý xung đột khi dữ liệu trong popup đã cũ. Hiện tại API `PATCH /api/tasks/:id` vẫn thay thế danh sách subtask khi request có trường `subtasks`.

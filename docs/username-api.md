@@ -1,6 +1,6 @@
 # API chọn username
 
-Sau khi đăng nhập Google, người dùng chưa có username cần chọn username trước khi sử dụng các tính năng được bảo vệ. Username là duy nhất và hiện chỉ được chọn một lần; phiên bản này chưa hỗ trợ đổi username.
+Sau khi đăng nhập Google, người dùng chưa có username cần chọn username trước khi sử dụng các tính năng được bảo vệ. Username là duy nhất và có thể được đổi sau đó trong Profile.
 
 Hai API dưới đây yêu cầu cookie `session` hợp lệ. Response JSON có dạng `{ "status", "message", "data" }`.
 
@@ -67,7 +67,7 @@ Response `200`:
 
 - `400`: username hoặc body không hợp lệ.
 - `401`: thiếu session hợp lệ hoặc tài khoản không còn tồn tại.
-- `409`: username đã được chọn bởi tài khoản khác, hoặc tài khoản hiện tại đã chọn username.
+- `409`: username đã được chọn bởi tài khoản khác, hoặc tài khoản hiện tại đã chọn username và phải dùng API đổi username.
 
 Database có unique index để đảm bảo không có hai tài khoản cùng lưu một username, kể cả khi hai người xác nhận gần như đồng thời.
 
@@ -75,6 +75,6 @@ Database có unique index để đảm bảo không có hai tài khoản cùng l
 
 Sau đăng nhập, người chưa có username được chuyển đến `/choose-username`. Chọn thành công sẽ mở `/personal`, hoặc tiếp tục link lời mời nhóm đang chờ trong cùng tab nếu có.
 
-Để kiểm thử bằng Postman, đăng nhập Google bằng trình duyệt, thêm cookie `session` của tài khoản vào Postman cho domain backend, rồi gọi API kiểm tra và xác nhận. Sau khi xác nhận, có thể gọi `GET /api/auth/me` để xem username đã lưu. Vì không hỗ trợ đổi username, muốn thử lại toàn bộ luồng cần dùng một tài khoản chưa chọn username.
+Để kiểm thử bằng Postman, đăng nhập Google bằng trình duyệt, thêm cookie `session` của tài khoản vào Postman cho domain backend, rồi gọi API kiểm tra và xác nhận. Sau khi xác nhận, có thể gọi `GET /api/auth/me` để xem username đã lưu. Để kiểm thử luồng chọn lần đầu cần tài khoản chưa có username; luồng đổi username được mô tả trong [profile-api.md](profile-api.md).
 
 Schema username nằm trong migration `005_usernames.sql`. Nếu database local chưa cập nhật, chạy `npm run db:migrate` trong thư mục `backend/`.

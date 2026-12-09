@@ -73,3 +73,14 @@ export async function setUsernameOnce(
   );
   return result.rows[0] ?? null;
 }
+
+export async function updateUsername(userId: string, username: string): Promise<AppUser | null> {
+  const result = await pool.query<AppUser>(
+    `UPDATE users SET username = $2, updated_at = NOW()
+     WHERE id = $1 AND username IS NOT NULL AND username <> $2
+     RETURNING id, email, display_name AS "displayName", avatar_url AS "avatarUrl",
+               username, personal_view AS "personalView"`,
+    [userId, username],
+  );
+  return result.rows[0] ?? null;
+}
