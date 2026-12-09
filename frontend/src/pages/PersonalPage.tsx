@@ -1,4 +1,6 @@
 import { FormEvent, useState } from "react";
+import { AppShell } from "../components/layout/AppShell";
+import type { AuthUser } from "../features/auth/types";
 import { useTasks } from "../features/tasks/hooks/useTasks";
 import {
   ImportanceGroupKey,
@@ -56,7 +58,13 @@ const MINUTES_60 = Array.from({ length: 60 }, (_, i) =>
   String(i).padStart(2, "0"),
 );
 
-export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
+export function PersonalPage({
+  onSignOut,
+  user,
+}: {
+  onSignOut: () => void;
+  user?: AuthUser;
+}) {
   const {
     tasks,
     organizedLists,
@@ -136,204 +144,14 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
   }
 
   return (
-    <div className="personal-layout">
-      {/* ================= LEFT SIDEBAR ================= */}
-      <aside className="pf-sidebar" aria-label="Primary Sidebar">
-        <div>
-          <div className="pf-brand">
-            <div className="pf-brand__logo" aria-hidden="true">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
-            </div>
-            <div className="pf-brand__info">
-              <span className="pf-brand__name">PulseFlow</span>
-              <span className="pf-brand__workspace">Personal Workspace</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className="pf-new-task-btn"
-            onClick={openCreateModal}
-          >
-            <span aria-hidden="true">+</span>
-            <span className="pf-new-task-btn__text">New Task</span>
-          </button>
-
-          <nav className="pf-nav-group" aria-label="Main Menu">
-            <p className="pf-nav-label">Main Menu</p>
-            <ul className="pf-nav-list">
-              <li>
-                <button
-                  type="button"
-                  className="pf-nav-item pf-nav-item--active"
-                  aria-current="page"
-                >
-                  <span className="pf-nav-item__left">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M9 12l2 2 4-4" />
-                    </svg>
-                    <span className="pf-nav-item__text">My Tasks</span>
-                  </span>
-                  <span className="pf-nav-badge">{stats.total}</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" className="pf-nav-item">
-                  <span className="pf-nav-item__left">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <rect x="3" y="4" width="18" height="18" rx="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    <span className="pf-nav-item__text">Calendar</span>
-                  </span>
-                </button>
-              </li>
-              <li>
-                <button type="button" className="pf-nav-item">
-                  <span className="pf-nav-item__left">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                    </svg>
-                    <span className="pf-nav-item__text">Team</span>
-                  </span>
-                  <span className="pf-nav-badge">3</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" className="pf-nav-item">
-                  <span className="pf-nav-item__left">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
-                    <span className="pf-nav-item__text">Profile</span>
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </nav>
-
-          <button type="button" className="pf-nav-item" onClick={onSignOut}>
-            Sign out
-          </button>
-          <nav className="pf-nav-group" aria-label="General">
-            <p className="pf-nav-label">General</p>
-            <ul className="pf-nav-list">
-              <li>
-                <button type="button" className="pf-nav-item">
-                  <span className="pf-nav-item__left">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <circle cx="12" cy="12" r="3" />
-                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.15.17.03.34.05.51.05H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                    </svg>
-                    <span className="pf-nav-item__text">Settings</span>
-                  </span>
-                </button>
-              </li>
-              <li>
-                <button type="button" className="pf-nav-item">
-                  <span className="pf-nav-item__left">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                      <line x1="12" y1="17" x2="12.01" y2="17" />
-                    </svg>
-                    <span className="pf-nav-item__text">Help & Docs</span>
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </aside>
-
-      {/* ================= MAIN WORKSPACE ================= */}
-      <div className="pf-main-wrapper">
-        {/* Topbar */}
-        <header className="pf-topbar">
-          <div className="pf-topbar__actions">
-            <button
-              type="button"
-              className="pf-icon-btn"
-              aria-label="Notifications"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-            </button>
-            <div className="pf-avatar" title="Personal User">
-              U
-            </div>
-          </div>
-        </header>
-
+    <>
+      <AppShell
+        primaryActionLabel="New Task"
+        onPrimaryAction={openCreateModal}
+        taskCountBadge={stats.total}
+        user={user}
+        onSignOut={onSignOut}
+      >
         <main className="pf-content">
           {/* Hero Header */}
           <section className="pf-hero" aria-labelledby="personal-page-title">
@@ -676,7 +494,7 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
             </>
           )}
         </main>
-      </div>
+      </AppShell>
 
       {/* Modal Add / Edit Task */}
       {isModalOpen && (
@@ -686,7 +504,7 @@ export function PersonalPage({ onSignOut }: { onSignOut: () => void }) {
           onSave={handleModalSave}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -930,9 +748,13 @@ function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalProps) {
   function handleAddSubtask() {
     const trimmed = newSubtaskTitle.trim();
     if (!trimmed) return;
+    const subId =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? `sub-${crypto.randomUUID()}`
+        : `sub-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
     setSubtasks((prev) => [
       ...prev,
-      { id: `sub-${Date.now()}`, title: trimmed, completed: false },
+      { id: subId, title: trimmed, completed: false },
     ]);
     setNewSubtaskTitle("");
   }

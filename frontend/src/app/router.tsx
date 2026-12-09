@@ -1,9 +1,22 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { CalendarPage } from "../pages/CalendarPage";
+import { ChooseUsernamePage } from "../pages/ChooseUsernamePage";
+import { InvitationResponsePage } from "../pages/InvitationResponsePage";
 import { LandingPage } from "../pages/LandingPage";
 import { LoginPage } from "../pages/LoginPage";
-import { ProtectedRoute } from "./ProtectedRoute";
-import { InvitationResponsePage } from "../pages/InvitationResponsePage";
-import { ChooseUsernamePage } from "../pages/ChooseUsernamePage";
+import { NotFoundPage } from "../pages/NotFoundPage";
+import { PersonalPage } from "../pages/PersonalPage";
+import { ProtectedRoute, useProtectedAuth } from "./ProtectedRoute";
+
+function PersonalRoute() {
+  const { user, onSignOut } = useProtectedAuth();
+  return <PersonalPage user={user} onSignOut={onSignOut} />;
+}
+
+function CalendarRoute() {
+  const { user, onSignOut } = useProtectedAuth();
+  return <CalendarPage user={user} onSignOut={onSignOut} />;
+}
 
 export function AppRouter() {
   return (
@@ -16,7 +29,13 @@ export function AppRouter() {
           element={<InvitationResponsePage />}
         />
         <Route path="/choose-username" element={<ChooseUsernamePage />} />
-        <Route path="/personal" element={<ProtectedRoute />} />
+        <Route path="/terms" element={<NotFoundPage mode="terms" />} />
+        <Route path="/privacy" element={<NotFoundPage mode="privacy" />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/personal" element={<PersonalRoute />} />
+          <Route path="/calendar" element={<CalendarRoute />} />
+        </Route>
+        <Route path="*" element={<NotFoundPage mode="not-found" />} />
       </Routes>
     </BrowserRouter>
   );

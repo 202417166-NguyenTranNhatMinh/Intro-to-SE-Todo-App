@@ -16,6 +16,10 @@
   flex-direction: column;
   justify-content: space-between;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .pf-brand {
@@ -112,6 +116,7 @@
   font-size: 13.5px;
   font-weight: 500;
   color: #475569;
+  text-decoration: none;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -157,19 +162,31 @@
 
 .pf-topbar {
   height: 64px;
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
   border-bottom: 1px solid #e2e8f0;
   padding: 0 32px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.pf-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
 .pf-topbar__actions {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-left: auto;
 }
 
 .pf-icon-btn {
@@ -190,6 +207,7 @@
 }
 
 .pf-avatar {
+  position: relative;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -200,6 +218,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.pf-avatar__img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.pf-avatar__status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background-color: #10b981;
+  border: 2px solid #ffffff;
 }
 
 /* ================= CONTENT & HERO (Chuẩn Figma) ================= */
@@ -885,10 +923,38 @@
   }
   .pf-sidebar {
     width: 100%;
+    position: static;
+    height: auto;
+    overflow-y: visible;
     border-right: none;
     border-bottom: 1px solid #e2e8f0;
   }
   .pf-stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+.pf-shell-notice {
+  margin: 12px 32px 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pf-shell-notice__close {
+  border: none;
+  background: transparent;
+  color: #1e40af;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
 }

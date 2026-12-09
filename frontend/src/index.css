@@ -1323,6 +1323,10 @@ a {
     max-width: 560px;
   }
 
+  .hero-decoration {
+    display: none;
+  }
+
   .hero-copy h1 {
     max-width: 530px;
     margin-top: 21px;
