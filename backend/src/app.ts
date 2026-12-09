@@ -4,11 +4,14 @@ import cookieParser from "cookie-parser";
 
 import { pool } from "./config/db";
 import { env } from "./config/env";
+
 import authRoutes from "./routes/authRoutes";
 import taskRoutes from "./routes/taskRoutes";
 import userRoutes from "./routes/userRoutes";
 import groupRoutes from "./routes/groupRoutes";
+import groupTaskRoutes from "./routes/groupTaskRoutes";
 import invitationRoutes from "./routes/invitationRoutes";
+
 import { AppError } from "./utils/AppError";
 import { healthResponseSchema } from "./contracts/health";
 import { sendSuccess } from "./utils/response";
@@ -49,7 +52,9 @@ app.get(
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tasks", taskRoutes);
+
 app.use("/api/groups", groupRoutes);
+app.use("/api/groups", groupTaskRoutes);
 app.use("/api/invitations", invitationRoutes);
 
 app.use((_req, _res, next) => next(AppError.notFound("Endpoint not found")));
@@ -62,7 +67,9 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
       : malformedJson
         ? AppError.badRequest("Invalid JSON body")
         : new AppError(500, "Internal server error");
+
   if (error.status >= 500) console.error(err);
+
   res
     .status(error.status)
     .json({ status: error.status, message: error.message, data: error.data });
