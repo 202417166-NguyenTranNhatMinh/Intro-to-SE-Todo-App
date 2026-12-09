@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AuthUser } from "../../auth/types";
-import { useTasks } from "../../tasks/hooks/useTasks";
+import { useSharedTasks } from "../../tasks/TasksContext";
 import type { TaskItem } from "../../tasks/types";
 import {
   createTimeBlockRecord,
@@ -36,7 +36,7 @@ export function useCalendar(user?: AuthUser) {
     errorMessage: tasksError,
     reload: reloadTasks,
     toggleTaskCompleted,
-  } = useTasks();
+  } = useSharedTasks();
 
   const [viewMode, setViewMode] = useState<CalendarViewMode>("week");
   const [selectedDate, setSelectedDate] = useState<string>(() =>

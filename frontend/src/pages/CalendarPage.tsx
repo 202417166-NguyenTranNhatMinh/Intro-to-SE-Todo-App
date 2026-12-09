@@ -1,3 +1,4 @@
+import { SmileIcon } from "../components/icons/CalendarPageIcons";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
@@ -7,7 +8,7 @@ import { TimeBlockGrid } from "../features/calendar/components/TimeBlockGrid";
 import { CalendarDayTasks, CalendarTaskDetails } from "../features/calendar/components/CalendarTaskDialogs";
 import type { CalendarViewMode } from "../features/calendar/types";
 import { addDays, addMonths, getVietnamNowMinutes, getVietnamToday } from "../features/calendar/utils";
-import { useTasks } from "../features/tasks/hooks/useTasks";
+import { useSharedTasks } from "../features/tasks/TasksContext";
 import type { TaskFormPayload, TaskItem } from "../features/tasks/types";
 import { TaskFormModal } from "./PersonalPage";
 import "./PersonalPage.css";
@@ -19,7 +20,7 @@ interface CalendarPageProps {
 }
 
 export function CalendarPage({ user, onSignOut }: CalendarPageProps) {
-  const { tasks, status, errorMessage, reload, addTask, toggleTaskCompleted } = useTasks();
+  const { tasks, status, errorMessage, reload, addTask, toggleTaskCompleted } = useSharedTasks();
   const [viewMode, setViewMode] = useState<CalendarViewMode>("week");
   const [selectedDate, setSelectedDate] = useState(getVietnamToday);
   const [now, setNow] = useState(() => ({ date: getVietnamToday(), minutes: getVietnamNowMinutes() }));
@@ -34,12 +35,6 @@ export function CalendarPage({ user, onSignOut }: CalendarPageProps) {
     const timer = window.setInterval(refresh, 60_000);
     return () => window.clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    const refreshOnFocus = () => void reload();
-    window.addEventListener("focus", refreshOnFocus);
-    return () => window.removeEventListener("focus", refreshOnFocus);
-  }, [reload]);
 
   const activeDates = useMemo(
     () => new Set(tasks.flatMap((task) => task.dueDate ? [task.dueDate] : [])),
@@ -107,9 +102,7 @@ export function CalendarPage({ user, onSignOut }: CalendarPageProps) {
                 {status === "ready" ? selectedDayTasks.length === 0 ? (
                   <div className="cal-summary-empty">
                     <span className="cal-summary-empty__icon" aria-hidden="true">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M15 10V9" /><path d="M16.472 15a6 6 0 0 1-8.943 0" /><path d="M9 10V9" /><circle cx="12" cy="12" r="10" />
-                      </svg>
+                      <SmileIcon />
                     </span>
                     <div><strong>No tasks due</strong><p>Nothing scheduled for this day.</p></div>
                   </div>
