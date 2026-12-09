@@ -114,10 +114,12 @@ function ChangeUsernameCard({ user, onOpen }: { user: AuthUser; onOpen: () => vo
       </header>
 
       <div className="profile-username-form">
-        <label className="profile-username-field">
+        <div className="profile-username-field">
           <span>Current Username</span>
-          <input type="text" value={user.username ? `@${user.username}` : "Username not set"} readOnly />
-        </label>
+          <span className="profile-username-badge">
+            {user.username ? `@${user.username}` : "Username not set"}
+          </span>
+        </div>
         <button className="profile-username-submit" type="button" onClick={onOpen}>
           Change Username
         </button>

@@ -97,6 +97,14 @@ export async function countMembers(client: PoolClient, groupId: string) {
   return result.rows[0].count;
 }
 
+export async function countPendingInvitationsForUser(userId: string): Promise<number> {
+  const result = await pool.query<{ count: number }>(
+    "SELECT COUNT(*)::int AS count FROM group_invitations WHERE invited_user_id = $1 AND status = 'PENDING' AND expires_at > NOW()",
+    [userId],
+  );
+  return result.rows[0].count;
+}
+
 export async function lockInvitation(client: PoolClient, tokenHash: string) {
   const result = await client.query<{
     id: string;

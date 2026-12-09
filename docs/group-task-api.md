@@ -23,14 +23,14 @@ Task nhóm không có mức quan trọng: `importance` trong database là `NULL`
 
 ## Danh sách và trạng thái
 
-- `GET /api/groups/:groupId/tasks`: danh sách phân trang. Bộ lọc tùy chọn: `status`, `assigneeUsername` (username chính xác, không phân biệt hoa thường), `assigneeId` (UUID hoặc `unassigned`), `deadlineFrom`, `deadlineTo`, `search` theo tiêu đề, `page` và `limit`.
+- `GET /api/groups/:groupId/tasks`: danh sách phân trang. Bộ lọc tùy chọn: `status`, `assigneeUsername` (username chính xác, không phân biệt hoa thường), `assigneeId` (UUID hoặc `unassigned`), `page` và `limit`. Task được xếp theo deadline tăng dần bất kể trạng thái; không deadline nằm cuối.
 - `GET /api/groups/:groupId/tasks/:taskId`: chi tiết task.
 - `PATCH /api/groups/:groupId/tasks/:taskId/status`: mọi thành viên đổi trạng thái bằng `{ "status": "TODO" | "IN_PROGRESS" | "DONE" }`.
 - `DELETE /api/groups/:groupId/tasks/:taskId`: Host xóa task và các subtask.
 
 Ví dụ lọc task chưa giao: `GET /api/groups/:groupId/tasks?assigneeId=unassigned`. Username `unassigned` vẫn có thể được tìm riêng bằng `assigneeUsername=unassigned`.
 
-Dropdown lọc có các lựa chọn **All**, **Unassigned** và username của từng thành viên. Chọn All thì bỏ tham số assignee; chọn Unassigned gửi `assigneeId=unassigned`; chọn một thành viên gửi `assigneeId` là `id` tương ứng. `search` của API task vẫn là tìm kiếm theo tiêu đề task, độc lập với dropdown thành viên.
+Dropdown lọc có các lựa chọn **All**, **Unassigned** và username của từng thành viên. Chọn All thì bỏ tham số assignee; chọn Unassigned gửi `assigneeId=unassigned`; chọn một thành viên gửi `assigneeId` là `id` tương ứng.
 
 ## Subtask
 
@@ -42,7 +42,13 @@ Các API sau áp dụng cho mọi thành viên của nhóm, kể cả người k
 - `PATCH /api/groups/:groupId/tasks/:taskId/subtasks/:subtaskId`: sửa `title`, `status` hoặc cả hai.
 - `DELETE /api/groups/:groupId/tasks/:taskId/subtasks/:subtaskId`: xóa subtask.
 
-Subtask response có `id`, `title`, `status`. Backend kiểm tra task thuộc nhóm và subtask thuộc task tương ứng. Bình luận chưa được triển khai.
+Subtask response có `id`, `title`, `status`. Backend kiểm tra task thuộc nhóm và subtask thuộc task tương ứng. Bình luận chưa được triển khai; giao diện team chat hiện có chưa kết nối API hoặc lưu dữ liệu.
+
+## Future work: đồng bộ giữa các thành viên
+
+Hiện tại, sau khi một thành viên thêm, sửa hoặc xóa task hay subtask, màn hình của người đó tải lại dữ liệu từ API sau khi thao tác thành công. Màn hình của các thành viên khác đang mở cùng nhóm không tự nhận thay đổi; họ cần tải lại dữ liệu, chẳng hạn bằng cách reload trang, đổi bộ lọc hoặc chuyển trang.
+
+Trong tương lai, có thể bổ sung đồng bộ theo thời gian thực bằng WebSocket hoặc Server-Sent Events. Backend thông báo thay đổi cho các thành viên có quyền truy cập nhóm; frontend cập nhật dữ liệu hoặc tải lại trang task hiện tại, vẫn giữ bộ lọc và phân trang. Cần xử lý kết nối lại và đồng bộ dữ liệu sau khi mất kết nối. Đây là hướng cân nhắc, chưa được triển khai.
 
 ## Migration
 

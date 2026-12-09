@@ -116,12 +116,6 @@ export const listGroupTasksQuerySchema = z
       .optional(),
     assigneeUsername: z.union([usernameSchema, z.literal("unassigned")]).optional(),
 
-    deadlineFrom: groupTaskDeadlineSchema.optional(),
-
-    deadlineTo: groupTaskDeadlineSchema.optional(),
-
-    search: z.string().trim().optional(),
-
     page: z.coerce.number()
       .int()
       .min(1)
@@ -132,19 +126,7 @@ export const listGroupTasksQuerySchema = z
       .min(1)
       .default(20),
   })
-  .strict()
-  .refine(
-    (value) =>
-      !value.deadlineFrom ||
-      !value.deadlineTo ||
-      Date.parse(value.deadlineFrom) <=
-        Date.parse(value.deadlineTo),
-    {
-      message:
-        "deadlineTo must not be before deadlineFrom",
-      path: ["deadlineTo"],
-    },
-  );
+  .strict();
 
 // ==================================================
 // 7. RESPONSE SCHEMAS

@@ -66,3 +66,31 @@
 .my-teams-picker__list button:hover { border-color: #b7caf2; background: #f7f9ff; color: #2864ce; }
 @media (max-width: 1000px) { .my-teams-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .my-teams-header { align-items: flex-start; flex-direction: column; } .my-teams-filters { width: 100%; } .my-teams-search { flex: 1; } }
 @media (max-width: 640px) { .my-teams-content { padding: 18px 14px 32px; } .my-teams-grid { grid-template-columns: minmax(0, 1fr); } .my-teams-invite { gap: 8px; } .my-teams-invite p { font-size: 11px; } .my-teams-invite__link { white-space: nowrap; font-size: 10px; } .my-teams-header h1 { font-size: 20px; } .my-teams-filters { align-items: stretch; flex-direction: column; } .my-teams-search { width: 100%; } .my-team-card__footer { flex-wrap: wrap; } }
+.my-teams-create-btn { display: inline-flex; align-items: center; gap: 7px; margin: 14px 0; padding: 9px 13px; border: 1px solid #bfdbfe; border-radius: 9px; color: #1d4ed8; background: #eff6ff; font: inherit; font-weight: 600; cursor: pointer; }
+.my-teams-invite-dialog textarea { width: 100%; min-height: 90px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; resize: vertical; }
+
+/* Keep team information legible while retaining a compact card hierarchy. */
+.my-teams-header h1 span,
+.my-teams-mode-tabs button span,
+.my-team-card__role { font-size: 11px; }
+.my-teams-search input,
+.my-teams-mode-tabs button,
+.my-teams-picker__list button { font-size: 13px; }
+.my-team-card__title h2 { font-size: 15px; }
+.my-team-card__icon { font-size: 13px; }
+.my-team-card__description { font-size: 13px; }
+.my-team-card__stats,
+.my-team-card__footer > span,
+.my-team-card__footer button { font-size: 12px; }
+.my-team-card__avatars > span { font-size: 9px; }
+.my-teams-picker > header p { font-size: 11px; }
+.my-teams-picker > p,
+.my-teams-invite-dialog > label,
+.my-teams-invite-dialog > label input,
+.my-teams-invite-dialog__hint,
+.my-teams-invite-dialog__error,
+.my-teams-invite-dialog__success,
+.my-teams-invite-dialog > footer button { font-size: 13px !important; }
+@media (max-width: 640px) {
+  .my-teams-invite p { font-size: 13px; }
+}

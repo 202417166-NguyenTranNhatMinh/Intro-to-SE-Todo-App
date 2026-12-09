@@ -309,6 +309,20 @@
   font-weight: 600;
 }
 
+.profile-username-badge {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .profile-username-field input {
   width: 100%;
   min-width: 0;

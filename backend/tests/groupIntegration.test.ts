@@ -83,7 +83,7 @@ test(
         400,
       );
 
-      const response = await create({ name: "  Project team  " }, hostId);
+      const response = await create({ name: "  Project team  ", description: "Group description" }, hostId);
       assert.equal(response.status, 201);
       const body = (await response.json()) as {
         status: number;
@@ -109,6 +109,14 @@ test(
       );
       assert.equal(membership.rowCount, 1);
       assert.equal(membership.rows[0].user_id, hostId);
+      const groupList = await fetch(url, { headers: { Cookie: `session=${jwt.sign({}, env.jwtSecret, { subject: hostId })}` } });
+      assert.equal(groupList.status, 200);
+      const summary = ((await groupList.json()) as any).data[0];
+      assert.equal(summary.description, "Group description");
+      assert.equal(summary.memberCount, 1);
+      assert.equal(summary.openTaskCount, 0);
+      assert.equal(summary.members.length, 1);
+      assert.equal(summary.members[0].id, hostId);
 
       // Simulate an error on the second insert and verify the group is rolled back.
       await client.query(`CREATE FUNCTION reject_test_membership() RETURNS trigger AS $$

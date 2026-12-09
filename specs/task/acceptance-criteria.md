@@ -43,7 +43,7 @@ Then: bị từ chối, task không đổi
 
 ---
 
-## UC-003: Xem, lọc và tìm kiếm danh sách task
+## UC-003: Xem và lọc danh sách task
 
 ### AC-003-1: Sắp xếp theo thời gian
 Given: 4 task chưa Done: A (deadline 2026-12-05), B (deadline 2026-11-28), C (không deadline), D (deadline 2026-12-05, tạo sau A)
@@ -84,10 +84,12 @@ Given: task chưa Done không có deadline
 Then: task không bao giờ quá hạn và nằm cuối khi xem theo thời gian
 
 ### AC-003-8: Task đã hoàn thành
-Given: hai task Done, một cập nhật lúc 09:00 và một lúc 10:00, deadline đã qua
+Given: danh sách cá nhân có hai task Done, một cập nhật lúc 09:00 và một lúc 10:00, deadline đã qua
 When: xem danh sách
 Then: cả hai nằm ở phần riêng phía sau, task cập nhật lúc 10:00 đứng trước
 And: hiển thị gạch ngang và không bị coi là quá hạn
+
+Với danh sách nhóm, task Done giữ thứ tự theo deadline cùng các task khác; deadline đã qua được hiển thị trong mục Overdue nhưng task Done không tính vào thống kê quá hạn.
 
 ### AC-003-9: Task tự chuyển nhóm khi đổi mức quan trọng
 Given: task Normal, chưa quá hạn, xem theo mức quan trọng
@@ -101,7 +103,7 @@ Then: B thấy cả 5 task, gồm task giao cho người khác và task chưa gi
 
 ### AC-003-11: Lọc kết hợp (danh sách nhóm)
 Given: danh sách nhóm có nhiều task với trạng thái và tiêu đề khác nhau
-When: Host hoặc Worker lọc trạng thái In progress và từ khóa "báo cáo"
+When: Host hoặc Worker lọc trạng thái In progress và thành viên được giao
 Then: chỉ hiển thị task thỏa cả hai điều kiện
 
 ### AC-003-12: Host và Worker cùng một màn hình
@@ -117,11 +119,11 @@ And: lọc "chưa giao" chỉ hiển thị task chưa giao
 
 ### AC-003-14: Mọi thành viên dùng được bộ lọc nhóm
 Given: Worker B (không phải Host)
-When: B lọc theo username người được giao, trạng thái, deadline hoặc từ khóa trong tiêu đề
+When: B lọc theo người được giao hoặc trạng thái
 Then: lọc thành công, kết quả giống với khi Host lọc cùng điều kiện
 
 ### AC-003-15: Mở lại task Done, xem theo thời gian
-Given: danh sách xem theo thời gian; task T (deadline 2026-12-03) đang Done, các task chưa Done khác có deadline 2026-12-01 và 2026-12-10
+Given: danh sách cá nhân xem theo thời gian; task T (deadline 2026-12-03) đang Done, các task chưa Done khác có deadline 2026-12-01 và 2026-12-10
 When: T được mở lại thành Todo
 Then: T rời phần Done và nằm giữa task deadline 2026-12-01 và 2026-12-10
 And: T không còn gạch ngang
@@ -153,7 +155,7 @@ Then: T có trạng thái Done
 Given: task Done
 When: người có quyền đổi sang In progress (hoặc Todo)
 Then: đổi thành công
-And: task rời phần Done và quay lại phần việc đang làm theo cách xem hiện tại (xem AC-003-15, AC-003-16)
+And: task cá nhân rời phần Done và quay lại vị trí theo cách xem; task nhóm giữ vị trí theo deadline (xem AC-003-15, AC-003-16)
 
 ### AC-007-3: Worker đổi trạng thái task giao cho người khác
 Given: task T giao cho người khác
@@ -167,7 +169,7 @@ Then: đổi thành công
 ### AC-007-5: Task quá hạn khi hoàn thành
 Given: task quá hạn
 When: đổi sang Done
-Then: task không còn bị coi là quá hạn và xuống phần Done
+Then: task không còn bị coi là quá hạn; task cá nhân xuống phần Done, task nhóm giữ vị trí theo deadline
 
 ### AC-007-6: Mở lại task có deadline đã qua
 Given: task Done có deadline 2026-11-28

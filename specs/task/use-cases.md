@@ -9,7 +9,7 @@
 |---|---|---|
 | UC-001 | Đăng nhập và đăng xuất bằng Google | Người dùng |
 | UC-002 | Quản lý task cá nhân | Người dùng |
-| UC-003 | Xem danh sách task (lọc và tìm kiếm chỉ ở nhóm) | Người dùng, Host, Worker |
+| UC-003 | Xem danh sách task (lọc theo thành viên và trạng thái ở nhóm) | Người dùng, Host, Worker |
 | UC-004 | Tạo nhóm và mời thành viên | Host |
 | UC-005 | Trả lời lời mời | Người được mời |
 | UC-006 | Tạo, sửa, xóa và giao task nhóm | Host |
@@ -48,7 +48,7 @@
 
 ---
 
-## UC-003: Xem danh sách task (lọc và tìm kiếm chỉ ở nhóm)
+## UC-003: Xem danh sách task (lọc theo thành viên và trạng thái ở nhóm)
 **Liên quan:** US-07 đến US-10, US-19, US-21 · BR-TASK-05, BR-TASK-07, BR-TASK-09 đến BR-TASK-12, BR-GRP-05
 
 **Actor:** Người dùng (cá nhân), Host, Worker
@@ -63,8 +63,8 @@
 
 **Alternative Flows**
 - 2a. Người dùng cá nhân bấm nút chuyển cách xem: danh sách sắp xếp lại; hệ thống lưu lựa chọn theo tài khoản và dùng lại ở lần mở sau, kể cả thiết bị khác.
-- 2b. Ở danh sách nhóm, mọi thành viên (Host, Worker) chọn bộ lọc người được giao từ dropdown thành viên, tất cả hoặc "chưa giao"; có thể lọc theo trạng thái, deadline và tìm từ khóa trong tiêu đề. Danh sách cá nhân không có lọc hay tìm kiếm: người dùng chỉ dùng hai cách xem.
-- 3a. Task Done được mở lại (UC-007): task rời phần Done và quay lại phần việc đang làm, đúng vị trí theo cách xem hiện tại (theo thời gian, hoặc theo nhóm mức quan trọng ở danh sách cá nhân).
+- 2b. Ở danh sách nhóm, mọi thành viên chọn bộ lọc người được giao từ dropdown thành viên, tất cả hoặc "chưa giao", và lọc theo trạng thái. Danh sách cá nhân không có lọc hay tìm kiếm.
+- 3a. Task Done được mở lại (UC-007): task cá nhân rời phần Done và quay lại vị trí theo cách xem; task nhóm giữ thứ tự deadline.
 - 4a. Khi thời điểm deadline (ngày, giờ và phút) đã qua: task chưa Done trở thành quá hạn và tự chuyển nhóm.
 
 **Exceptions**
@@ -74,7 +74,7 @@
 **Quy tắc sắp xếp (tóm tắt)**
 - Theo thời gian: deadline gần nhất trước (quá hạn nằm đầu), không có deadline nằm cuối, cùng deadline thì tạo trước đứng trước.
 - Theo mức quan trọng (chỉ cá nhân): 4 nhóm theo thứ tự Quan trọng quá hạn, Quan trọng chưa quá hạn, Bình thường quá hạn, Bình thường chưa quá hạn; trong mỗi nhóm theo thời gian.
-- Task Done: phần riêng ở mọi cách xem, cập nhật gần nhất đứng trước, không bao giờ quá hạn.
+- Task Done cá nhân: phần riêng, cập nhật gần nhất đứng trước. Task Done nhóm giữ vị trí theo deadline và không tính quá hạn.
 - Task vừa mở lại từ Done được xếp như mọi task chưa Done khác theo các quy tắc trên, không giữ vị trí cũ trong phần Done.
 
 ---
@@ -89,10 +89,10 @@
 1. Người dùng chọn trạng thái mới (Todo, In progress hoặc Done).
 2. Hệ thống kiểm tra quyền: với task cá nhân là chủ task; với task nhóm là thành viên của nhóm, không phân biệt có được giao hay không.
 3. Hệ thống cập nhật trạng thái.
-4. Task chuyển nhóm và vị trí trong danh sách; task Done xuống phần Done, gạch ngang và không còn bị coi là quá hạn.
+4. Task cá nhân Done xuống phần Done; task nhóm giữ vị trí theo deadline. Task Done không bị coi là quá hạn.
 
 **Alternative Flows**
-- 1a. Mở lại task Done (về In progress hoặc Todo): hợp lệ, đi theo mọi hướng. Task rời phần Done và được đẩy lên lại phần việc đang làm, đúng vị trí theo cách xem người dùng đang chọn: xem theo thời gian thì theo deadline; xem theo mức quan trọng (task cá nhân) thì vào đúng một trong 4 nhóm. Nếu deadline đã qua thì task lại quá hạn và nằm ở đầu nhóm tương ứng.
+- 1a. Mở lại task Done (về In progress hoặc Todo): hợp lệ, đi theo mọi hướng. Task cá nhân rời phần Done; task nhóm giữ thứ tự deadline. Với task cá nhân: xem theo thời gian thì theo deadline; xem theo mức quan trọng (task cá nhân) thì vào đúng một trong 4 nhóm. Nếu deadline đã qua thì task lại quá hạn và nằm ở đầu nhóm tương ứng.
 
 **Exceptions**
 - E1. Người ngoài nhóm đổi trạng thái task nhóm: từ chối.

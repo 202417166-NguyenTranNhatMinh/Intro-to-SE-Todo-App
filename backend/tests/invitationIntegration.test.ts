@@ -98,6 +98,16 @@ test(
       assert.equal(first.status, 201);
       const firstBody = (await first.json()) as any;
       assert.equal(firstBody.data.status, "PENDING");
+      const countResponse = await originalFetch(`${base}/api/invitations/pending/count`, {
+        headers: { Cookie: `session=${jwt.sign({}, env.jwtSecret, { subject: worker })}` },
+      });
+      assert.equal(countResponse.status, 200);
+      assert.equal(((await countResponse.json()) as any).data.count, 1);
+      const otherCount = await originalFetch(`${base}/api/invitations/pending/count`, {
+        headers: { Cookie: `session=${jwt.sign({}, env.jwtSecret, { subject: other })}` },
+      });
+      assert.equal(((await otherCount.json()) as any).data.count, 0);
+      assert.equal((await originalFetch(`${base}/api/invitations/pending/count`)).status, 401);
       assert.equal(JSON.stringify(firstBody).includes("w@example.test"), false);
       const lifetime = (
         await client.query(
@@ -140,6 +150,10 @@ test(
         ).status,
         200,
       );
+      const acceptedCount = await originalFetch(`${base}/api/invitations/pending/count`, {
+        headers: { Cookie: `session=${jwt.sign({}, env.jwtSecret, { subject: worker })}` },
+      });
+      assert.equal(((await acceptedCount.json()) as any).data.count, 0);
       assert.equal(
         (
           await request(`/api/invitations/${token}/respond`, worker, {
@@ -179,6 +193,10 @@ test(
         "UPDATE group_invitations SET expires_at = NOW() - interval '1 second' WHERE invited_user_id=$1",
         [other],
       );
+      const expiredCount = await originalFetch(`${base}/api/invitations/pending/count`, {
+        headers: { Cookie: `session=${jwt.sign({}, env.jwtSecret, { subject: other })}` },
+      });
+      assert.equal(((await expiredCount.json()) as any).data.count, 0);
       assert.equal(
         (
           await request(`/api/invitations/${oldToken}/respond`, other, {

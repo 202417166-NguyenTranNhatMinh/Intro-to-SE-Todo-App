@@ -9,6 +9,6 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở [use-cases.md](use-cases.m
 - **US-06** Là người dùng cá nhân, tôi muốn đặt mức quan trọng cho task để việc quan trọng nổi lên trước. *(UC-002)*
 - **US-07** Là người dùng, tôi muốn danh sách tự sắp xếp và task quá hạn nổi bật để biết nên làm gì trước. *(UC-003)*
 - **US-08** Là người dùng cá nhân, tôi muốn chuyển giữa xem theo mức quan trọng và theo thời gian, và app nhớ lựa chọn của tôi. *(UC-003)*
-- ~~US-09~~ *(đã bỏ: danh sách cá nhân không có lọc và tìm kiếm, hai cách xem đã đủ; lọc và tìm kiếm chỉ ở nhóm, xem US-21)*
+- ~~US-09~~ *(đã bỏ: danh sách cá nhân không có lọc và tìm kiếm; danh sách nhóm có lọc theo thành viên và trạng thái, xem US-21)*
 - **US-10** Là người dùng, tôi muốn task đã hoàn thành nằm ở phần riêng phía sau để danh sách việc đang làm gọn. *(UC-003)*
 - **US-11** Là người dùng (chủ task cá nhân, hoặc thành viên nhóm với task nhóm), tôi muốn đổi trạng thái task sang bất kỳ trạng thái nào. Khi mở lại task đã xong, task quay lại phần việc đang làm đúng vị trí theo cách xem tôi đang chọn (theo thời gian hoặc theo mức quan trọng). *(UC-007)*

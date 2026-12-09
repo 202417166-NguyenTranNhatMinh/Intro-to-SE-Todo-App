@@ -4,6 +4,46 @@ type ApiResponse<T> = {
   data: T | null;
 };
 
+export interface GroupMember { id: string; username: string | null; displayName: string; avatarUrl: string | null; }
+export interface GroupSummary {
+  id: string; name: string; description: string; hostId: string; role: "HOST" | "WORKER";
+  joinedAt: string; createdAt: string; updatedAt: string; memberCount: number; openTaskCount: number; members: GroupMember[];
+  stats: { total: number; done: number; inProgress: number; overdue: number; dueToday: number; doneToday: number };
+}
+export interface GroupTask {
+  id: string; groupId: string; title: string; description: string | null; status: "TODO" | "IN_PROGRESS" | "DONE";
+  deadline: string | null; isOverdue: boolean; assignee: GroupMember | null;
+  subtasks: { id: string; title: string; status: "TODO" | "IN_PROGRESS" | "DONE" }[];
+  createdAt: string; updatedAt: string;
+}
+export interface GroupTaskInput { title: string; description: string | null; deadline: string | null; assigneeId: string | null; }
+
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(path, { credentials: "include", ...options,
+    headers: { "Content-Type": "application/json", ...options?.headers } });
+  if (response.status === 204) return undefined as T;
+  const body = await response.json() as ApiResponse<T>;
+  if (!response.ok || body.data == null) throw new Error(body.message || `HTTP ${response.status}`);
+  return body.data;
+}
+export const fetchGroups = () => request<GroupSummary[]>("/api/groups");
+export const createGroup = (name: string, description: string) => request<{ id: string }>("/api/groups", { method: "POST", body: JSON.stringify({ name, description }) });
+export const fetchInvitationCount = () => request<{ count: number }>("/api/invitations/pending/count");
+export const fetchGroupMembers = (id: string) => request<GroupMember[]>(`/api/groups/${id}/members`);
+export function fetchGroupTasks(id: string, page: number, status: string, assignee: string, signal?: AbortSignal) {
+  const query = new URLSearchParams({ page: String(page), limit: "20" });
+  if (status !== "all") query.set("status", status);
+  if (assignee !== "all") query.set("assigneeId", assignee);
+  return request<{ items: GroupTask[]; pagination: { page: number; limit: number; total: number } }>(`/api/groups/${id}/tasks?${query}`, { signal });
+}
+export function createGroupTask(id: string, body: GroupTaskInput) { return request<GroupTask>(`/api/groups/${id}/tasks`, { method: "POST", body: JSON.stringify(body) }); }
+export function updateGroupTask(groupId: string, taskId: string, body: Partial<GroupTaskInput>) { return request<GroupTask>(`/api/groups/${groupId}/tasks/${taskId}`, { method: "PATCH", body: JSON.stringify(body) }); }
+export function updateGroupTaskStatus(groupId: string, taskId: string, status: GroupTask["status"]) { return request<GroupTask>(`/api/groups/${groupId}/tasks/${taskId}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); }
+export function deleteGroupTask(groupId: string, taskId: string) { return request<void>(`/api/groups/${groupId}/tasks/${taskId}`, { method: "DELETE" }); }
+export function createGroupSubtask(groupId: string, taskId: string, title: string) { return request(`/api/groups/${groupId}/tasks/${taskId}/subtasks`, { method: "POST", body: JSON.stringify({ title }) }); }
+export function updateGroupSubtask(groupId: string, taskId: string, subtaskId: string, body: { title?: string; status?: string }) { return request(`/api/groups/${groupId}/tasks/${taskId}/subtasks/${subtaskId}`, { method: "PATCH", body: JSON.stringify(body) }); }
+export function deleteGroupSubtask(groupId: string, taskId: string, subtaskId: string) { return request<void>(`/api/groups/${groupId}/tasks/${taskId}/subtasks/${subtaskId}`, { method: "DELETE" }); }
+
 interface GroupInvitation {
   id: string;
   status: "PENDING";
