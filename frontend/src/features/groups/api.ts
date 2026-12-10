@@ -35,7 +35,8 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 export const fetchGroups = () => request<GroupSummary[]>("/api/groups");
 export const createGroup = (name: string, description: string) => request<{ id: string }>("/api/groups", { method: "POST", body: JSON.stringify({ name, description }) });
-export const fetchInvitationCount = () => request<{ count: number }>("/api/invitations/pending/count");
+export const fetchInvitationCount = (signal?: AbortSignal) =>
+  request<{ count: number }>("/api/invitations/pending/count", { signal });
 export const fetchGroupMembers = (id: string) => request<GroupMember[]>(`/api/groups/${id}/members`);
 export function fetchGroupTasks(id: string, page: number, status: string, assignee: string, signal?: AbortSignal) {
   const query = new URLSearchParams({ page: String(page), limit: "20" });
