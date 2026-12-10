@@ -1,6 +1,6 @@
 # ERD và trạng thái triển khai
 
-(erd.mmd) phản ánh schema sau khi chạy migrations 001–010. Các entity có hậu tố _PLANNED được giữ từ ERD thiết kế ban đầu cho comment và báo cáo AI: đó là thiết kế dự kiến, chưa có bảng hoặc migration tương ứng. Tên và cấu trúc của chúng có thể thay đổi khi triển khai.
+[Mã Mermaid của ERD](erd.mmd) phản ánh schema sau khi chạy migrations 001–011. Các entity có hậu tố _PLANNED thuộc thiết kế báo cáo AI dự kiến, chưa có bảng hoặc migration tương ứng.
 
 Một số ràng buộc PostgreSQL không thể diễn tả đầy đủ bằng ký hiệu ERD:
 
@@ -9,4 +9,4 @@ Một số ràng buộc PostgreSQL không thể diễn tả đầy đủ bằng 
 - Importance bắt buộc cho task cá nhân và phải là NULL cho task nhóm.
 - Username có thể NULL trước khi được chọn, hợp lệ theo ^[a-z0-9_]{3,30}$, và được bảo vệ bởi unique index cho các giá trị khác NULL.
 - Mỗi cặp nhóm và người nhận chỉ có tối đa một invitation có trạng thái PENDING; lời mời hết hạn được chuyển trạng thái trước khi tạo lời mời thay thế.
-- Xóa nhóm sẽ xóa các member của nhóm đó, invitation và task nhóm; xóa task xóa subtask.
+- Xóa nhóm xóa các bản ghi thành viên của nhóm, invitation và task nhóm; tài khoản người dùng vẫn được giữ. Xóa task xóa subtask và comment.

@@ -1,5 +1,5 @@
 erDiagram
-    %% Schema after migrations 001-010; PLANNED entities are not implemented.
+    %% Schema after migrations 001-011; PLANNED entities are not implemented.
     users ||--o{ groups : hosts
     users ||--o{ group_members : joins
     groups ||--o{ group_members : contains
@@ -9,8 +9,8 @@ erDiagram
     groups o|--o{ tasks : contains
     group_members o|--o{ tasks : assigned
     tasks ||--o{ subtasks : contains
-    users ||--o{ comments_PLANNED : writes
-    tasks ||--o{ comments_PLANNED : has
+    users ||--o{ comments : writes
+    tasks ||--o{ comments : has
     groups ||--o{ progress_reports_PLANNED : has
     progress_reports_PLANNED ||--o{ report_task_snapshots_PLANNED : contains
     users {
@@ -68,7 +68,7 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
-    comments_PLANNED {
+    comments {
         uuid id PK
         uuid task_id FK
         uuid author_id FK

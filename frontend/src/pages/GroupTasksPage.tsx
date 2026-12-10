@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
 import { useSharedTasks } from "../features/tasks/TasksContext";
-import { createGroupTask, deleteGroupTask, fetchGroupMembers, fetchGroups, fetchGroupTasks, createGroupSubtask, deleteGroupSubtask, updateGroupSubtask, updateGroupTask, updateGroupTaskStatus } from "../features/groups/api";
-import type { GroupMember, GroupSummary, GroupTask, GroupTaskInput } from "../features/groups/api";
+import { createGroupTask, deleteGroupTask, fetchGroupMembers, fetchGroups, fetchGroupTask, fetchGroupTasks, createGroupSubtask, deleteGroupSubtask, updateGroupSubtask, updateGroupTask, updateGroupTaskStatus, fetchGroupComments, createGroupComment } from "../features/groups/api";
+import type { GroupComment, GroupMember, GroupSummary, GroupTask, GroupTaskInput } from "../features/groups/api";
 import { getTodayDateString } from "../features/tasks/api";
-import { ChevronDownIcon, TaskExpandIcon } from "../components/icons/PersonalPageIcons";
+import { ChevronDownIcon, CheckIcon } from "../components/icons/PersonalPageIcons";
 import { TeamChatIcon } from "../components/icons/TeamChatIcon";
 import { ArrowLeftIcon } from "../components/icons/ArrowLeftIcon";
 import "./PersonalPage.css";
@@ -20,34 +20,69 @@ function deadlineFields(deadline: string | null) {
   return { date: `${get("year")}-${get("month")}-${get("day")}`, time: `${get("hour")}:${get("minute")}` };
 }
 
-function GroupTaskChat({ task, groupName, user, onBack }: { task: GroupTask; groupName: string; user?: AuthUser; onBack: () => void }) {
+function GroupTaskChat({ task, user, onBack }: { task: GroupTask; user?: AuthUser; onBack: () => void }) {
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<{ id: number; text: string; time: string }[]>([]);
+  const [messages, setMessages] = useState<GroupComment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [reload, setReload] = useState(0);
 
-  function send(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setLoaded(false);
+    setError("");
+    void fetchGroupComments(task.groupId, task.id, controller.signal)
+      .then((comments) => {
+        if (!controller.signal.aborted) {
+          setMessages(comments);
+          setLoaded(true);
+        }
+      })
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Could not load comments.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [task.groupId, task.id, reload]);
+
+  async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!draft.trim()) return;
-    setMessages((current) => [...current, { id: Date.now(), text: draft.trim(), time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) }]);
-    setDraft("");
+    const content = draft.trim();
+    if (!content || sending || !loaded) return;
+    setSending(true);
+    setError("");
+    try {
+      const comment = await createGroupComment(task.groupId, task.id, content);
+      setMessages((current) => [...current, comment]);
+      setDraft("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not send comment.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return <section className="team-chat-page">
     <div className="team-chat-page__intro">
-      <p className="team-chat-page__breadcrumb"><button type="button" className="team-chat-back" onClick={onBack}>← Team Tasks</button> <span>›</span> {groupName}</p>
-      <h1>{task.title}</h1><p className="team-chat-page__description">{groupName} · Task discussion</p>
+      <p className="team-chat-page__breadcrumb"><button type="button" className="team-chat-back" onClick={onBack}><ArrowLeftIcon /> Team Tasks</button></p>
     </div>
     <div className="team-chat-grid"><section className="team-chat-conversation">
-      <header className="team-chat-conversation__header"><div><h2>{task.title}</h2><p>{groupName} · Task discussion</p></div></header>
+      <header className="team-chat-conversation__header"><div><h1>{task.title}</h1><p>Task discussion</p></div></header>
       <div className="team-chat-messages" role="log" aria-label={`Messages for ${task.title}`}>
-        {messages.length === 0 ? <p className="team-chat-empty">No messages yet. Start the conversation.</p> : messages.map((message) => (
-          <article className="team-chat-message team-chat-message--mine" key={message.id}>
-            <span className="team-avatar">{(user?.displayName || user?.username || "U").charAt(0).toUpperCase()}</span>
-            <div><header><strong>{user?.displayName || user?.username || "You"}</strong><time>{message.time}</time></header><p>{message.text}</p></div>
+        {loading ? <p className="team-chat-empty" role="status">Loading comments...</p> : messages.length === 0 && !error ? <p className="team-chat-empty">No messages yet. Start the conversation.</p> : messages.map((message) => (
+          <article className={`team-chat-message ${message.author.id === user?.id ? "team-chat-message--mine" : ""}`} key={message.id}>
+            <span className="team-avatar">{(message.author.username || message.author.displayName || "U").charAt(0).toUpperCase()}</span>
+            <div><header><strong>{message.author.username ? `@${message.author.username}` : message.author.displayName}</strong><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</time></header><p>{message.content}</p></div>
           </article>
         ))}
       </div>
-      <p className="team-chat-temporary">Chat chưa kết nối backend; tin nhắn chỉ hiển thị tạm trong lần mở này.</p>
-      <form className="team-chat-composer" onSubmit={send}><input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={`Message about ${task.title}...`} aria-label="Message" /><button type="submit">Send</button></form>
+      {error && <p className="team-chat-error" role="alert">{error} <button type="button" onClick={() => setReload((value) => value + 1)}>Reload comments</button></p>}
+      <form className="team-chat-composer" onSubmit={(event) => void send(event)}><input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={`Message about ${task.title}...`} aria-label="Message" /><button type="submit" disabled={!loaded || sending || !draft.trim()}>{sending ? "Sending..." : "Send"}</button></form>
     </section></div>
   </section>;
 }
@@ -125,10 +160,13 @@ function GroupTaskDialog({ task, members, onClose, onSave }: { task: GroupTask |
 
 export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut: () => void }) {
   const { teamId = "" } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const chatTaskId = searchParams.get("task");
   const { stats } = useSharedTasks();
   const [group, setGroup] = useState<GroupSummary | null>(null);
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [tasks, setTasks] = useState<GroupTask[]>([]);
+  const [loadedTeamId, setLoadedTeamId] = useState<string | null>(null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("all");
@@ -139,10 +177,44 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   const [dialog, setDialog] = useState<"create" | GroupTask | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [chatTask, setChatTask] = useState<GroupTask | null>(null);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState("");
+
+  useEffect(() => {
+    if (!chatTaskId) {
+      setChatTask(null);
+      setChatError("");
+      return;
+    }
+    const controller = new AbortController();
+    setChatTask(null);
+    setChatLoading(true);
+    setChatError("");
+    void fetchGroupTask(teamId, chatTaskId, controller.signal).then((task) => {
+      if (!controller.signal.aborted) setChatTask(task);
+    }).catch((reason: unknown) => {
+      if (!controller.signal.aborted) setChatError(reason instanceof Error ? reason.message : "Could not load task.");
+    }).finally(() => {
+      if (!controller.signal.aborted) setChatLoading(false);
+    });
+    return () => controller.abort();
+  }, [teamId, chatTaskId]);
+
+  function openChat(taskId: string) {
+    const next = new URLSearchParams(searchParams);
+    next.set("task", taskId);
+    setSearchParams(next);
+  }
+
+  function closeChat() {
+    const next = new URLSearchParams(searchParams);
+    next.delete("task");
+    setSearchParams(next);
+  }
 
   useEffect(() => {
     let active = true;
-    setGroup(null); setError("");
+    setError("");
     void Promise.all([fetchGroups(), fetchGroupMembers(teamId)]).then(([groups, list]) => {
       if (!active) return;
       const found = groups.find((item) => item.id === teamId);
@@ -156,9 +228,13 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
     const controller = new AbortController();
     setLoading(true); setError("");
     void fetchGroupTasks(teamId, page, status, assignee, controller.signal).then((result) => {
-      setTasks(result.items); setTotal(result.pagination.total); setLoading(false);
+      if (controller.signal.aborted) return;
       const maxPage = Math.max(1, Math.ceil(result.pagination.total / 20));
-      if (page > maxPage) setPage(maxPage);
+      if (page > maxPage) {
+        setPage(maxPage);
+        return;
+      }
+      setTasks(result.items); setTotal(result.pagination.total); setLoadedTeamId(teamId); setLoading(false);
     }).catch((reason: unknown) => {
       if (controller.signal.aborted) return;
       setError(reason instanceof Error ? reason.message : "Could not load tasks."); setLoading(false);
@@ -171,7 +247,9 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
     try { setError(""); await action(); refresh(); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not update task."); }
   }
-  const host = group?.role === "HOST";
+  const currentGroup = group?.id === teamId ? group : null;
+  const hasTaskData = loadedTeamId === teamId;
+  const host = currentGroup?.role === "HOST";
   const currentTime = Date.now();
   const past = (task: GroupTask) => task.deadline !== null && new Date(task.deadline).getTime() < currentTime;
   const groups = [{ label: "Overdue", items: tasks.filter(past) }, { label: "Upcoming", items: tasks.filter((task) => !past(task)) }];
@@ -179,28 +257,32 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   return <>
     <AppShell user={user} onSignOut={onSignOut} taskCountBadge={stats.total} showPrimaryAction={host} primaryActionLabel="New Task" onPrimaryAction={() => setDialog("create")}>
       <main className="pf-content team-content">
-        {chatTask ? <GroupTaskChat task={chatTask} groupName={group?.name ?? "Team"} user={user} onBack={() => setChatTask(null)} /> : <>
-        <div className="team-heading"><div className="team-heading__copy"><p><Link to="/team/tasks" className="team-heading__back"><ArrowLeftIcon /> My Teams</Link> / <span className="team-heading__group-name">{group?.name ?? "Team"}</span></p><h1>Team Tasks</h1><p className="team-heading__description">{group?.description}</p></div></div>
-        {group && <section className="pf-stats-grid team-stats-grid" aria-label="Team task statistics">
-          <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Due Today Completed</span><span className="pf-stat-card__icon">✓</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{group.stats.doneToday}</span><span className="pf-stat-card__sub">/ {group.stats.dueToday} done</span></div></article>
-          <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Total Tasks</span><span className="pf-stat-card__icon">☰</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{group.stats.total}</span></div><p className="pf-stat-card__footnote">{group.stats.done} completed overall</p></article>
-          <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Open Tasks</span><span className="pf-stat-card__icon">↗</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{group.openTaskCount}</span></div><p className="pf-stat-card__footnote">{group.stats.inProgress} currently in progress</p></article>
-          <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Overdue Attention</span><span className="pf-stat-card__icon team-stats-grid__warning">!</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{group.stats.overdue}</span></div><p className="pf-stat-card__footnote">Prioritize overdue tasks first</p></article>
+        {chatTaskId ? (chatTask?.id === chatTaskId && chatTask.groupId === teamId
+          ? <GroupTaskChat key={chatTaskId} task={chatTask} user={user} onBack={closeChat} />
+          : <section className="team-chat-page"><p className="team-chat-page__breadcrumb"><button type="button" className="team-chat-back" onClick={closeChat}><ArrowLeftIcon /> Team Tasks</button></p>{chatError ? <p role="alert">{chatError}</p> : chatLoading && <p role="status">Loading task...</p>}</section>) : <>
+        <div className="team-heading"><div className="team-heading__copy"><p><Link to="/team/tasks" className="team-heading__back"><ArrowLeftIcon /> My Teams</Link> / <span className="team-heading__group-name">{currentGroup?.name ?? "Team"}</span></p><h1>Team Tasks</h1><p className="team-heading__description">{currentGroup?.description}</p></div></div>
+        {currentGroup && <section className="pf-stats-grid team-stats-grid" aria-label="Team task statistics">
+          <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Due Today Completed</span><span className="pf-stat-card__icon">✓</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{currentGroup.stats.doneToday}</span><span className="pf-stat-card__sub">/ {currentGroup.stats.dueToday} done</span></div></article>
+          <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Total Tasks</span><span className="pf-stat-card__icon">☰</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{currentGroup.stats.total}</span></div><p className="pf-stat-card__footnote">{currentGroup.stats.done} completed overall</p></article>
+          <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Open Tasks</span><span className="pf-stat-card__icon">↗</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{currentGroup.openTaskCount}</span></div><p className="pf-stat-card__footnote">{currentGroup.stats.inProgress} currently in progress</p></article>
+          <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Overdue Attention</span><span className="pf-stat-card__icon team-stats-grid__warning">!</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{currentGroup.stats.overdue}</span></div><p className="pf-stat-card__footnote">Prioritize overdue tasks first</p></article>
         </section>}
         <div className="team-list-toolbar"><div className="team-tabs"><button type="button" className="active">Tasks</button></div>
           <div className="team-list-controls"><label>Member: <select value={assignee} onChange={(event) => { setAssignee(event.target.value); setPage(1); }}><option value="all">All members</option><option value="unassigned">Unassigned</option>{members.map((member) => <option value={member.id} key={member.id}>@{member.username}</option>)}</select></label>
             <label>Status: <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}><option value="all">All statuses</option><option value="TODO">Todo</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select></label>
           </div></div>
         {error && <p role="alert">{error}</p>}
-        {loading ? <p className="group-task-empty">Loading tasks...</p> : !tasks.length ? <p className="group-task-empty">No tasks found.</p> : groups.map((section) => section.items.length > 0 && <section key={section.label} className="group-task-section"><h2>{section.label} <span>{section.items.length}</span></h2>
+        {loading && hasTaskData && <p className="group-task-updating" role="status">Updating tasks...</p>}
+        {!hasTaskData ? (loading && <p className="group-task-empty">Loading tasks...</p>) : <fieldset className="group-task-results" disabled={loading} aria-busy={loading}>
+        {!tasks.length ? <p className="group-task-empty">No tasks found.</p> : groups.map((section) => section.items.length > 0 && <section key={section.label} className="group-task-section"><h2>{section.label} <span>{section.items.length}</span></h2>
           {section.items.map((task) => <article className={`pf-task-card ${task.status === "DONE" ? "pf-task-card--completed" : ""}`} key={task.id}>
-            <button type="button" className={`pf-task-checkbox ${task.status === "DONE" ? "pf-task-checkbox--checked" : ""}`} aria-label={`Toggle ${task.title}`} onClick={() => void run(() => updateGroupTaskStatus(teamId, task.id, task.status === "DONE" ? "TODO" : "DONE"))}>{task.status === "DONE" && <TaskExpandIcon />}</button>
+            <button type="button" className={`pf-task-checkbox ${task.status === "DONE" ? "pf-task-checkbox--checked" : ""}`} aria-label={`Toggle ${task.title}`} onClick={() => void run(() => updateGroupTaskStatus(teamId, task.id, task.status === "DONE" ? "TODO" : "DONE"))}>{task.status === "DONE" && <CheckIcon />}</button>
             <div className="pf-task-body"><h3 className="pf-task-title">{task.title}</h3>{task.description && <p className="pf-task-desc">{task.description}</p>}
               <div className="pf-task-meta"><select className={`pf-status-select pf-status-select--${task.status === "DONE" ? "completed" : task.status === "IN_PROGRESS" ? "in_progress" : "todo"}`} value={task.status} onChange={(event) => void run(() => updateGroupTaskStatus(teamId, task.id, event.target.value as GroupTask["status"]))}><option value="TODO">Todo</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select>
                 <span className="pf-meta-item group-task-assignee" title={task.assignee ? `@${task.assignee.username}` : "Unassigned"}>{task.assignee ? `@${task.assignee.username}` : "Unassigned"}</span>
                 <span className={`pf-meta-item ${task.isOverdue ? "pf-meta-item--overdue" : ""}`}>◷ {task.deadline ? `${deadlineFields(task.deadline).date}, ${deadlineFields(task.deadline).time}` : "No deadline"}</span>
                 {task.subtasks.length > 0 && <span className="pf-meta-item">↳ {task.subtasks.filter((item) => item.status === "DONE").length}/{task.subtasks.length} subtasks</span>}</div>
-              <button type="button" className="team-task-chat-link" onClick={() => setChatTask(task)} aria-label={`Open team chat for ${task.title}`}><TeamChatIcon /><span>Team chat</span></button>
+              <button type="button" className="team-task-chat-link" onClick={() => openChat(task.id)} aria-label={`Open team chat for ${task.title}`}><TeamChatIcon /><span>Team chat</span></button>
               {expanded[task.id] && <GroupSubtasks groupId={teamId} task={task} onChange={refresh} onError={setError} />}
             </div>
             <div className="pf-task-right-col">
@@ -209,6 +291,7 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
             </div>
           </article>)}
         </section>)}
+        </fieldset>}
         <nav className="group-task-pagination" aria-label="Task pages"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Previous</button><span>Page {page} of {pages} · {total} tasks</span><button type="button" disabled={page >= pages || loading} onClick={() => setPage((value) => value + 1)}>Next</button></nav>
         </>}
       </main>

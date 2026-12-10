@@ -169,7 +169,7 @@ Given: 3 bình luận gửi lúc 09:00, 09:05, 09:10
 When: mở cửa sổ chat của task
 Then: hiển thị theo thứ tự thời gian, mỗi bình luận có nội dung, người gửi và thời gian
 
-### AC-008-5: Nội dung rỗng *(đề xuất)*
+### AC-008-5: Nội dung rỗng
 When: gửi bình luận rỗng
 Then: bị từ chối, không lưu
 
@@ -177,6 +177,7 @@ Then: bị từ chối, không lưu
 Given: Host và Worker B cùng mở trang nhóm
 When: cả hai chọn cùng task T
 Then: cả hai thấy cùng danh sách bình luận của T
+And: dữ liệu được lấy khi mở chat; bình luận mới của người khác cần tải lại hoặc mở lại chat để xuất hiện
 
 ---
 

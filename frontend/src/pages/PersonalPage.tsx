@@ -1,4 +1,4 @@
-import { TaskExpandIcon, ChevronDownIcon } from "../components/icons/PersonalPageIcons";
+import { CheckIcon, ChevronDownIcon } from "../components/icons/PersonalPageIcons";
 import { FormEvent, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
@@ -554,7 +554,7 @@ function TaskCardRow({
         onClick={() => onToggle(task.id)}
       >
         {isCompleted && (
-          <TaskExpandIcon />
+          <CheckIcon />
         )}
       </button>
 

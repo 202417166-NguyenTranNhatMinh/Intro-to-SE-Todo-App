@@ -1517,6 +1517,75 @@ paths:
         '401': *id009
         '403': *id009
         '404': *id009
+  /api/groups/{groupId}/tasks/{taskId}/comments:
+    parameters:
+    - *id010
+    - *id016
+    get:
+      summary: List all comments on a group task
+      description: Group members only. Returns comments oldest first, with author information.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Comments retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, data]
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+        '400': *id009
+        '401': *id009
+        '403': *id009
+        '404': *id009
+    post:
+      summary: Add a comment to a group task
+      description: Group members only. The author is the authenticated user.
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  description: Nonblank text; surrounding whitespace is trimmed.
+      responses:
+        '201':
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, data]
+                properties:
+                  status:
+                    type: integer
+                    example: 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Comment'
+        '400': *id009
+        '401': *id009
+        '403': *id009
+        '404': *id009
   /api/invitations/pending/count:
     get:
       summary: Count current user pending unexpired invitations
@@ -1555,6 +1624,36 @@ components:
       in: cookie
       name: session
   schemas:
+    Comment:
+      type: object
+      required: [id, taskId, content, createdAt, author]
+      properties:
+        id:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        author:
+          type: object
+          required: [id, username, displayName, avatarUrl]
+          properties:
+            id:
+              type: string
+              format: uuid
+            username:
+              type: string
+              nullable: true
+            displayName:
+              type: string
+            avatarUrl:
+              type: string
+              nullable: true
     CreateGroupRequest:
       type: object
       additionalProperties: false

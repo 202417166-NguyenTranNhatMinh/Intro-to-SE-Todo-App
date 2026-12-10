@@ -42,7 +42,7 @@ Các API sau áp dụng cho mọi thành viên của nhóm, kể cả người k
 - `PATCH /api/groups/:groupId/tasks/:taskId/subtasks/:subtaskId`: sửa `title`, `status` hoặc cả hai.
 - `DELETE /api/groups/:groupId/tasks/:taskId/subtasks/:subtaskId`: xóa subtask.
 
-Subtask response có `id`, `title`, `status`. Backend kiểm tra task thuộc nhóm và subtask thuộc task tương ứng. Bình luận chưa được triển khai; giao diện team chat hiện có chưa kết nối API hoặc lưu dữ liệu.
+Subtask response có `id`, `title`, `status`. Backend kiểm tra task thuộc nhóm và subtask thuộc task tương ứng. API và giao diện bình luận được mô tả trong [comment-api.md](comment-api.md).
 
 ## Future work: đồng bộ giữa các thành viên
 

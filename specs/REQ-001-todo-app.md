@@ -1,6 +1,6 @@
 # REQ-001: To-do App tích hợp AI
 
-> Specs mô tả cả chức năng hiện tại và dự kiến. Comment/chat lưu trữ, nhắc việc, báo cáo AI, rời nhóm và thu hồi lời mời chưa có API; giao diện chat hiện có chưa kết nối backend. Xem tài liệu API trong thư mục docs để biết các endpoint đã triển khai.
+> Specs mô tả cả chức năng hiện tại và dự kiến. Comment đã được lưu và tải qua API nhưng chưa đồng bộ live; nhắc việc, báo cáo AI, rời nhóm và thu hồi lời mời chưa có API. Xem tài liệu API trong thư mục docs để biết các endpoint đã triển khai.
 
 - **Trạng thái:** draft
 - **Luật chi tiết:** `business-rules.md` (các mã BR-xxx)

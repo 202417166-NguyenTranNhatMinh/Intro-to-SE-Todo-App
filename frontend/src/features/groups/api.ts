@@ -17,6 +17,13 @@ export interface GroupTask {
   createdAt: string; updatedAt: string;
 }
 export interface GroupTaskInput { title: string; description: string | null; deadline: string | null; assigneeId: string | null; }
+export interface GroupComment {
+  id: string;
+  taskId: string;
+  content: string;
+  createdAt: string;
+  author: { id: string; username: string | null; displayName: string; avatarUrl: string | null };
+}
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { credentials: "include", ...options,
@@ -35,6 +42,18 @@ export function fetchGroupTasks(id: string, page: number, status: string, assign
   if (status !== "all") query.set("status", status);
   if (assignee !== "all") query.set("assigneeId", assignee);
   return request<{ items: GroupTask[]; pagination: { page: number; limit: number; total: number } }>(`/api/groups/${id}/tasks?${query}`, { signal });
+}
+export function fetchGroupTask(groupId: string, taskId: string, signal?: AbortSignal) {
+  return request<GroupTask>(`/api/groups/${groupId}/tasks/${taskId}`, { signal });
+}
+export function fetchGroupComments(groupId: string, taskId: string, signal?: AbortSignal) {
+  return request<GroupComment[]>(`/api/groups/${groupId}/tasks/${taskId}/comments`, { signal });
+}
+export function createGroupComment(groupId: string, taskId: string, content: string) {
+  return request<GroupComment>(`/api/groups/${groupId}/tasks/${taskId}/comments`, {
+    method: "POST",
+    body: JSON.stringify({ content }),
+  });
 }
 export function createGroupTask(id: string, body: GroupTaskInput) { return request<GroupTask>(`/api/groups/${id}/tasks`, { method: "POST", body: JSON.stringify(body) }); }
 export function updateGroupTask(groupId: string, taskId: string, body: Partial<GroupTaskInput>) { return request<GroupTask>(`/api/groups/${groupId}/tasks/${taskId}`, { method: "PATCH", body: JSON.stringify(body) }); }
