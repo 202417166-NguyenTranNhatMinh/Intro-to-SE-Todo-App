@@ -104,7 +104,7 @@
 **Trigger:** Nhập bình luận ở cửa sổ chat của task trên màn hình nhóm
 
 **Main Flow**
-1. Người dùng chọn một task trong danh sách; cửa sổ chat của task hiện cạnh danh sách.
+1. Người dùng mở chat của task từ danh sách; hệ thống tải toàn bộ bình luận của task.
 2. Người dùng nhập nội dung văn bản và gửi.
 3. Hệ thống kiểm tra người dùng là thành viên của nhóm.
 4. Hệ thống lưu bình luận cùng người gửi và thời gian gửi.
@@ -114,7 +114,7 @@
 - E1. Người ngoài nhóm bình luận: từ chối.
 - E2. Nội dung rỗng: không gửi *(đề xuất)*.
 
-**Ghi chú:** Worker bình luận được trên task giao cho người khác hoặc chưa giao. Chưa có trả lời lồng nhau, sửa lịch sử bình luận, thông báo thời gian thực.
+**Ghi chú:** Worker bình luận được trên task giao cho người khác hoặc chưa giao. Chưa có trả lời lồng nhau, sửa lịch sử bình luận hoặc đồng bộ thời gian thực; người đang mở chat cần tải lại hoặc mở lại để thấy bình luận mới của thành viên khác.
 
 ---
 

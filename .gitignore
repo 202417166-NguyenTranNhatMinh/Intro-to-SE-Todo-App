@@ -8,3 +8,4 @@ dist/
 !/backend/tests/personalIntegration.test.ts
 !/backend/tests/groupIntegration.test.ts
 !/backend/tests/invitationIntegration.test.ts
+!/backend/tests/commentIntegration.test.ts

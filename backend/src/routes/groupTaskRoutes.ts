@@ -4,6 +4,7 @@ import { Router } from "express";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireUsername } from "../middlewares/requireUsername";
 import { listMembers, listSubtasks, createSubtask, getSubtask, updateSubtask, deleteSubtask } from "../controllers/groupSubtaskController";
+import { listComments, createComment } from "../controllers/commentController";
 
 import {
   createGroupTask,
@@ -20,6 +21,8 @@ const router = Router();
 // and an existing username.
 router.use(requireAuth, requireUsername);
 router.get("/:groupId/members", listMembers);
+router.get("/:groupId/tasks/:taskId/comments", listComments);
+router.post("/:groupId/tasks/:taskId/comments", createComment);
 router.get("/:groupId/tasks/:taskId/subtasks", listSubtasks);
 router.post("/:groupId/tasks/:taskId/subtasks", createSubtask);
 router.get("/:groupId/tasks/:taskId/subtasks/:subtaskId", getSubtask);

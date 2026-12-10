@@ -538,6 +538,7 @@
 .pf-task-checkbox {
   width: 20px;
   height: 20px;
+  padding: 0;
   margin-top: 2px;
   border-radius: 6px;
   border: 2px solid #cbd5e1;
@@ -548,6 +549,10 @@
   cursor: pointer;
   flex-shrink: 0;
   color: #ffffff;
+}
+
+.pf-task-checkbox svg {
+  flex-shrink: 0;
 }
 
 .pf-task-checkbox--checked {
