@@ -110,3 +110,5 @@ Trang My Teams tải các nhóm thực tế qua API; Host có thể tạo nhóm 
 ## Danh sách nhóm và số lời mời
 
 `GET /api/groups` trả các nhóm user tham gia, role, thời điểm tham gia, số thành viên, số task chưa Done và tối đa ba thành viên tham gia đầu tiên để hiển thị. `GET /api/invitations/pending/count` trả `{ "count": number }` chỉ tính lời mời Pending chưa hết hạn của tài khoản trong session. Lời mời vẫn được phản hồi qua link email.
+
+Khi người dùng bấm biểu tượng thông báo trên thanh điều hướng, frontend gọi API đếm và hiển thị kết quả trong popup. Popup hướng dẫn người dùng kiểm tra email; không có danh sách hoặc nút phản hồi lời mời trong ứng dụng. Mở lại popup sẽ tải lại số lượng.

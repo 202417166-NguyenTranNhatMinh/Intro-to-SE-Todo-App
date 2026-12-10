@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
-import { inviteGroupMember, fetchGroups, createGroup, fetchInvitationCount } from "../features/groups/api";
+import { inviteGroupMember, fetchGroups, createGroup } from "../features/groups/api";
 import { CirclePlusIcon } from "../components/icons/CirclePlusIcon";
 import { type TeamRole, type TeamSummary } from "../features/teams/data";
 import { useSharedTasks } from "../features/tasks/TasksContext";
@@ -29,7 +29,6 @@ export function MyTeamsPage({
   const [search, setSearch] = useState("");
   const [teamMode, setTeamMode] = useState<TeamRole>("host");
   const [teams, setTeams] = useState<TeamSummary[]>([]);
-  const [pendingCount, setPendingCount] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [loadingTeams, setLoadingTeams] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -51,7 +50,6 @@ export function MyTeamsPage({
     void loadTeams()
       .catch((error) => setLoadError(error instanceof Error ? error.message : "Could not load teams."))
       .finally(() => setLoadingTeams(false));
-    void fetchInvitationCount().then((result) => setPendingCount(result.count)).catch(() => setLoadError("Could not load invitations."));
   }, []);
   async function submitGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +59,6 @@ export function MyTeamsPage({
     catch (error) { setLoadError(error instanceof Error ? error.message : "Could not create group."); }
     finally { setCreating(false); }
   }
-  const [showInviteBanner, setShowInviteBanner] = useState(true);
   const [showTeamPicker, setShowTeamPicker] = useState(false);
   const [inviteTeam, setInviteTeam] = useState<TeamSummary | null>(null);
   const [inviteUsername, setInviteUsername] = useState("");
@@ -141,23 +138,6 @@ export function MyTeamsPage({
       onSignOut={onSignOut}
     >
       <main className="pf-content my-teams-content">
-        {showInviteBanner && pendingCount > 0 && (
-          <section className="my-teams-invite" aria-label="Group invitation">
-            <span className="my-teams-invite__icon" aria-hidden="true">✉</span>
-            <p>
-              You have <strong>{pendingCount} pending {pendingCount === 1 ? "invitation" : "invitations"}</strong> to join a new team.
-            </p>
-            <button
-              type="button"
-              className="my-teams-invite__close"
-              aria-label="Dismiss invitation notice"
-              onClick={() => setShowInviteBanner(false)}
-            >
-              ×
-            </button>
-          </section>
-        )}
-
         <header className="my-teams-header">
           <div>
             <h1>

@@ -1,7 +1,9 @@
 import { WorkspaceLogoIcon, TasksNavigationIcon, CalendarNavigationIcon, TeamNavigationIcon, ProfileNavigationIcon, SignOutIcon, SettingsIcon, HelpIcon, NotificationIcon } from "../icons/AppShellIcons";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import type { AuthUser } from "../../features/auth/types";
+import { fetchInvitationCount } from "../../features/groups/api";
+import "./AppShell.css";
 
 interface AppShellProps {
   primaryActionLabel?: string;
@@ -32,6 +34,41 @@ export function AppShell({
   const location = useLocation();
   const [shellNotice, setShellNotice] = useState<string>("");
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationCount, setNotificationCount] = useState<number | null>(null);
+  const [notificationError, setNotificationError] = useState("");
+  const notificationRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const controller = new AbortController();
+    setNotificationCount(null);
+    setNotificationError("");
+    void fetchInvitationCount(controller.signal)
+      .then(({ count }) => {
+        if (!controller.signal.aborted) setNotificationCount(count);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setNotificationError("Could not load invitations. Please try again.");
+      });
+    return () => controller.abort();
+  }, [notificationsOpen, user?.id]);
+
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    function closeOnOutsideClick(event: PointerEvent) {
+      if (!notificationRef.current?.contains(event.target as Node)) setNotificationsOpen(false);
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setNotificationsOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [notificationsOpen]);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -183,18 +220,32 @@ export function AppShell({
         <header className="pf-topbar">
           {topbarLeft ? <div className="pf-topbar__left">{topbarLeft}</div> : null}
           <div className="pf-topbar__actions">
-            <button
-              type="button"
-              className="pf-icon-btn"
-              aria-label="Notifications"
-              onClick={() =>
-                setShellNotice(
-                  "All caught up — time-slot reminders appear in the Calendar sidebar.",
-                )
-              }
-            >
-              <NotificationIcon />
-            </button>
+            <div className="pf-notifications" ref={notificationRef}>
+              <button
+                type="button"
+                className="pf-icon-btn"
+                aria-label="Notifications"
+                aria-expanded={notificationsOpen}
+                aria-controls="pf-notifications-panel"
+                onClick={() => setNotificationsOpen((open) => !open)}
+              >
+                <NotificationIcon />
+              </button>
+              {notificationsOpen && (
+                <section id="pf-notifications-panel" className="pf-notifications__panel" aria-label="Notifications">
+                  <h2>Notifications</h2>
+                  {notificationError ? (
+                    <p role="alert">{notificationError}</p>
+                  ) : notificationCount === null ? (
+                    <p role="status">Loading invitations...</p>
+                  ) : notificationCount === 0 ? (
+                    <p>You have no pending invitations.</p>
+                  ) : (
+                    <p>You have <strong>{notificationCount} pending {notificationCount === 1 ? "invitation" : "invitations"}</strong> to join a team. Check your email to respond.</p>
+                  )}
+                </section>
+              )}
+            </div>
             <div
               className="pf-avatar"
               title={user ? `${user.displayName} (${user.email})` : "Personal User"}
