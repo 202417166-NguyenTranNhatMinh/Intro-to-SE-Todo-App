@@ -12,7 +12,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-027: Tạo task từ văn bản bằng AI
 **Trạng thái:** Planned
-**Liên quan:** US-32 đến US-36 · BR-AI-01 đến BR-AI-05, BR-AI-08, BR-AI-12, BR-AI-13, BR-GRP-02, BR-GRP-03, BR-GRP-05, BR-GRP-09, BR-TASK-07
+**Liên quan:** US-32, US-33, US-34, US-35, US-36 · BR-AI-01 đến BR-AI-05, BR-AI-06, BR-AI-07, BR-AI-08, BR-GRP-02, BR-GRP-03, BR-GRP-05, BR-GRP-09, BR-TASK-07
 
 **Tác nhân:** Host
 **Điểm bắt đầu:** Bấm "Tạo task từ văn bản" ở trang nhóm
@@ -25,13 +25,13 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 4. Hệ thống kiểm tra người dùng là Host của nhóm (BR-AI-01).
 5. Nếu là tệp: hệ thống kiểm tra định dạng rồi lấy nội dung văn bản.
 6. Hệ thống kiểm tra văn bản không rỗng.
-7. Hệ thống bảo vệ thông tin trong văn bản theo BR-AI-08 và tạo bản nháp từ nội dung đã xử lý.
+7. Hệ thống bảo vệ thông tin trong văn bản theo BR-AI-06 và tạo bản nháp từ nội dung đã xử lý.
 8. Bản nháp gồm tiêu đề, mô tả, deadline và subtask; AI không gợi ý người được giao.
 9. Hệ thống loại các mục không hợp lệ và xác định deadline theo BR-AI-05.
-10. Hệ thống mở popup chỉnh sửa hiển thị các task và subtask. Bản nháp chưa trở thành task đã lưu (BR-AI-12).
+10. Hệ thống mở popup chỉnh sửa hiển thị các task và subtask. Bản nháp chưa trở thành task đã lưu (BR-AI-07).
 11. Host chỉnh sửa tùy ý: sửa tiêu đề, mô tả, deadline; thêm hoặc xóa task và subtask; có thể chọn người được giao từ danh sách thành viên đã chấp nhận lời mời (BR-GRP-09).
 12. Host bấm "Chốt".
-13. Hệ thống kiểm tra lại quyền và các thông tin trong bản nháp theo BR-AI-13.
+13. Hệ thống kiểm tra lại quyền và các thông tin trong bản nháp theo BR-AI-08.
 14. Hệ thống tạo toàn bộ task (trạng thái Todo) và subtask theo bản Host đã chỉnh; nếu không thể tạo đầy đủ thì không tạo mục nào.
 15. Popup đóng; các task hiện trên màn hình nhóm theo phân trang và thứ tự thời gian (BR-GRP-05).
 

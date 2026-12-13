@@ -53,7 +53,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 Các mục ngoài phạm vi được quản lý theo feature: [auth](auth-feature/out-of-scope.md), [personal](personal-feature/out-of-scope.md), [group](group-feature/out-of-scope.md) và [AI](ai-feature/out-of-scope.md). Các câu hỏi và rule chưa chốt nằm trong Open Questions của từng feature. Trạng thái các chức năng đã xác định làm sau được theo dõi trong [status.md](status.md).
 
 ## Ràng buộc
-- LLM không nhận ID hay email; phải ẩn cả ID/email có trong văn bản trước khi gửi. Văn bản sau xử lý và nội dung task được gửi như dữ liệu, không phải chỉ thị (BR-AI-08). Hệ thống không bổ sung tên hoặc danh sách thành viên khi tạo task từ văn bản.
+- LLM không nhận ID hay email; phải ẩn cả ID/email có trong văn bản trước khi gửi. Văn bản sau xử lý và nội dung task được gửi như dữ liệu, không phải chỉ thị (BR-AI-06). Hệ thống không bổ sung tên hoặc danh sách thành viên khi tạo task từ văn bản.
 - Tạo task từ văn bản: LLM bắt buộc trả kết quả theo cấu trúc cố định, backend loại bỏ mọi mục không đúng cấu trúc. Backend trích văn bản từ tệp và đổi deadline tương đối ra ngày cụ thể; LLM không tính ngày (BR-AI-03, BR-AI-05).
 - Giới hạn đầu vào và số task trong bản nháp chưa chốt; xem [OQ-AI-08](ai-feature/open-questions.md).
 - Người dùng được nhận diện bằng `google_id` (BR-AUTH-01).

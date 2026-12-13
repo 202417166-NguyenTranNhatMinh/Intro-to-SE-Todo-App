@@ -37,9 +37,10 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-002: Chọn username lần đầu
 
-**Liên quan:** US-37 · BR-AUTH-05, BR-AUTH-06
+**Liên quan:** US-02 · BR-AUTH-05, BR-AUTH-06
 **Tác nhân:** Người dùng đã đăng nhập nhưng chưa có username.
 
+**Luồng chính**
 - Sau khi đăng nhập, tài khoản mới hoặc cũ chưa có username được đưa tới màn hình chọn username trước khi vào ứng dụng.
 - Hệ thống kiểm tra username sau khi người dùng ngừng nhập 500 ms và kiểm tra lại tính duy nhất khi xác nhận.
 - Username lưu chữ thường, gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới, và có thể đổi trong Profile.
@@ -50,16 +51,17 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-003: Xem Profile
 
-**Liên quan:** US-42
+**Liên quan:** US-03
 **Tác nhân:** Người dùng đã đăng nhập.
 
+**Luồng chính**
 Người dùng mở Profile để xem tên hiển thị, email, ảnh đại diện và username của tài khoản.
 
 ---
 
 ## UC-004: Đổi username
 
-**Liên quan:** US-39 · BR-AUTH-05, BR-AUTH-06
+**Liên quan:** US-04 · BR-AUTH-05, BR-AUTH-06
 **Tác nhân:** Người dùng đã đăng nhập và đã chọn username.
 **Điểm bắt đầu:** Người dùng chọn đổi username trong Profile.
 
@@ -80,7 +82,8 @@ Username dùng để hiển thị và tìm thành viên; việc đổi username 
 
 ## UC-005: Đăng xuất
 
-**Liên quan:** US-02 · BR-AUTH-04
+**Liên quan:** US-05 · BR-AUTH-04
 **Tác nhân:** Người dùng đã đăng nhập.
 
+**Luồng chính**
 Người dùng bấm "Đăng xuất"; hệ thống xóa cookie phiên trên thiết bị hiện tại và chuyển về trang đăng nhập. Token đã sao chép không bị thu hồi trước khi hết hạn.

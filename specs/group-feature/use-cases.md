@@ -11,7 +11,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-014: Tạo nhóm
-**Liên quan:** US-12 · BR-GRP-01
+**Liên quan:** US-16 · BR-GRP-01
 
 **Tác nhân:** Người dùng
 **Điểm bắt đầu:** Bấm "Tạo nhóm"
@@ -24,7 +24,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-015: Mời thành viên vào nhóm
-**Liên quan:** US-13, US-14, US-15 · BR-GRP-06, BR-GRP-08
+**Liên quan:** US-17, US-18, US-19 · BR-GRP-06, BR-GRP-08
 **Tác nhân:** Host
 **Điều kiện tiên quyết:** Nhóm đã được tạo.
 
@@ -48,7 +48,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-016: Trả lời lời mời
-**Liên quan:** US-16 · BR-GRP-06
+**Liên quan:** US-20, US-21 · BR-GRP-06
 
 **Tác nhân:** Người được mời
 **Điểm bắt đầu:** Bấm chấp nhận hoặc từ chối trong email lời mời
@@ -71,7 +71,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-017: Tạo task nhóm
-**Liên quan:** US-17, US-18 · BR-GRP-02, BR-GRP-03, BR-GRP-09, BR-GRP-14
+**Liên quan:** US-22, US-23 · BR-GRP-02, BR-GRP-03, BR-GRP-09, BR-GRP-14
 
 **Tác nhân:** Host
 **Điểm bắt đầu:** Bấm "Thêm task" trong nhóm.
@@ -94,31 +94,36 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-018: Sửa task nhóm
-**Liên quan:** US-17, US-18 · BR-GRP-02, BR-GRP-03, BR-GRP-09
+**Liên quan:** US-22, US-23 · BR-GRP-02, BR-GRP-03, BR-GRP-09
 **Tác nhân:** Host
 
+**Luồng chính**
 1. Host chọn task và sửa nội dung, deadline hoặc người được giao.
 2. Khi thay đổi người được giao, Host chọn thành viên của nhóm hoặc None để bỏ giao.
 3. Hệ thống kiểm tra quyền và dữ liệu, rồi lưu thay đổi.
 
-Người không phải Host hoặc người được chọn không thuộc nhóm bị từ chối.
+**Ngoại lệ:** Người không phải Host hoặc người được chọn không thuộc nhóm bị từ chối.
 
 ---
 
 ## UC-019: Xóa task nhóm
-**Liên quan:** US-17 · BR-GRP-02, BR-GRP-13
+**Liên quan:** US-22 · BR-GRP-02, BR-GRP-13
 **Tác nhân:** Host
 
+**Luồng chính**
 1. Host chọn xóa task của nhóm.
 2. Hệ thống kiểm tra quyền, xóa task cùng subtask và bình luận.
 3. Task không còn xuất hiện trong danh sách nhóm. Lịch sử nhắc việc cũng sẽ bị xóa khi chức năng nhắc việc được triển khai *(Planned)*.
 
-Người không phải Host bị từ chối.
+**Ngoại lệ:** Người không phải Host bị từ chối.
 
 ---
 
 ## UC-020: Xem và lọc task nhóm
+**Liên quan:** US-24, US-25 · BR-GRP-05, BR-GRP-11
+**Tác nhân:** Host hoặc Worker.
 
+**Luồng chính**
 Host và Worker xem được mọi task của nhóm; người ngoài nhóm bị từ chối. Người dùng lọc theo thành viên (bao gồm chưa giao) và trạng thái. Task được xếp theo deadline tăng dần, không deadline cuối, và hiển thị theo từng trang 20 task; khi đổi bộ lọc, danh sách trở về trang đầu. Mọi thành viên có cùng các lựa chọn lọc. Người dùng chọn task để mở chat (UC-023).
 
 Task được chia vào Overdue và Upcoming theo thời điểm deadline. Task Done vẫn giữ trạng thái Done và vị trí theo deadline; task Done có deadline đã qua nằm trong Overdue nhưng không được tính là quá hạn trong thống kê.
@@ -126,14 +131,17 @@ Task được chia vào Overdue và Upcoming theo thời điểm deadline. Task 
 ---
 
 ## UC-021: Đổi trạng thái task nhóm
+**Liên quan:** US-26 · BR-GRP-04, BR-TASK-07, BR-TASK-08
+**Tác nhân:** Host hoặc Worker.
 
+**Luồng chính**
 Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task nào của nhóm. Hệ thống kiểm tra thành viên rồi lưu thay đổi; người ngoài nhóm bị từ chối. Task giữ thứ tự theo deadline khi hoàn thành hoặc mở lại. Task Done không được tính là quá hạn; task được mở lại có deadline đã qua được tính quá hạn.
 
 ---
 
 ## UC-022: Quản lý subtask nhóm
 
-**Liên quan:** US-38 · BR-GRP-12, BR-TASK-03, BR-TASK-04
+**Liên quan:** US-27 · BR-GRP-12, BR-TASK-03, BR-TASK-04
 
 **Tác nhân:** Host hoặc Worker
 **Điểm bắt đầu:** Thành viên mở subtask của một task nhóm.
@@ -159,7 +167,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 ---
 
 ## UC-023: Bình luận trên task nhóm
-**Liên quan:** US-22 · BR-GRP-04, BR-GRP-10
+**Liên quan:** US-24, US-28 · BR-GRP-04, BR-GRP-10
 
 **Tác nhân:** Host, Worker (mọi task nhóm)
 **Điểm bắt đầu:** Nhập bình luận ở cửa sổ chat của task trên màn hình nhóm
@@ -181,7 +189,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 
 ## UC-024: Nhắc việc qua email
 **Trạng thái:** Planned
-**Liên quan:** US-23 · BR-REM-01, BR-REM-02
+**Liên quan:** US-29 · BR-REM-01, BR-REM-02
 
 **Tác nhân:** Host
 **Điểm bắt đầu:** Bấm "Nhắc việc" ở một task đã giao
@@ -201,7 +209,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 
 ## UC-025: Rời nhóm
 **Trạng thái:** Planned
-**Liên quan:** US-24 · BR-GRP-07
+**Liên quan:** US-30 · BR-GRP-07
 
 **Tác nhân:** Thành viên (Worker)
 **Điểm bắt đầu:** Bấm "Rời nhóm"
@@ -217,7 +225,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 ## UC-026: Xem các task nhóm được giao
 
 **Trạng thái:** Planned
-**Liên quan:** US-44 · BR-GRP-15 đến BR-GRP-17
+**Liên quan:** US-31 · BR-GRP-15 đến BR-GRP-17
 **Tác nhân:** Người dùng đã đăng nhập, là Host hoặc Worker của một hay nhiều nhóm.
 **Điểm bắt đầu:** Người dùng mở nơi tổng hợp task nhóm được giao.
 
