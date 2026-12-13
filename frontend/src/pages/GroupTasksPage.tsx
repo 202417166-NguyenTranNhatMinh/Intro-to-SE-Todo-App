@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
@@ -179,6 +179,8 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   const [chatTask, setChatTask] = useState<GroupTask | null>(null);
   const [chatLoading, setChatLoading] = useState(false);
   const [chatError, setChatError] = useState("");
+  const [clockTick, setClockTick] = useState(() => Date.now());
+  const refreshedDeadline = useRef<string | null>(null);
 
   useEffect(() => {
     if (!chatTaskId) {
@@ -243,6 +245,34 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   }, [teamId, page, status, assignee, version]);
 
   const refresh = useCallback(() => setVersion((value) => value + 1), []);
+
+  useEffect(() => {
+    if (!group || group.id !== teamId || loadedTeamId !== teamId) return;
+
+    const now = Date.now();
+    const midnight = new Date(`${getTodayDateString()}T00:00:00+07:00`).getTime() + 86_400_000;
+    const deadlines = tasks
+      .flatMap((task) => task.deadline ? [new Date(task.deadline).getTime()] : [])
+      .filter((deadline) => deadline >= now);
+    const nextGroupDeadline = group.stats.nextOverdueDeadline
+      ? new Date(group.stats.nextOverdueDeadline).getTime()
+      : Infinity;
+    const deadlineKey = `${teamId}:${group.stats.nextOverdueDeadline}`;
+    const shouldRefreshPastDeadline = nextGroupDeadline <= now && refreshedDeadline.current !== deadlineKey;
+    const nextStatsUpdate = shouldRefreshPastDeadline
+      ? now
+      : nextGroupDeadline >= now ? nextGroupDeadline : Infinity;
+    const nextUpdate = Math.min(midnight, ...deadlines, nextStatsUpdate);
+    const delay = Math.max(1, Math.min(nextUpdate - now + 1, 2_147_483_647));
+    const timer = window.setTimeout(() => {
+      if (nextGroupDeadline <= Date.now()) refreshedDeadline.current = deadlineKey;
+      setClockTick(Date.now());
+      refresh();
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [group, teamId, loadedTeamId, tasks, clockTick, refresh]);
+
   async function run(action: () => Promise<unknown>) {
     try { setError(""); await action(); refresh(); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not update task."); }
@@ -280,7 +310,7 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
             <div className="pf-task-body"><h3 className="pf-task-title">{task.title}</h3>{task.description && <p className="pf-task-desc">{task.description}</p>}
               <div className="pf-task-meta"><select className={`pf-status-select pf-status-select--${task.status === "DONE" ? "completed" : task.status === "IN_PROGRESS" ? "in_progress" : "todo"}`} value={task.status} onChange={(event) => void run(() => updateGroupTaskStatus(teamId, task.id, event.target.value as GroupTask["status"]))}><option value="TODO">Todo</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select>
                 <span className="pf-meta-item group-task-assignee" title={task.assignee ? `@${task.assignee.username}` : "Unassigned"}>{task.assignee ? `@${task.assignee.username}` : "Unassigned"}</span>
-                <span className={`pf-meta-item ${task.isOverdue ? "pf-meta-item--overdue" : ""}`}>◷ {task.deadline ? `${deadlineFields(task.deadline).date}, ${deadlineFields(task.deadline).time}` : "No deadline"}</span>
+                <span className={`pf-meta-item ${task.status !== "DONE" && past(task) ? "pf-meta-item--overdue" : ""}`}>◷ {task.deadline ? `${deadlineFields(task.deadline).date}, ${deadlineFields(task.deadline).time}` : "No deadline"}</span>
                 {task.subtasks.length > 0 && <span className="pf-meta-item">↳ {task.subtasks.filter((item) => item.status === "DONE").length}/{task.subtasks.length} subtasks</span>}</div>
               <button type="button" className="team-task-chat-link" onClick={() => openChat(task.id)} aria-label={`Open team chat for ${task.title}`}><TeamChatIcon /><span>Team chat</span></button>
               {expanded[task.id] && <GroupSubtasks groupId={teamId} task={task} onChange={refresh} onError={setError} />}

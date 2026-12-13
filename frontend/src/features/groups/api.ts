@@ -8,7 +8,7 @@ export interface GroupMember { id: string; username: string | null; displayName:
 export interface GroupSummary {
   id: string; name: string; description: string; hostId: string; role: "HOST" | "WORKER";
   joinedAt: string; createdAt: string; updatedAt: string; memberCount: number; openTaskCount: number; members: GroupMember[];
-  stats: { total: number; done: number; inProgress: number; overdue: number; dueToday: number; doneToday: number };
+  stats: { total: number; done: number; inProgress: number; overdue: number; nextOverdueDeadline: string | null; dueToday: number; doneToday: number };
 }
 export interface GroupTask {
   id: string; groupId: string; title: string; description: string | null; status: "TODO" | "IN_PROGRESS" | "DONE";
