@@ -19,43 +19,43 @@ Và: nhóm có đúng một Host
 
 ## UC-015: Mời thành viên vào nhóm
 
-### AC-015-2: Mời username có tài khoản
+### AC-015-1: Mời username có tài khoản
 Giả sử: username thuộc một tài khoản
 Khi: Host mời username đó
 Thì: tạo lời mời Pending liên kết với user ID của người được mời, hết hạn sau 6 ngày
 Và: gửi email qua Resend mà không trả email người nhận cho Host
 
-### AC-015-3: Username không tồn tại
+### AC-015-2: Username không tồn tại
 Giả sử: username không thuộc tài khoản nào
 Khi: Host mời username đó
 Thì: không tạo lời mời
 Và: Host nhận thông báo username không tồn tại
 
-### AC-015-7: Không gửi lại lời mời còn hiệu lực
+### AC-015-3: Không gửi lại lời mời còn hiệu lực
 Giả sử: đã có lời mời Pending chưa hết hạn cho user và group
 Khi: Host mời lại user đó
 Thì: từ chối, báo lời mời đang chờ phản hồi, không gửi thêm email
 
-### AC-015-8: Mời lại sau khi hết hạn
+### AC-015-4: Mời lại sau khi hết hạn
 Giả sử: lời mời Pending đã quá 6 ngày
 Khi: Host mời lại user đó
 Thì: tạo lời mời mới và gửi email mới
 
-### AC-015-9: Gửi email thất bại
+### AC-015-5: Gửi email thất bại
 Khi: Resend báo lỗi
 Thì: báo lỗi và không lưu lời mời Pending mới
 
-### AC-015-4: Thu hồi lời mời Pending *(Planned)*
+### AC-015-6: Thu hồi lời mời Pending *(Planned)*
 Giả sử: lời mời đang Pending
 Khi: Host thu hồi
 Thì: lời mời bị thu hồi
 
-### AC-015-5: Không thu hồi lời mời đã trả lời *(Planned)*
+### AC-015-7: Không thu hồi lời mời đã trả lời *(Planned)*
 Giả sử: lời mời đã Accepted hoặc Rejected
 Khi: Host thu hồi
 Thì: bị từ chối, lời mời không đổi
 
-### AC-015-6: Người không phải Host
+### AC-015-8: Người không phải Host
 Khi: một thành viên không phải Host mời người khác
 Thì: bị từ chối
 
@@ -69,26 +69,26 @@ Khi: người được mời chấp nhận
 Thì: lời mời chuyển sang Accepted
 Và: người đó là thành viên, thấy toàn bộ task của nhóm, và xuất hiện trong danh sách chọn người được giao
 
-### AC-016-5: Tiếp tục lời mời sau đăng nhập
+### AC-016-2: Tiếp tục lời mời sau đăng nhập
 Giả sử: người được mời chưa đăng nhập
 Khi: bấm chấp nhận trong email rồi đăng nhập đúng tài khoản
 Thì: tiếp tục lời mời và thêm người dùng vào nhóm
 
-### AC-016-6: Sai tài khoản hoặc hết hạn
+### AC-016-3: Sai tài khoản hoặc hết hạn
 Khi: người khác bấm chấp nhận hoặc lời mời hết hạn
 Thì: từ chối, không thêm thành viên và không đổi lời mời
 
-### AC-016-2: Từ chối
+### AC-016-4: Từ chối
 Giả sử: lời mời Pending
 Khi: người được mời từ chối
 Thì: lời mời chuyển sang Rejected
 Và: người đó không phải thành viên và không xuất hiện trong danh sách chọn người được giao
 
-### AC-016-3: Lời mời chưa trả lời
+### AC-016-5: Lời mời chưa trả lời
 Giả sử: lời mời đang Pending
 Thì: người được mời không xuất hiện trong danh sách chọn người được giao
 
-### AC-016-4: Lời mời đã thu hồi *(Planned)*
+### AC-016-6: Lời mời đã thu hồi *(Planned)*
 Giả sử: lời mời đã bị Host thu hồi
 Khi: người được mời cố chấp nhận
 Thì: bị từ chối, người đó không trở thành thành viên
@@ -125,15 +125,15 @@ Khi: Host mở dropdown giao task khi tạo
 Thì: danh sách có username các thành viên và lựa chọn None, không cần nhập chữ
 Và: chọn None để task chưa giao
 
-### AC-017-6: Giao cho chính Host
+### AC-017-5: Giao cho chính Host
 Khi: Host tạo task và giao cho chính mình
 Thì: thành công
 
-### AC-017-7: Người không thuộc nhóm
+### AC-017-6: Người không thuộc nhóm
 Khi: tạo task và giao cho một người không thuộc nhóm hoặc chưa Accepted
 Thì: bị từ chối, task không được tạo
 
-### AC-017-9: Worker không được tạo task
+### AC-017-7: Worker không được tạo task
 Khi: Worker B tạo task mới trong nhóm
 Thì: bị từ chối, không có task mới
 
@@ -180,49 +180,49 @@ Thì: bị từ chối, T không đổi
 
 ## UC-020: Xem và lọc task nhóm
 
-### AC-020-5: Danh sách nhóm
+### AC-020-1: Danh sách nhóm
 Giả sử: nhóm có task
 Khi: Host hoặc Worker mở danh sách nhóm
 Thì: danh sách luôn theo thời gian, không có nút chuyển cách xem
 Và: task không có mức quan trọng
 
-### AC-020-10: Worker thấy toàn bộ task nhóm
+### AC-020-2: Worker thấy toàn bộ task nhóm
 Giả sử: nhóm có 5 task, 2 task giao cho Worker B, 1 task chưa giao
 Khi: Worker B mở danh sách nhóm
 Thì: B thấy cả 5 task, gồm task giao cho người khác và task chưa giao
 
-### AC-020-11: Lọc kết hợp (danh sách nhóm)
+### AC-020-3: Lọc kết hợp (danh sách nhóm)
 Giả sử: danh sách nhóm có nhiều task với trạng thái và tiêu đề khác nhau
 Khi: Host hoặc Worker lọc trạng thái In progress và thành viên được giao
 Thì: chỉ hiển thị task thỏa cả hai điều kiện
 
-### AC-020-12: Host và Worker cùng một màn hình
+### AC-020-4: Host và Worker cùng một màn hình
 Giả sử: nhóm có task, Host và Worker B cùng mở trang nhóm
 Thì: cả hai có thể xem cùng danh sách task, cùng thứ tự và mở chat của task đang chọn
 Và: chỉ Host thấy các nút thêm, sửa, xóa và giao task
 Và: khi chức năng nhắc việc được triển khai, chỉ Host được nhắc việc *(Planned)*
 
-### AC-020-13: Lọc theo người được giao
+### AC-020-5: Lọc theo người được giao
 Giả sử: nhóm có task giao cho A, task giao cho B, task chưa giao
 Khi: Host hoặc Worker lọc theo người được giao là A
 Thì: chỉ hiển thị task giao cho A
 Và: lọc "chưa giao" chỉ hiển thị task chưa giao
 
-### AC-020-14: Mọi thành viên dùng được bộ lọc nhóm
+### AC-020-6: Mọi thành viên dùng được bộ lọc nhóm
 Giả sử: Worker B (không phải Host)
 Khi: B lọc theo người được giao hoặc trạng thái
 Thì: lọc thành công, kết quả giống với khi Host lọc cùng điều kiện
 
-### AC-020-17: Người ngoài nhóm
+### AC-020-7: Người ngoài nhóm
 Khi: người không thuộc nhóm mở danh sách nhóm
 Thì: bị từ chối
 
-### AC-020-19: Task Done giữ vị trí theo deadline
+### AC-020-8: Task Done giữ vị trí theo deadline
 Giả sử: task nhóm Done có deadline đã qua
 Khi: mở danh sách nhóm
 Thì: task nằm trong mục Overdue theo thứ tự deadline và không tính vào thống kê quá hạn
 
-### AC-020-20: Phân trang sau khi lọc
+### AC-020-9: Phân trang sau khi lọc
 Giả sử: kết quả lọc có hơn 20 task
 Khi: xem trang đầu và chuyển sang trang tiếp theo
 Thì: mỗi trang có tối đa 20 task; thứ tự deadline được giữ trên các trang
@@ -237,25 +237,25 @@ Giả sử: Worker B được giao task T, T đang In progress
 Khi: B đổi T sang Done
 Thì: T có trạng thái Done
 
-### AC-021-3: Worker đổi trạng thái task giao cho người khác
+### AC-021-2: Worker đổi trạng thái task giao cho người khác
 Giả sử: task T giao cho người khác
 Khi: Worker B đổi trạng thái T
 Thì: đổi thành công
 
-### AC-021-4: Host đổi trạng thái mọi task nhóm
+### AC-021-3: Host đổi trạng thái mọi task nhóm
 Khi: Host đổi trạng thái một task nhóm bất kỳ
 Thì: đổi thành công
 
-### AC-021-8: Worker đổi trạng thái task chưa giao
+### AC-021-4: Worker đổi trạng thái task chưa giao
 Giả sử: task T chưa giao ai
 Khi: Worker B đổi trạng thái T
 Thì: đổi thành công
 
-### AC-021-9: Người ngoài nhóm
+### AC-021-5: Người ngoài nhóm
 Khi: người không thuộc nhóm đổi trạng thái một task nhóm
 Thì: bị từ chối, trạng thái không đổi
 
-### AC-021-10: Hoàn thành hoặc mở lại task nhóm
+### AC-021-6: Hoàn thành hoặc mở lại task nhóm
 Giả sử: task nhóm có deadline đã qua
 Khi: thành viên chuyển task sang Done hoặc mở lại
 Thì: task giữ vị trí theo deadline

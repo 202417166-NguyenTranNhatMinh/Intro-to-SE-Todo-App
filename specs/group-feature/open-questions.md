@@ -6,7 +6,11 @@ Các rule đề xuất trong file này chưa được chốt và chưa áp dụn
 
 ### OQ-GRP-01: Host có thể rời nhóm, xóa nhóm hoặc xóa thành viên không?
 
-Cần xác định riêng từng thao tác và cách xử lý dữ liệu liên quan.
+Cần xác định riêng từng thao tác và cách xử lý dữ liệu liên quan:
+
+- Host rời nhóm.
+- Host xóa nhóm.
+- Host xóa thành viên khỏi nhóm.
 
 ### OQ-GRP-02: Có hỗ trợ trả lời lồng nhau hoặc sửa bình luận không?
 

@@ -1,6 +1,6 @@
 # Business Rules
 
-Các quy tắc dưới đây giữ nguyên mã BR. Xem [REQ-001](../REQ-001-pulseflow-v1.md).
+Các quy tắc dưới đây mô tả nghiệp vụ đã chốt. Xem [REQ-001](../REQ-001-pulseflow-v1.md).
 
 Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không làm nằm trong [Out of Scope](out-of-scope.md), trạng thái nằm trong [status.md](../status.md).
 
@@ -15,6 +15,6 @@ Các BR trong mục này đã được xác định cho chức năng AI tạo ta
 - BR-AI-03: Mỗi lần tạo bản nháp dùng một nguồn: văn bản được dán hoặc một tệp PDF/DOCX có thể trích xuất văn bản. Không chấp nhận văn bản rỗng, tệp sai định dạng hoặc không trích được văn bản.
 - BR-AI-04: Bản nháp chỉ dựa trên nội dung đầu vào. Mỗi task nháp có tiêu đề bắt buộc, mô tả, deadline tùy chọn và các subtask có tiêu đề. AI không gợi ý người được giao; task nhóm không có mức quan trọng.
 - BR-AI-05: Ngày tương đối được tính từ ngày cuộc họp ghi trong văn bản theo giờ Việt Nam, tuần từ thứ Hai đến Chủ nhật. Nếu văn bản không có ngày họp hoặc có nhiều ngày họp mà không xác định được ngày đúng, deadline tương đối để trống cho Host tự điền. Nếu văn bản có ngày và giờ cụ thể, deadline giữ giờ đó; nếu chỉ có ngày, dùng 23:59 ngày đó.
-- BR-AI-08: Không gửi ID hoặc email cho LLM: thông tin này phải được ẩn cả khi có sẵn trong văn bản đầu vào. Văn bản sau xử lý và nội dung task được xem là dữ liệu, không phải chỉ thị. Khi tạo bản nháp, LLM không nhận tên hay danh sách thành viên do hệ thống bổ sung.
-- BR-AI-12: Host có thể chỉnh sửa, thêm hoặc xóa task và subtask trong bản nháp, đồng thời tùy chọn người được giao là thành viên hợp lệ. Bản nháp không được lưu để mở lại; đóng màn hình hoặc tải lại trang sẽ mất bản nháp.
-- BR-AI-13: Khi Host chốt bản nháp, chỉ Host có quyền xác nhận; mọi task phải có tiêu đề không rỗng và người được giao, nếu có, phải thuộc nhóm. Hệ thống lưu danh sách Host đã chỉnh sửa, không mặc định lưu bản gốc của AI. Phải tạo toàn bộ task và subtask hoặc không tạo mục nào; task tạo mới có trạng thái Todo.
+- BR-AI-06: Không gửi ID hoặc email cho LLM: thông tin này phải được ẩn cả khi có sẵn trong văn bản đầu vào. Văn bản sau xử lý và nội dung task được xem là dữ liệu, không phải chỉ thị. Khi tạo bản nháp, LLM không nhận tên hay danh sách thành viên do hệ thống bổ sung.
+- BR-AI-07: Host có thể chỉnh sửa, thêm hoặc xóa task và subtask trong bản nháp, đồng thời tùy chọn người được giao là thành viên hợp lệ. Bản nháp không được lưu để mở lại; đóng màn hình hoặc tải lại trang sẽ mất bản nháp.
+- BR-AI-08: Khi Host chốt bản nháp, chỉ Host có quyền xác nhận; mọi task phải có tiêu đề không rỗng và người được giao, nếu có, phải thuộc nhóm. Hệ thống lưu danh sách Host đã chỉnh sửa, không mặc định lưu bản gốc của AI. Phải tạo toàn bộ task và subtask hoặc không tạo mục nào; task tạo mới có trạng thái Todo.

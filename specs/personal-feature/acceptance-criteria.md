@@ -89,40 +89,40 @@ Khi: đăng nhập ở thiết bị khác và mở danh sách cá nhân
 Thì: danh sách xem theo thời gian
 Và: người dùng khác không bị ảnh hưởng
 
-### AC-010-6: Deadline có giờ và phút
+### AC-010-5: Deadline có giờ và phút
 Giả sử: task chưa Done có deadline 2026-12-01 14:30 (giờ Việt Nam)
 Khi: xem trước 14:30 ngày 2026-12-01
 Thì: task chưa quá hạn
 Và: sau 14:30 cùng ngày, task quá hạn và tự chuyển nhóm
 
-### AC-010-7: Không có deadline
+### AC-010-6: Không có deadline
 Giả sử: task chưa Done không có deadline
 Thì: task không bao giờ quá hạn và nằm cuối khi xem theo thời gian
 
-### AC-010-8: Task đã hoàn thành
+### AC-010-7: Task đã hoàn thành
 Giả sử: danh sách cá nhân có hai task Done, một cập nhật lúc 09:00 và một lúc 10:00, deadline đã qua
 Khi: xem danh sách
 Thì: cả hai nằm ở phần riêng phía sau, task cập nhật lúc 10:00 đứng trước
 Và: hiển thị gạch ngang và không bị coi là quá hạn
 
-### AC-010-9: Task tự chuyển nhóm khi đổi mức quan trọng
+### AC-010-8: Task tự chuyển nhóm khi đổi mức quan trọng
 Giả sử: task Normal, chưa quá hạn, xem theo mức quan trọng
 Khi: đổi mức quan trọng thành Important
 Thì: task chuyển ngay sang nhóm Important, chưa quá hạn
 
-### AC-010-15: Mở lại task Done, xem theo thời gian
+### AC-010-9: Mở lại task Done, xem theo thời gian
 Giả sử: danh sách cá nhân xem theo thời gian; task T (deadline 2026-12-03) đang Done, các task chưa Done khác có deadline 2026-12-01 và 2026-12-10
 Khi: T được mở lại thành Todo
 Thì: T rời phần Done và nằm giữa task deadline 2026-12-01 và 2026-12-10
 Và: T không còn gạch ngang
 
-### AC-010-16: Mở lại task Done, xem theo mức quan trọng
+### AC-010-10: Mở lại task Done, xem theo mức quan trọng
 Giả sử: danh sách cá nhân xem theo mức quan trọng; task T (Important, deadline 2026-11-28) đang Done
 Khi: T được mở lại thành In progress
 Thì: T chuyển vào nhóm Important quá hạn, ở đầu danh sách chưa Done
 Và: nếu người dùng đổi sang xem theo thời gian, T nằm đúng vị trí theo deadline
 
-### AC-010-18: Danh sách cá nhân không có lọc và tìm kiếm
+### AC-010-11: Danh sách cá nhân không có lọc và tìm kiếm
 Khi: người dùng mở danh sách cá nhân
 Thì: chỉ có nút chuyển cách xem, không có bộ lọc và không có ô tìm kiếm
 
@@ -130,23 +130,23 @@ Thì: chỉ có nút chuyển cách xem, không có bộ lọc và không có ô
 
 ## UC-011: Đổi trạng thái task cá nhân
 
-### AC-011-2: Mở lại task đã xong
+### AC-011-1: Mở lại task đã xong
 Giả sử: task Done
 Khi: người có quyền đổi sang In progress (hoặc Todo)
 Thì: đổi thành công
-Và: task cá nhân rời phần Done và quay lại vị trí theo cách xem (xem AC-010-15, AC-010-16)
+Và: task cá nhân rời phần Done và quay lại vị trí theo cách xem (xem AC-010-9, AC-010-10)
 
-### AC-011-5: Task quá hạn khi hoàn thành
+### AC-011-2: Task quá hạn khi hoàn thành
 Giả sử: task quá hạn
 Khi: đổi sang Done
 Thì: task không còn bị coi là quá hạn và xuống phần Done
 
-### AC-011-6: Mở lại task có deadline đã qua
+### AC-011-3: Mở lại task có deadline đã qua
 Giả sử: task Done có deadline 2026-11-28
 Khi: mở lại thành In progress
 Thì: task lại quá hạn
 
-### AC-011-7: Task cá nhân
+### AC-011-4: Task cá nhân
 Khi: chủ task đổi trạng thái task cá nhân của mình
 Thì: đổi thành công
 

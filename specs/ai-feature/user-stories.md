@@ -3,7 +3,9 @@
 Mỗi story ngắn, một dòng. Chi tiết nằm ở [use-cases.md](use-cases.md) và [acceptance-criteria.md](acceptance-criteria.md).
 
 ## AI
-Các story tạo task từ văn bản dưới đây thuộc v1 và có trạng thái **Planned**.
+
+Các story dưới đây thuộc v1 và có trạng thái **Planned**.
+
 - **US-32** Là Host, tôi muốn dán biên bản họp hoặc bất kỳ văn bản phân việc nào để AI tự tạo danh sách task kèm subtask. *(UC-027)*
 - **US-33** Là Host, tôi muốn tải lên tệp PDF hoặc DOCX thay vì dán văn bản. *(UC-027)*
 - **US-34** Là Host, tôi muốn xem bản nháp trong một popup và sửa tùy ý (sửa, thêm, xóa task và subtask, chọn người được giao) trước khi tạo thật. *(UC-027)*

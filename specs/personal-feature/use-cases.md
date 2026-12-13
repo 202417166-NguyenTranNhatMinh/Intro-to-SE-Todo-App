@@ -7,8 +7,10 @@
 
 ## UC-006: Tạo task cá nhân
 
-**Liên quan:** US-03, US-06 · BR-TASK-01, BR-TASK-02, BR-TASK-06
+**Liên quan:** US-06, US-08 · BR-TASK-01, BR-TASK-02, BR-TASK-06
+**Tác nhân:** Người dùng cá nhân.
 
+**Luồng chính**
 1. Người dùng nhập tiêu đề, mô tả, deadline và mức quan trọng, mặc định Normal.
 2. Hệ thống kiểm tra tiêu đề không rỗng và tạo task Todo.
 3. Task xuất hiện theo cách xem hiện tại (UC-010).
@@ -19,35 +21,38 @@ Deadline trong quá khứ vẫn hợp lệ; tiêu đề rỗng bị từ chối.
 
 ## UC-007: Sửa task cá nhân
 
-**Liên quan:** US-04, US-06 · BR-TASK-02, BR-TASK-06
+**Liên quan:** US-07, US-08 · BR-TASK-02, BR-TASK-06
 **Tác nhân:** Chủ task.
 
+**Luồng chính**
 1. Người dùng chọn task của mình và thay đổi thông tin cần sửa.
 2. Hệ thống kiểm tra quyền sở hữu và nội dung, sau đó lưu thay đổi.
 3. Task được hiển thị theo cách xem hiện tại.
 
-Task không tồn tại, không thuộc người dùng hoặc có dữ liệu không hợp lệ thì bị từ chối.
+**Ngoại lệ:** Task không tồn tại, không thuộc người dùng hoặc có dữ liệu không hợp lệ thì bị từ chối.
 
 ---
 
 ## UC-008: Xóa task cá nhân
 
-**Liên quan:** US-04 · BR-TASK-04
+**Liên quan:** US-07 · BR-TASK-04
 **Tác nhân:** Chủ task.
 
+**Luồng chính**
 1. Người dùng chọn xóa task của mình.
 2. Hệ thống kiểm tra quyền sở hữu, xóa task và các subtask của task đó.
 3. Task không còn xuất hiện trong danh sách.
 
-Task không tồn tại hoặc không thuộc người dùng thì bị từ chối.
+**Ngoại lệ:** Task không tồn tại hoặc không thuộc người dùng thì bị từ chối.
 
 ---
 
 ## UC-009: Quản lý subtask cá nhân
 
-**Liên quan:** US-05 · BR-TASK-03, BR-TASK-04
+**Liên quan:** US-09 · BR-TASK-03, BR-TASK-04
 **Tác nhân:** Chủ task.
 
+**Luồng chính**
 Người dùng mở danh sách subtask của task để xem và dùng checkbox để đổi giữa Todo và Done. Trong popup sửa task, người dùng có thể thêm hoặc xóa subtask, rồi lưu task để áp dụng thay đổi. Hệ thống kiểm tra quyền sở hữu và tính hợp lệ trước khi lưu.
 
 Giao diện chưa hỗ trợ sửa trực tiếp tiêu đề subtask. Nếu xóa một subtask rồi thêm lại với tiêu đề khác, đó là subtask mới. Xóa task cha cũng xóa các subtask của task đó (UC-008).
@@ -56,8 +61,10 @@ Giao diện chưa hỗ trợ sửa trực tiếp tiêu đề subtask. Nếu xóa
 
 ## UC-010: Xem danh sách task cá nhân
 
-**Liên quan:** US-07 đến US-10 · BR-TASK-05, BR-TASK-07, BR-TASK-09 đến BR-TASK-14
+**Liên quan:** US-10, US-11, US-12 · BR-TASK-05, BR-TASK-07, BR-TASK-09 đến BR-TASK-14
+**Tác nhân:** Người dùng cá nhân.
 
+**Luồng chính**
 1. Hệ thống tải task cá nhân của người dùng và sắp xếp theo cách xem đã lưu, mặc định theo mức quan trọng.
 2. Task chưa Done được hiển thị trước; task Done ở phần riêng phía sau và được gạch ngang. Deadline của task quá hạn được hiển thị bằng màu khác.
 3. Người dùng có thể chuyển giữa cách xem theo mức quan trọng và thời gian; lựa chọn được ghi nhớ theo tài khoản.
@@ -69,20 +76,24 @@ Các quy tắc chi tiết về thứ tự và quá hạn nằm trong Business Ru
 
 ## UC-011: Đổi trạng thái task cá nhân
 
-**Liên quan:** US-11 · BR-TASK-01, BR-TASK-05, BR-TASK-07, BR-TASK-08, BR-TASK-12
+**Liên quan:** US-13 · BR-TASK-01, BR-TASK-05, BR-TASK-07, BR-TASK-08, BR-TASK-12
+**Tác nhân:** Chủ task.
 
+**Luồng chính**
 1. Chủ task chọn Todo, In progress hoặc Done.
 2. Hệ thống kiểm tra quyền sở hữu và cập nhật trạng thái.
 3. Task Done xuống phần Done; khi mở lại, task trở về vị trí theo cách xem. Task chưa Done có deadline đã qua là quá hạn.
 
-Người dùng khác không được đổi trạng thái task cá nhân này.
+**Ngoại lệ:** Người dùng khác không được đổi trạng thái task cá nhân này.
 
 ---
 
 ## UC-012: Xem task cá nhân trên Calendar
+**Liên quan:** US-14
 
 **Tác nhân:** Người dùng đã đăng nhập.
 
+**Luồng chính**
 1. Người dùng mở Calendar và chọn cách xem Day, Week hoặc Month.
 2. Calendar hiển thị các task cá nhân có deadline theo ngày giờ Việt Nam; task không có deadline không xuất hiện trên lịch.
 3. Người dùng chọn task để xem thông tin trong popup chỉ đọc. Khi một ô không hiện hết task, người dùng chọn View all để xem toàn bộ task trong ô và chọn từng task.
@@ -93,6 +104,7 @@ Muốn sửa task hiện có, người dùng thực hiện tại My Tasks. Task 
 ---
 
 ## UC-013: Sử dụng task định kỳ
+**Liên quan:** US-15
 
 **Trạng thái:** Planned
 **Tác nhân:** Người dùng cá nhân.
