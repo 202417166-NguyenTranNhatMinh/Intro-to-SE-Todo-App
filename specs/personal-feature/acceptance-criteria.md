@@ -1,0 +1,162 @@
+# Acceptance Criteria
+
+- **Business Rules:** [personal](business-rules.md), [task chung](../shared/task-business-rules.md).
+
+- **Quy ước mã:** `AC-<UC>-<số>`, ví dụ AC-006-3 thuộc UC-006. Mỗi test tự động nên mang tên AC mà nó bảo vệ.
+- **Ngày trong ví dụ:** hôm nay là 2026-12-01, giờ Việt Nam (UTC+7).
+- **Dấu *(đề xuất)*:** hành vi chưa có trong quy tắc nghiệp vụ, cần nhóm xác nhận.
+
+---
+
+## UC-002: Quản lý task cá nhân
+
+### AC-002-1: Tạo task hợp lệ
+Giả sử: người dùng đã đăng nhập
+Khi: tạo task với tiêu đề "Làm bài tập", không chọn mức quan trọng
+Thì: task có trạng thái Todo và mức quan trọng Normal
+
+### AC-002-2: Tiêu đề rỗng
+Khi: tạo task với tiêu đề rỗng
+Thì: từ chối, không tạo task
+
+### AC-002-3: Deadline ở quá khứ
+Khi: tạo task với deadline 2026-11-28
+Thì: tạo thành công
+Và: task được coi là quá hạn
+
+### AC-002-4: Đặt mức quan trọng
+Khi: tạo hoặc sửa task thành Important
+Thì: khi xem theo mức quan trọng, task nằm trong nhóm Important
+
+### AC-002-5: Xóa task cha
+Giả sử: task A có 2 subtask
+Khi: xóa task A
+Thì: task A và cả 2 subtask bị xóa
+
+### AC-002-6: Subtask thuộc đúng một task
+Khi: tạo subtask từ task A
+Thì: subtask thuộc task A và có trạng thái riêng
+
+### AC-002-7: Không truy cập task của người khác
+Giả sử: task thuộc người dùng B
+Khi: người dùng A sửa hoặc xóa task đó
+Thì: bị từ chối, task không đổi
+
+---
+
+## UC-003: Xem danh sách task cá nhân
+
+### AC-003-1: Sắp xếp theo thời gian
+Giả sử: 4 task chưa Done: A (deadline 2026-12-05), B (deadline 2026-11-28), C (không deadline), D (deadline 2026-12-05, tạo sau A)
+Khi: xem theo thời gian
+Thì: thứ tự là B, A, D, C
+
+### AC-003-2: Sắp xếp theo mức quan trọng
+Giả sử: 4 task chưa Done: P1 (Important, quá hạn), P2 (Important, chưa quá hạn), N1 (Normal, quá hạn), N2 (Normal, chưa quá hạn)
+Khi: xem theo mức quan trọng
+Thì: các nhóm xuất hiện theo thứ tự P1, P2, N1, N2
+Và: trong mỗi nhóm, task xếp theo thời gian
+
+### AC-003-3: Cách xem mặc định
+Giả sử: người dùng cá nhân chưa từng đổi cách xem
+Khi: mở danh sách cá nhân
+Thì: danh sách xem theo mức quan trọng
+
+### AC-003-4: Nhớ cách xem theo tài khoản
+Giả sử: người dùng đổi sang xem theo thời gian
+Khi: đăng nhập ở thiết bị khác và mở danh sách cá nhân
+Thì: danh sách xem theo thời gian
+Và: người dùng khác không bị ảnh hưởng
+
+### AC-003-6: Deadline có giờ và phút
+Giả sử: task chưa Done có deadline 2026-12-01 14:30 (giờ Việt Nam)
+Khi: xem trước 14:30 ngày 2026-12-01
+Thì: task chưa quá hạn
+Và: sau 14:30 cùng ngày, task quá hạn và tự chuyển nhóm
+
+### AC-003-7: Không có deadline
+Giả sử: task chưa Done không có deadline
+Thì: task không bao giờ quá hạn và nằm cuối khi xem theo thời gian
+
+### AC-003-8: Task đã hoàn thành
+Giả sử: danh sách cá nhân có hai task Done, một cập nhật lúc 09:00 và một lúc 10:00, deadline đã qua
+Khi: xem danh sách
+Thì: cả hai nằm ở phần riêng phía sau, task cập nhật lúc 10:00 đứng trước
+Và: hiển thị gạch ngang và không bị coi là quá hạn
+
+### AC-003-9: Task tự chuyển nhóm khi đổi mức quan trọng
+Giả sử: task Normal, chưa quá hạn, xem theo mức quan trọng
+Khi: đổi mức quan trọng thành Important
+Thì: task chuyển ngay sang nhóm Important, chưa quá hạn
+
+### AC-003-15: Mở lại task Done, xem theo thời gian
+Giả sử: danh sách cá nhân xem theo thời gian; task T (deadline 2026-12-03) đang Done, các task chưa Done khác có deadline 2026-12-01 và 2026-12-10
+Khi: T được mở lại thành Todo
+Thì: T rời phần Done và nằm giữa task deadline 2026-12-01 và 2026-12-10
+Và: T không còn gạch ngang
+
+### AC-003-16: Mở lại task Done, xem theo mức quan trọng
+Giả sử: danh sách cá nhân xem theo mức quan trọng; task T (Important, deadline 2026-11-28) đang Done
+Khi: T được mở lại thành In progress
+Thì: T chuyển vào nhóm Important quá hạn, ở đầu danh sách chưa Done
+Và: nếu người dùng đổi sang xem theo thời gian, T nằm đúng vị trí theo deadline
+
+### AC-003-18: Danh sách cá nhân không có lọc và tìm kiếm
+Khi: người dùng mở danh sách cá nhân
+Thì: chỉ có nút chuyển cách xem, không có bộ lọc và không có ô tìm kiếm
+
+---
+
+## UC-007: Đổi trạng thái task cá nhân
+
+### AC-007-2: Mở lại task đã xong
+Giả sử: task Done
+Khi: người có quyền đổi sang In progress (hoặc Todo)
+Thì: đổi thành công
+Và: task cá nhân rời phần Done và quay lại vị trí theo cách xem (xem AC-003-15, AC-003-16)
+
+### AC-007-5: Task quá hạn khi hoàn thành
+Giả sử: task quá hạn
+Khi: đổi sang Done
+Thì: task không còn bị coi là quá hạn và xuống phần Done
+
+### AC-007-6: Mở lại task có deadline đã qua
+Giả sử: task Done có deadline 2026-11-28
+Khi: mở lại thành In progress
+Thì: task lại quá hạn
+
+### AC-007-7: Task cá nhân
+Khi: chủ task đổi trạng thái task cá nhân của mình
+Thì: đổi thành công
+
+---
+
+## UC-013: Calendar cá nhân
+
+### AC-013-1: Chỉ hiển thị task có deadline
+Giả sử: người dùng có task cá nhân có deadline và task không có deadline
+Khi: mở Calendar
+Thì: task có deadline xuất hiện theo ngày và giờ Việt Nam; task không có deadline không xuất hiện trên lịch
+
+### AC-013-2: Đồng bộ với My Tasks
+Khi: người dùng tạo, sửa, xóa hoặc đổi trạng thái task cá nhân thành công
+Thì: Calendar phản ánh dữ liệu tương ứng khi người dùng mở hoặc xem Calendar trong cùng phiên
+
+### AC-013-3: Xem chi tiết chỉ đọc
+Khi: người dùng chọn một task trên Calendar
+Thì: popup hiển thị thông tin task ở chế độ chỉ đọc; người dùng sửa task hiện có tại My Tasks
+
+### AC-013-4: Xem toàn bộ task trong ô lịch
+Giả sử: một ô lịch có nhiều task hơn số lượng có thể hiển thị
+Khi: người dùng chọn View all
+Thì: popup liệt kê toàn bộ task của ô và cho phép chọn từng task để xem chi tiết
+
+### AC-013-5: Chế độ và trạng thái
+Khi: người dùng xem Calendar
+Thì: có các chế độ Day, Week và Month; task Todo, In progress và Done được phân biệt bằng màu cam, xanh biển và xanh lá tương ứng
+
+### AC-013-6: Thống kê ngày được chọn
+Giả sử: người dùng chọn một ngày trên Calendar
+Khi: xem Day at a glance
+Thì: thấy số task đến hạn, đã Done và quá hạn của ngày đó
+Và: khi có task, thanh tiến độ thể hiện tỷ lệ Done; khi không có task, hiển thị trạng thái trống

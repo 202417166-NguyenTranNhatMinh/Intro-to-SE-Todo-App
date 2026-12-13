@@ -117,6 +117,25 @@ test(
       assert.equal(summary.openTaskCount, 0);
       assert.equal(summary.members.length, 1);
       assert.equal(summary.members[0].id, hostId);
+      assert.equal(summary.stats.nextOverdueDeadline, null);
+
+      await client.query(
+        `INSERT INTO tasks (group_id, title, due_at, status)
+         VALUES ($1, 'Already overdue', NOW() - INTERVAL '1 hour', 'TODO'),
+                ($1, 'Next deadline', NOW() + INTERVAL '1 hour', 'TODO'),
+                ($1, 'Later deadline', NOW() + INTERVAL '2 hours', 'IN_PROGRESS'),
+                ($1, 'Done sooner', NOW() + INTERVAL '30 minutes', 'DONE')`,
+        [body.data.id],
+      );
+      const updatedList = await fetch(url, { headers: { Cookie: `session=${jwt.sign({}, env.jwtSecret, { subject: hostId })}` } });
+      assert.equal(updatedList.status, 200);
+      const updatedSummary = ((await updatedList.json()) as any).data[0];
+      const expectedDeadline = await client.query<{ due_at: Date }>(
+        "SELECT due_at FROM tasks WHERE group_id = $1 AND title = 'Next deadline'",
+        [body.data.id],
+      );
+      assert.equal(new Date(updatedSummary.stats.nextOverdueDeadline).getTime(), expectedDeadline.rows[0].due_at.getTime());
+      assert.equal(updatedSummary.stats.overdue, 1);
 
       // Simulate an error on the second insert and verify the group is rolled back.
       await client.query(`CREATE FUNCTION reject_test_membership() RETURNS trigger AS $$

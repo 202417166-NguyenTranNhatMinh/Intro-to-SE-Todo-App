@@ -1,0 +1,81 @@
+erDiagram
+    %% Schema after migrations 001-011; PLANNED entities are not implemented.
+    users ||--o{ groups : hosts
+    users ||--o{ group_members : joins
+    groups ||--o{ group_members : contains
+    users ||--o{ group_invitations : receives
+    groups ||--o{ group_invitations : has
+    users o|--o{ tasks : owns
+    groups o|--o{ tasks : contains
+    group_members o|--o{ tasks : assigned
+    tasks ||--o{ subtasks : contains
+    users ||--o{ comments : writes
+    tasks ||--o{ comments : has
+    tasks ||--o{ reminder_logs_PLANNED : has
+    users {
+        uuid id PK
+        text google_id UK
+        text email UK
+        text display_name
+        text avatar_url
+        text username UK "nullable; lowercase; 3-30 characters"
+        text personal_view "IMPORTANCE or TIME"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    groups {
+        uuid id PK
+        text name
+        text description "not null; default empty string"
+        uuid host_id FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    group_members {
+        uuid group_id PK,FK
+        uuid user_id PK,FK
+        timestamptz joined_at
+    }
+    group_invitations {
+        uuid id PK
+        uuid group_id FK
+        uuid invited_user_id FK
+        text status "PENDING ACCEPTED REJECTED EXPIRED"
+        text token_hash UK
+        timestamptz created_at
+        timestamptz expires_at "6 days by default"
+        timestamptz responded_at
+    }
+    tasks {
+        uuid id PK
+        uuid owner_user_id FK "personal tasks only"
+        uuid group_id FK "group tasks only"
+        uuid assignee_id FK "optional group member"
+        text title
+        text description
+        timestamptz due_at
+        task_status status "TODO IN_PROGRESS DONE"
+        text importance "personal only; NORMAL or IMPORTANT"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    subtasks {
+        uuid id PK
+        uuid task_id FK
+        text title
+        task_status status "TODO IN_PROGRESS DONE"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    comments {
+        uuid id PK
+        uuid task_id FK
+        uuid author_id FK
+        text content
+        timestamptz created_at
+    }
+    reminder_logs_PLANNED {
+        uuid id PK
+        uuid task_id FK
+        timestamptz sent_at
+    }

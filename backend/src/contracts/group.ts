@@ -24,7 +24,15 @@ export const groupSummarySchema = groupResponseSchema.extend({
   members: z.array(z.object({
     id: z.uuid(), username: z.string().nullable(), displayName: z.string(), avatarUrl: z.string().nullable(),
   })),
-  stats: z.object({ total: z.number().int().nonnegative(), done: z.number().int().nonnegative(), inProgress: z.number().int().nonnegative(), overdue: z.number().int().nonnegative(), dueToday: z.number().int().nonnegative(), doneToday: z.number().int().nonnegative() }),
+  stats: z.object({
+    total: z.number().int().nonnegative(),
+    done: z.number().int().nonnegative(),
+    inProgress: z.number().int().nonnegative(),
+    overdue: z.number().int().nonnegative(),
+    nextOverdueDeadline: z.iso.datetime({ offset: true }).nullable(),
+    dueToday: z.number().int().nonnegative(),
+    doneToday: z.number().int().nonnegative(),
+  }),
 });
 
 export type CreateGroupRequest = z.infer<typeof createGroupSchema>;

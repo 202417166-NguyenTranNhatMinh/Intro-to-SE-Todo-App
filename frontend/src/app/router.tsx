@@ -8,7 +8,6 @@ import { MyTeamsPage } from "../pages/MyTeamsPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PersonalPage } from "../pages/PersonalPage";
 import { MyProfilePage } from "../pages/ProfilePage";
-import { TeamWorkspacePage } from "../pages/TeamWorkspacePage";
 import { GroupTasksPage } from "../pages/GroupTasksPage";
 import { ProtectedRoute, useProtectedAuth } from "./ProtectedRoute";
 
@@ -25,11 +24,6 @@ function CalendarRoute() {
 function ProfileRoute() {
   const { user, onSignOut, onUserUpdated } = useProtectedAuth();
   return <MyProfilePage user={user} onSignOut={onSignOut} onUserUpdated={onUserUpdated} />;
-}
-
-function TeamRoute() {
-  const { user, onSignOut } = useProtectedAuth();
-  return <TeamWorkspacePage user={user} onSignOut={onSignOut} />;
 }
 
 function MyTeamsRoute() {
@@ -65,11 +59,6 @@ export function AppRouter() {
           />
           <Route path="/team/tasks" element={<MyTeamsRoute />} />
           <Route path="/team/groups/:teamId/tasks" element={<GroupTasksRoute />} />
-          <Route
-            path="/team/tasks/:taskId/chat"
-            element={<TeamRoute />}
-          />
-          <Route path="/team/:section" element={<TeamRoute />} />
         </Route>
         <Route path="*" element={<NotFoundPage mode="not-found" />} />
       </Routes>

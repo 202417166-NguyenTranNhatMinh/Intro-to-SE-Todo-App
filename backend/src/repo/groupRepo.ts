@@ -55,6 +55,7 @@ export async function listGroupsForUser(userId: string) {
           'done', COUNT(*) FILTER (WHERE t.status = 'DONE')::int,
           'inProgress', COUNT(*) FILTER (WHERE t.status = 'IN_PROGRESS')::int,
           'overdue', COUNT(*) FILTER (WHERE t.status <> 'DONE' AND t.due_at < NOW())::int,
+          'nextOverdueDeadline', MIN(t.due_at) FILTER (WHERE t.status <> 'DONE' AND t.due_at > NOW()),
           'dueToday', COUNT(*) FILTER (WHERE (t.due_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)::int,
           'doneToday', COUNT(*) FILTER (WHERE t.status = 'DONE' AND (t.due_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)::int
         ) FROM tasks t WHERE t.group_id = g.id) AS stats,

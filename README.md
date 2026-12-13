@@ -1,6 +1,6 @@
 # To-do App with AI
 
-A web to-do app with a Personal Mode and a Group Mode (Host / Worker), with AI-assisted comment summaries and progress reports for group Hosts.
+A web to-do app with a Personal Mode and a Group Mode (Host / Worker), with planned AI-assisted task creation from text for group Hosts.
 
 **Stack:** React (Vite) · Node.js + Express (TypeScript) · PostgreSQL
 
@@ -143,7 +143,7 @@ List only files already fully applied; baselining does not inspect or change the
 
 ## API contracts and errors
 
-Backend request and response types are in `backend/src/contracts/`. The current API specification is [`docs/openapi.yaml`](docs/openapi.yaml), which can be opened in an OpenAPI viewer. It describes the endpoints implemented today, not the planned features in the business rules.
+Backend request and response types are in `backend/src/contracts/`. The current API specification is [`docs/openapi/openapi.yaml`](docs/openapi/openapi.yaml), which can be opened in an OpenAPI viewer. It describes the endpoints implemented today, not the planned features in the business rules.
 
 JSON success and error responses use `{ "status": 200, "message": "Success", "data": ... }`; `status` matches the HTTP status. Errors use the same shape with an appropriate status and normally `data: null`. Unexpected errors return a generic 500 message. Google OAuth endpoints redirect, and successful task deletion and logout return HTTP 204 without a body. The task API remains authenticated and scoped to the current user.
 
@@ -174,6 +174,8 @@ Apply migration 007 with `npm run db:migrate` in `backend/`. Configure `RESEND_A
 
 A Host sends `POST /api/groups/:groupId/invitations` with `{ "username": "member_name" }`. The backend looks up the recipient email without returning it to the Host, sends the invitation and returns its expiration time. An unanswered invitation expires after 6 days; an unexpired pending invitation cannot be resent.
 
-Email links open the frontend, which asks the recipient to sign in if necessary and then posts an acceptance or rejection. Only the invited account can respond. The invitation link is kept in the same browser tab while the user signs in. Creating a group is implemented, but the group detail page and invitation-management screens are not yet implemented.
+Email links open the frontend, which asks the recipient to sign in if necessary and then posts an acceptance or rejection. Only the invited account can respond. The invitation link is kept in the same browser tab while the user signs in. My Teams and group task pages are available; invitation responses remain email-based and invitation revocation is not yet implemented.
+
+Feature API guides are grouped under [docs/api](docs/api/), with the ERD under [docs/design](docs/design/erd.md).
 
 Run `RUN_DB_INTEGRATION=1 npm test` (PowerShell: `$env:RUN_DB_INTEGRATION='1'; npm test`) from `backend/` to exercise the invitation flow with a mocked Resend endpoint; this does not send real email.
