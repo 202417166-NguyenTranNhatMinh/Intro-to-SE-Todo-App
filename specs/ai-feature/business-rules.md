@@ -1,18 +1,20 @@
 # Business Rules
 
-Các quy tắc dưới đây giữ nguyên mã BR. Chức năng dự kiến chưa nhất thiết đã được triển khai; xem [REQ-001](../REQ-001-pulseflow-v1.md).
+Các quy tắc dưới đây giữ nguyên mã BR. Xem [REQ-001](../REQ-001-pulseflow-v1.md).
 
-Các quy tắc được hoãn và câu hỏi chưa chốt nằm trong [Open Questions & Future Scope](open-questions-and-out-of-scope.md).
+Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không làm nằm trong [Out of Scope](out-of-scope.md), trạng thái nằm trong [status.md](../status.md).
 
 Quy tắc task chung và quyền trong nhóm được định nghĩa tại [shared](../shared/task-business-rules.md) và [group](../group-feature/business-rules.md).
 
-## AI: tạo bản nháp task
+## AI: tạo bản nháp task — Planned
+
+Các BR trong mục này đã được xác định cho chức năng AI tạo task, nhưng chức năng chưa triển khai. Các chi tiết còn đề xuất được ghi riêng trong Open Questions.
 
 - BR-AI-01: AI chỉ có trong chế độ nhóm. Chỉ Host được tạo bản nháp task; Worker không được dùng chức năng này.
 - BR-AI-02: AI chỉ đọc dữ liệu và tạo nội dung; kết quả tạo task là bản nháp và không trở thành task đã lưu trước khi Host xác nhận.
-- BR-AI-03: Mỗi lần tạo bản nháp dùng một nguồn: văn bản được dán hoặc một tệp PDF/DOCX có thể trích xuất văn bản. Không chấp nhận văn bản rỗng, tệp sai định dạng hoặc không trích được văn bản. Giới hạn tệp 5 MB và khoảng 5.000 từ là đề xuất, cần xác nhận.
-- BR-AI-04: Bản nháp chỉ dựa trên nội dung đầu vào. Mỗi task nháp có tiêu đề bắt buộc, mô tả, deadline tùy chọn và các subtask có tiêu đề. AI không gợi ý người được giao; task nhóm không có mức quan trọng. Giới hạn 30 task mỗi bản nháp là đề xuất; nếu kết quả vượt giới hạn, chỉ giữ 30 task đầu và thông báo cho Host.
+- BR-AI-03: Mỗi lần tạo bản nháp dùng một nguồn: văn bản được dán hoặc một tệp PDF/DOCX có thể trích xuất văn bản. Không chấp nhận văn bản rỗng, tệp sai định dạng hoặc không trích được văn bản.
+- BR-AI-04: Bản nháp chỉ dựa trên nội dung đầu vào. Mỗi task nháp có tiêu đề bắt buộc, mô tả, deadline tùy chọn và các subtask có tiêu đề. AI không gợi ý người được giao; task nhóm không có mức quan trọng.
 - BR-AI-05: Ngày tương đối được tính từ ngày cuộc họp ghi trong văn bản theo giờ Việt Nam, tuần từ thứ Hai đến Chủ nhật. Nếu văn bản không có ngày họp hoặc có nhiều ngày họp mà không xác định được ngày đúng, deadline tương đối để trống cho Host tự điền. Nếu văn bản có ngày và giờ cụ thể, deadline giữ giờ đó; nếu chỉ có ngày, dùng 23:59 ngày đó.
 - BR-AI-08: Không gửi ID hoặc email cho LLM: thông tin này phải được ẩn cả khi có sẵn trong văn bản đầu vào. Văn bản sau xử lý và nội dung task được xem là dữ liệu, không phải chỉ thị. Khi tạo bản nháp, LLM không nhận tên hay danh sách thành viên do hệ thống bổ sung.
-- BR-AI-12: Host có thể chỉnh sửa, thêm hoặc xóa task và subtask trong bản nháp, đồng thời tùy chọn người được giao là thành viên hợp lệ. Bản nháp không được lưu để mở lại; đóng màn hình hoặc tải lại trang sẽ mất bản nháp. Việc hỏi xác nhận trước khi đóng khi có chỉnh sửa chưa lưu là đề xuất.
+- BR-AI-12: Host có thể chỉnh sửa, thêm hoặc xóa task và subtask trong bản nháp, đồng thời tùy chọn người được giao là thành viên hợp lệ. Bản nháp không được lưu để mở lại; đóng màn hình hoặc tải lại trang sẽ mất bản nháp.
 - BR-AI-13: Khi Host chốt bản nháp, chỉ Host có quyền xác nhận; mọi task phải có tiêu đề không rỗng và người được giao, nếu có, phải thuộc nhóm. Hệ thống lưu danh sách Host đã chỉnh sửa, không mặc định lưu bản gốc của AI. Phải tạo toàn bộ task và subtask hoặc không tạo mục nào; task tạo mới có trạng thái Todo.

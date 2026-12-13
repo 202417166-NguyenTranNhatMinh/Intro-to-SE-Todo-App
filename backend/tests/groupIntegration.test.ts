@@ -10,7 +10,7 @@ import { pool } from "../src/config/db";
 import { env } from "../src/config/env";
 
 test(
-  "AC-004-1: group creation assigns the session user as host and member atomically",
+  "AC-014-1: group creation assigns the session user as host and member atomically",
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
   async () => {
     const schema = `test_group_${crypto.randomBytes(8).toString("hex")}`;

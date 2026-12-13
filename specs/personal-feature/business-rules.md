@@ -1,6 +1,6 @@
 # Business Rules: Personal
 
-Quy tắc chung cho task và subtask nằm tại [shared](../shared/task-business-rules.md). Chủ task có quyền thay đổi trạng thái task cá nhân của mình. Các mục được hoãn nằm trong [Open Questions & Future Scope](open-questions-and-out-of-scope.md).
+Quy tắc chung cho task và subtask nằm tại [shared](../shared/task-business-rules.md). Chủ task có quyền thay đổi trạng thái task cá nhân của mình. Câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md), feature không làm trong [Out of Scope](out-of-scope.md), trạng thái chức năng trong [status.md](../status.md).
 
 - BR-TASK-02: Task cá nhân có mức quan trọng Normal hoặc Important, mặc định Normal.
 - BR-TASK-09: Danh sách task cá nhân có hai cách xem: theo mức quan trọng hoặc theo thời gian, mặc định theo mức quan trọng; lựa chọn được ghi nhớ theo tài khoản.
