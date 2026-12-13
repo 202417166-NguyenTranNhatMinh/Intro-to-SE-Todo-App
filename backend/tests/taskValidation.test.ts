@@ -7,7 +7,7 @@ import {
 } from "../src/contracts/task";
 import { validate } from "../src/utils/validate";
 
-test("AC-002-1: task defaults to NORMAL and valid subtasks", () => {
+test("AC-006-1: task defaults to NORMAL and valid subtasks", () => {
   const result = validate(createTaskSchema, {
     title: "  Write report  ",
     subtasks: [{ title: "Research" }],
@@ -16,7 +16,7 @@ test("AC-002-1: task defaults to NORMAL and valid subtasks", () => {
   assert.equal(result.importance, "NORMAL");
   assert.equal(result.subtasks[0].status, "TODO");
 });
-test("AC-002-2: empty titles and unknown fields are rejected", () => {
+test("AC-006-2: empty titles and unknown fields are rejected", () => {
   assert.throws(() => validate(createTaskSchema, { title: "  " }), {
     status: 400,
   });
@@ -52,7 +52,7 @@ test("PATCH rejects empty, system fields and invalid subtasks", () => {
     true,
   );
 });
-test("AC-003-4: personal view accepts only configured modes", () => {
+test("AC-010-4: personal view accepts only configured modes", () => {
   assert.equal(
     updatePersonalViewSchema.safeParse({ personalView: "TIME" }).success,
     true,

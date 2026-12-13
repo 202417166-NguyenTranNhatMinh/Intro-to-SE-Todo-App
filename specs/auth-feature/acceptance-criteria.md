@@ -2,13 +2,13 @@
 
 - **Business Rules:** [auth](business-rules.md).
 
-- **Quy ước mã:** `AC-<UC>-<số>`, ví dụ AC-006-3 thuộc UC-006. Mỗi test tự động nên mang tên AC mà nó bảo vệ.
+- **Quy ước mã:** `AC-<UC>-<số>`, ví dụ AC-001-1 thuộc UC-001. Mỗi test tự động nên mang tên AC mà nó bảo vệ.
 - **Ngày trong ví dụ:** hôm nay là 2026-12-01, giờ Việt Nam (UTC+7).
 - **Dấu *(đề xuất)*:** hành vi chưa có trong quy tắc nghiệp vụ, cần nhóm xác nhận.
 
 ---
 
-## UC-001: Đăng nhập và đăng xuất bằng Google
+## UC-001: Đăng nhập bằng Google
 
 ### AC-001-1: Đăng nhập lần đầu
 Giả sử: chưa có tài khoản, Google xác nhận email đã xác minh
@@ -36,33 +36,65 @@ Giả sử: phiên được tạo cách đây hơn 7 ngày
 Khi: gọi chức năng cần đăng nhập
 Thì: bị từ chối và yêu cầu đăng nhập lại
 
-### AC-001-6: Đăng xuất
-Giả sử: người dùng đang đăng nhập
-Khi: đăng xuất
-Thì: cookie phiên bị xóa
-Và: trình duyệt không gửi cookie phiên sau đăng xuất thì bị từ chối khi gọi chức năng cần đăng nhập
-Và: token đã sao chép trước đó không bị thu hồi và vẫn có hiệu lực đến khi hết hạn
-
 ---
 
-### AC-001-7: Bắt buộc chọn username
+## UC-002: Chọn username lần đầu
+
+### AC-002-1: Bắt buộc chọn username
 Giả sử: người dùng đã đăng nhập Google nhưng chưa có username
 Khi: truy cập ứng dụng hoặc API nghiệp vụ
 Thì: phải chọn username trước khi sử dụng
 
-### AC-001-8: Kiểm tra và xác nhận username
+### AC-002-2: Kiểm tra và xác nhận username
 Giả sử: người dùng nhập username hợp lệ
 Khi: ngừng gõ 500 ms và xác nhận
 Thì: frontend kiểm tra khả dụng; backend kiểm tra lại và lưu username duy nhất
 Và: username được chuẩn hóa thành chữ thường và có thể đổi trong Profile
 
-### AC-001-9: Username trùng hoặc không hợp lệ
+### AC-002-3: Username trùng hoặc không hợp lệ
 Khi: xác nhận username trùng hoặc không đúng định dạng 3–30 chữ cái ASCII, chữ số, dấu gạch dưới
 Thì: bị từ chối và có thể chọn username khác
 
+---
 
-### AC-001-10: Đổi username trong Profile
+## UC-003: Xem Profile
+
+### AC-003-1: Xem thông tin cơ bản
+Giả sử: người dùng đã đăng nhập và chọn username
+Khi: mở Profile
+Thì: thấy tên hiển thị, email, username và ảnh đại diện của tài khoản đang đăng nhập; nếu không tải được ảnh thì hiển thị ký tự thay thế
+
+---
+
+## UC-004: Đổi username
+
+### AC-004-1: Đổi username hợp lệ
 Giả sử: người dùng đã có username
-Khi: chọn username mới khác, hợp lệ và chưa được sử dụng
-Thì: kiểm tra sau 500 ms, xác nhận và lưu username mới; hiển thị username mới trong Profile
-Và: username trùng hiện tại, sai định dạng hoặc đã sử dụng không được xác nhận
+Khi: nhập username mới khác, hợp lệ và chưa được sử dụng, rồi xác nhận
+Thì: hệ thống kiểm tra sau 500 ms, lưu và hiển thị username mới trong Profile
+Và: username cũ có thể được tài khoản khác chọn
+
+### AC-004-2: Username không hợp lệ hoặc trùng
+Khi: nhập username trùng hiện tại, sai định dạng hoặc đã được sử dụng
+Thì: thông báo và không cho xác nhận
+
+### AC-004-3: Username vừa được người khác chọn
+Giả sử: username được báo khả dụng nhưng tài khoản khác chọn trước khi người dùng xác nhận
+Khi: người dùng xác nhận
+Thì: bị từ chối và username hiện tại không thay đổi
+
+### AC-004-4: Task nhóm sau khi đổi username
+Giả sử: người dùng được giao task trong nhóm
+Khi: đổi username thành công và tải lại thông tin task
+Thì: task vẫn được giao cho cùng tài khoản và hiển thị username mới
+
+---
+
+## UC-005: Đăng xuất
+
+### AC-005-1: Đăng xuất
+Giả sử: người dùng đang đăng nhập
+Khi: đăng xuất
+Thì: cookie phiên bị xóa
+Và: trình duyệt không gửi cookie phiên sau đăng xuất thì bị từ chối khi gọi chức năng cần đăng nhập
+Và: token đã sao chép trước đó không bị thu hồi và vẫn có hiệu lực đến khi hết hạn

@@ -2,7 +2,7 @@
 
 Các quy tắc dưới đây giữ nguyên mã BR. Chức năng dự kiến chưa nhất thiết đã được triển khai; xem [REQ-001](../REQ-001-pulseflow-v1.md).
 
-Các quy tắc được hoãn và câu hỏi chưa chốt nằm trong [Open Questions & Future Scope](open-questions-and-out-of-scope.md).
+Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không làm nằm trong [Out of Scope](out-of-scope.md).
 
 ## Xác thực và tài khoản
 

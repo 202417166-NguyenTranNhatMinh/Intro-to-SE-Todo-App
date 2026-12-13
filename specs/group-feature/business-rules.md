@@ -2,29 +2,37 @@
 
 Các quy tắc dưới đây giữ nguyên mã BR. Chức năng dự kiến chưa nhất thiết đã được triển khai; xem [REQ-001](../REQ-001-pulseflow-v1.md).
 
-Các quy tắc được hoãn và câu hỏi chưa chốt nằm trong [Open Questions & Future Scope](open-questions-and-out-of-scope.md).
+Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không làm nằm trong [Out of Scope](out-of-scope.md), trạng thái chức năng nằm trong [status.md](../status.md).
 
 Quy tắc chung về task và subtask nằm tại [shared](../shared/task-business-rules.md).
 
 ## Nhóm, phân quyền và lời mời
 
 - BR-GRP-01: Người tạo nhóm là Host; trong v1, mỗi nhóm có đúng một Host.
-- BR-GRP-02: Chỉ Host được tạo, sửa, xóa và giao task nhóm, kể cả tạo nhiều task từ bản nháp AI. Worker không có các quyền này.
+- BR-GRP-02: Chỉ Host được tạo, sửa, xóa và giao task nhóm. Worker không có các quyền này. Tạo nhiều task từ bản nháp AI cũng chỉ dành cho Host *(Planned)*.
 - BR-GRP-03: Mỗi task nhóm có tối đa một người được giao; người đó phải là thành viên nhóm và có thể là Host. Việc được giao không cấp thêm quyền; quyền được xác định theo vai trò Host hoặc Worker.
 - BR-GRP-04: Mọi thành viên nhóm có thể đổi trạng thái và bình luận trên bất kỳ task nào trong nhóm, kể cả task được giao cho người khác hoặc chưa giao. Quyền tạo, sửa, xóa và giao task tuân theo BR-GRP-02.
 - BR-GRP-05: Task nhóm được xếp theo deadline tăng dần, sau đó theo thời gian tạo; task không có deadline nằm cuối. Task Done giữ thứ tự deadline bất kể trạng thái; mở lại task không thay đổi thứ tự này.
-- BR-GRP-06: Lời mời có trạng thái Pending, Accepted, Rejected hoặc Expired; hết hạn sau 6 ngày từ khi tạo. Chỉ lời mời Pending có thể được Host thu hồi.
-- BR-GRP-07: Khi Worker rời nhóm, task đang giao cho họ chuyển thành chưa giao; task vẫn được giữ.
+- BR-GRP-06: Lời mời có trạng thái Pending, Accepted, Rejected hoặc Expired; hết hạn sau 6 ngày từ khi tạo. Chỉ lời mời Pending có thể được Host thu hồi *(Planned: thu hồi lời mời)*.
+- BR-GRP-07 *(Planned)*: Khi Worker rời nhóm, task đang giao cho họ chuyển thành chưa giao; task vẫn được giữ.
 - BR-GRP-08: Host mời bằng username. Username không tồn tại thì không tạo lời mời; email người nhận không được tiết lộ cho Host. Không gửi thêm lời mời tới cùng người dùng trong cùng nhóm khi đã có lời mời Pending còn hiệu lực; có thể mời lại sau khi hết hạn. Chỉ tài khoản được mời có quyền chấp nhận hoặc từ chối; chấp nhận làm người được mời trở thành thành viên.
 - BR-GRP-09: Host có thể giao task ngay khi tạo hoặc giao lại sau; task cũng có thể chưa giao. Chỉ thành viên hiện tại, bao gồm Host, có thể được giao; người có lời mời Pending hoặc Rejected không thuộc danh sách này.
 - BR-GRP-10: Host và Worker đều được bình luận trên mọi task nhóm.
 - BR-GRP-11: Mọi thành viên có thể lọc danh sách task nhóm theo trạng thái và người được giao, bao gồm task chưa giao. Task vẫn theo thứ tự deadline bất kể trạng thái (BR-GRP-05); không hỗ trợ tìm theo nội dung task.
 - BR-GRP-12: Mọi thành viên nhóm được xem, tạo, sửa, đổi trạng thái và xóa subtask của bất kỳ task nào trong nhóm.
-- BR-GRP-13: Xóa task nhóm sẽ xóa subtask, bình luận và lịch sử nhắc việc gắn với task.
+- BR-GRP-13: Xóa task nhóm sẽ xóa subtask và bình luận gắn với task. Lịch sử nhắc việc gắn với task cũng sẽ bị xóa *(Planned: lịch sử nhắc việc)*.
 
 - BR-GRP-14: Task nhóm không có mức quan trọng.
 
-## Nhắc việc
+## Tổng hợp task nhóm được giao — Planned
+
+- BR-GRP-15: Người dùng được xem tại một nơi các task nhóm được giao cho tài khoản của mình trong các nhóm mà họ là thành viên, bao gồm cả task đã Done.
+- BR-GRP-16: Mỗi task trong danh sách tổng hợp gắn với nhóm chứa task đó; người dùng có thể điều hướng đến nhóm tương ứng. Danh sách sử dụng task nhóm gốc, không tạo task cá nhân hay cấp thêm quyền trong nhóm.
+- BR-GRP-17: Khi task không còn được giao cho người dùng, bị xóa hoặc người dùng không còn là thành viên nhóm, task không còn thuộc danh sách tổng hợp của người đó khi dữ liệu được cập nhật.
+
+## Nhắc việc — Planned
+
+Các BR trong mục này thuộc chức năng nhắc việc chưa triển khai.
 
 - BR-REM-01: Chỉ Host được gửi email nhắc việc cho task.
 - BR-REM-02: Mỗi task được nhắc tối đa một lần trong một giờ.

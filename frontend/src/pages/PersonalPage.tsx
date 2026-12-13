@@ -563,7 +563,7 @@ function TaskCardRow({
         {task.description && <p className="pf-task-desc">{task.description}</p>}
 
         <div className="pf-task-meta">
-          {/* UC-007: Chọn trực tiếp Todo / In progress / Done (kể cả mở lại task Done) */}
+          {/* UC-011: Chọn trực tiếp Todo / In progress / Done (kể cả mở lại task Done) */}
           <select
             className={`pf-status-select pf-status-select--${task.status}`}
             aria-label={`Trạng thái công việc: ${task.title}`}

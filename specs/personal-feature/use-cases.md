@@ -2,19 +2,59 @@
 
 - **Business Rules:** [personal](business-rules.md), [task chung](../shared/task-business-rules.md).
 - **Tiêu chí chấp nhận:** [acceptance-criteria.md](acceptance-criteria.md).
-- **Danh mục use case:** [use-case-index.md](../use-case-index.md). UC-003 và UC-007 được mô tả riêng theo phạm vi cá nhân và nhóm.
+- **Danh mục use case:** [use-case-index.md](../use-case-index.md). Các use case cá nhân và nhóm có mã riêng.
+- Use case mô tả các chức năng đã chốt; chi tiết chưa chốt nằm trong [Open Questions](open-questions.md).
 
-## UC-002: Quản lý task cá nhân
+## UC-006: Tạo task cá nhân
 
-**Liên quan:** US-03 đến US-06 · BR-TASK-01 đến BR-TASK-06
+**Liên quan:** US-03, US-06 · BR-TASK-01, BR-TASK-02, BR-TASK-06
 
 1. Người dùng nhập tiêu đề, mô tả, deadline và mức quan trọng, mặc định Normal.
 2. Hệ thống kiểm tra tiêu đề không rỗng và tạo task Todo.
-3. Task xuất hiện theo cách xem hiện tại (UC-003).
+3. Task xuất hiện theo cách xem hiện tại (UC-010).
 
-Người dùng có thể sửa hoặc xóa task và quản lý subtask. Xóa task xóa các subtask của task đó. Task không tồn tại hoặc không thuộc người dùng thì bị từ chối truy cập. Deadline trong quá khứ vẫn hợp lệ.
+Deadline trong quá khứ vẫn hợp lệ; tiêu đề rỗng bị từ chối.
 
-## UC-003: Xem danh sách task cá nhân
+---
+
+## UC-007: Sửa task cá nhân
+
+**Liên quan:** US-04, US-06 · BR-TASK-02, BR-TASK-06
+**Tác nhân:** Chủ task.
+
+1. Người dùng chọn task của mình và thay đổi thông tin cần sửa.
+2. Hệ thống kiểm tra quyền sở hữu và nội dung, sau đó lưu thay đổi.
+3. Task được hiển thị theo cách xem hiện tại.
+
+Task không tồn tại, không thuộc người dùng hoặc có dữ liệu không hợp lệ thì bị từ chối.
+
+---
+
+## UC-008: Xóa task cá nhân
+
+**Liên quan:** US-04 · BR-TASK-04
+**Tác nhân:** Chủ task.
+
+1. Người dùng chọn xóa task của mình.
+2. Hệ thống kiểm tra quyền sở hữu, xóa task và các subtask của task đó.
+3. Task không còn xuất hiện trong danh sách.
+
+Task không tồn tại hoặc không thuộc người dùng thì bị từ chối.
+
+---
+
+## UC-009: Quản lý subtask cá nhân
+
+**Liên quan:** US-05 · BR-TASK-03, BR-TASK-04
+**Tác nhân:** Chủ task.
+
+Người dùng mở danh sách subtask của task để xem và dùng checkbox để đổi giữa Todo và Done. Trong popup sửa task, người dùng có thể thêm hoặc xóa subtask, rồi lưu task để áp dụng thay đổi. Hệ thống kiểm tra quyền sở hữu và tính hợp lệ trước khi lưu.
+
+Giao diện chưa hỗ trợ sửa trực tiếp tiêu đề subtask. Nếu xóa một subtask rồi thêm lại với tiêu đề khác, đó là subtask mới. Xóa task cha cũng xóa các subtask của task đó (UC-008).
+
+---
+
+## UC-010: Xem danh sách task cá nhân
 
 **Liên quan:** US-07 đến US-10 · BR-TASK-05, BR-TASK-07, BR-TASK-09 đến BR-TASK-14
 
@@ -25,7 +65,9 @@ Người dùng có thể sửa hoặc xóa task và quản lý subtask. Xóa tas
 
 Các quy tắc chi tiết về thứ tự và quá hạn nằm trong Business Rules. Danh sách cá nhân không có lọc hoặc tìm kiếm.
 
-## UC-007: Đổi trạng thái task cá nhân
+---
+
+## UC-011: Đổi trạng thái task cá nhân
 
 **Liên quan:** US-11 · BR-TASK-01, BR-TASK-05, BR-TASK-07, BR-TASK-08, BR-TASK-12
 
@@ -35,7 +77,9 @@ Các quy tắc chi tiết về thứ tự và quá hạn nằm trong Business Ru
 
 Người dùng khác không được đổi trạng thái task cá nhân này.
 
-## UC-013: Xem task cá nhân trên Calendar
+---
+
+## UC-012: Xem task cá nhân trên Calendar
 
 **Tác nhân:** Người dùng đã đăng nhập.
 
@@ -45,3 +89,13 @@ Người dùng khác không được đổi trạng thái task cá nhân này.
 4. Khi tạo, sửa, xóa hoặc đổi trạng thái task cá nhân thành công, Calendar phản ánh dữ liệu tương ứng khi được xem trong cùng phiên.
 
 Muốn sửa task hiện có, người dùng thực hiện tại My Tasks. Task Todo, In progress và Done được phân biệt bằng màu; Day at a glance thể hiện số task đến hạn, đã Done và quá hạn của ngày được chọn.
+
+---
+
+## UC-013: Sử dụng task định kỳ
+
+**Trạng thái:** Planned
+**Tác nhân:** Người dùng cá nhân.
+**Mục tiêu:** Thiết lập công việc lặp lại để theo dõi những việc cần thực hiện định kỳ.
+
+Quy tắc lặp, cách tạo các lần xuất hiện và deadline chưa chốt; xem [OQ-PER-02](open-questions.md). Luồng chi tiết sẽ được bổ sung sau khi các quy tắc đó được thống nhất.

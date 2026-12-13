@@ -3,38 +3,51 @@
 - **Business Rules:** [task chung](../shared/task-business-rules.md), [group](business-rules.md).
 
 - **Thuộc:** REQ-001
-- **Quy ước:** mục có ghi *(đề xuất)* là hành vi hợp lý nhưng chưa có trong quy tắc nghiệp vụ, cần nhóm xác nhận. Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
+- **Quy ước:** use case mô tả các chức năng đã chốt; chi tiết chưa chốt nằm trong [Open Questions](open-questions.md). Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
 - **Ngày:** các ví dụ về ngày theo giờ Việt Nam (UTC+7).
 
 Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ---
 
-## UC-004: Tạo nhóm và mời thành viên
-**Liên quan:** US-12 đến US-15 · BR-GRP-01, BR-GRP-06, BR-GRP-08
+## UC-014: Tạo nhóm
+**Liên quan:** US-12 · BR-GRP-01
 
-**Tác nhân:** Người dùng, sau đó là Host
-**Điểm bắt đầu:** Bấm "Tạo nhóm", hoặc "Mời thành viên" trong nhóm
+**Tác nhân:** Người dùng
+**Điểm bắt đầu:** Bấm "Tạo nhóm"
+
+**Luồng chính: tạo nhóm**
+1. Người dùng nhập tên nhóm và mô tả tùy chọn, rồi xác nhận tạo nhóm.
+2. Hệ thống tạo nhóm, đặt người tạo làm Host và thành viên đầu tiên.
+3. Nhóm xuất hiện trong danh sách nhóm do người dùng quản lý. Host không cần mời thành viên ngay khi tạo.
+
+---
+
+## UC-015: Mời thành viên vào nhóm
+**Liên quan:** US-13, US-14, US-15 · BR-GRP-06, BR-GRP-08
+**Tác nhân:** Host
+**Điều kiện tiên quyết:** Nhóm đã được tạo.
 
 **Luồng chính**
-1. Người dùng đặt tên và tạo nhóm; họ trở thành Host (mỗi nhóm đúng một Host).
-2. Host nhập username người cần mời.
-3. Hệ thống kiểm tra username thuộc một tài khoản.
-4. Hệ thống tạo lời mời Pending liên kết user ID người nhận, có hạn 6 ngày, và gửi email qua Resend; email người nhận không được trả cho Host.
-5. Host nhận thông báo lời mời đã được gửi. Việc xem trạng thái các lời mời là chức năng trong tương lai.
+1. Host mở chức năng mời trong nhóm đã tạo và nhập username người cần mời.
+2. Hệ thống kiểm tra username thuộc một tài khoản và lời mời có thể được gửi.
+3. Hệ thống tạo lời mời Pending có hạn 6 ngày và gửi email cho người được mời; email người nhận không được trả cho Host.
+4. Host nhận thông báo lời mời đã được gửi.
+
+**Planned:** Host xem trạng thái lời mời đã gửi và thu hồi lời mời Pending.
 
 **Luồng thay thế**
-- 3a. Username không tồn tại: hệ thống không tạo lời mời và thông báo cho Host.
-- 3b. Đã có lời mời Pending chưa hết hạn: từ chối gửi lại và thông báo đang chờ phản hồi. Nếu lời mời đã hết hạn, Host có thể mời lại.
-- 5a. Host thu hồi một lời mời Pending: lời mời bị thu hồi.
+- Username không tồn tại: hệ thống không tạo lời mời và thông báo cho Host.
+- Đã có lời mời Pending chưa hết hạn: từ chối gửi lại và thông báo đang chờ phản hồi. Nếu lời mời đã hết hạn, Host có thể mời lại.
+- *(Planned)* Host thu hồi một lời mời Pending: lời mời bị thu hồi.
 
 **Ngoại lệ**
-- E1. Thu hồi lời mời đã Accepted hoặc Rejected: từ chối.
+- E1. *(Planned)* Thu hồi lời mời đã Accepted hoặc Rejected: từ chối.
 - E2. Người không phải Host mời thành viên: từ chối.
 
 ---
 
-## UC-005: Trả lời lời mời
+## UC-016: Trả lời lời mời
 **Liên quan:** US-16 · BR-GRP-06
 
 **Tác nhân:** Người được mời
@@ -49,18 +62,19 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 **Luồng thay thế**
 - 2a. Người được mời chọn Từ chối: lời mời chuyển sang Rejected, người dùng không phải thành viên.
+- Người được mời mở biểu tượng thông báo: hệ thống hiển thị số lời mời Pending còn hạn và hướng dẫn kiểm tra email để phản hồi.
 
 **Ngoại lệ**
-- E1. Lời mời đã bị thu hồi hoặc hết hạn: thông báo lời mời không còn hiệu lực.
+- E1. Lời mời hết hạn: thông báo lời mời không còn hiệu lực. Trường hợp lời mời đã bị thu hồi cũng bị từ chối khi chức năng thu hồi được triển khai *(Planned)*.
 - E2. Đăng nhập sai tài khoản: từ chối, không thay đổi lời mời hoặc thành viên; người dùng có thể đăng xuất và đăng nhập đúng tài khoản.
 
 ---
 
-## UC-006: Quản lý task nhóm
-**Liên quan:** US-17, US-18 · BR-GRP-02 đến BR-GRP-05, BR-GRP-09, BR-GRP-13, BR-GRP-14
+## UC-017: Tạo task nhóm
+**Liên quan:** US-17, US-18 · BR-GRP-02, BR-GRP-03, BR-GRP-09, BR-GRP-14
 
 **Tác nhân:** Host
-**Điểm bắt đầu:** Bấm "Thêm task" trong nhóm, chọn sửa hoặc xóa task, hoặc bấm "Assign Worker"
+**Điểm bắt đầu:** Bấm "Thêm task" trong nhóm.
 
 **Luồng chính (tạo và giao)**
 1. Host nhập tiêu đề, mô tả và deadline; task nhóm không có mức quan trọng.
@@ -71,18 +85,80 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 **Luồng thay thế**
 - 2a. Host chọn chính mình: hợp lệ.
-- 2b. Khi sửa task, Host có thể giao lại hoặc chọn None để bỏ giao; mỗi task có tối đa một người được giao.
-- 1a. Host tạo nhiều task cùng lúc từ biên bản hoặc văn bản phân việc: xem UC-009.
-- 3a. Host sửa task (nội dung, deadline, người được giao) hoặc xóa task.
-- 3b. Xóa task: hệ thống xóa task cùng toàn bộ dữ liệu liên quan: subtask, bình luận, lịch sử nhắc việc.
+- 1a. *(Planned)* Host tạo nhiều task cùng lúc từ biên bản hoặc văn bản phân việc: xem UC-027.
 
 **Ngoại lệ**
-- E1. Người không phải Host tạo, sửa, xóa hoặc giao: từ chối (BR-GRP-02, BR-GRP-04).
+- E1. Người không phải Host tạo task: từ chối (BR-GRP-02, BR-GRP-04).
 - E2. Người được chọn không thuộc nhóm hoặc chưa Accepted: từ chối (BR-GRP-03).
 
 ---
 
-## UC-008: Bình luận trên task nhóm
+## UC-018: Sửa task nhóm
+**Liên quan:** US-17, US-18 · BR-GRP-02, BR-GRP-03, BR-GRP-09
+**Tác nhân:** Host
+
+1. Host chọn task và sửa nội dung, deadline hoặc người được giao.
+2. Khi thay đổi người được giao, Host chọn thành viên của nhóm hoặc None để bỏ giao.
+3. Hệ thống kiểm tra quyền và dữ liệu, rồi lưu thay đổi.
+
+Người không phải Host hoặc người được chọn không thuộc nhóm bị từ chối.
+
+---
+
+## UC-019: Xóa task nhóm
+**Liên quan:** US-17 · BR-GRP-02, BR-GRP-13
+**Tác nhân:** Host
+
+1. Host chọn xóa task của nhóm.
+2. Hệ thống kiểm tra quyền, xóa task cùng subtask và bình luận.
+3. Task không còn xuất hiện trong danh sách nhóm. Lịch sử nhắc việc cũng sẽ bị xóa khi chức năng nhắc việc được triển khai *(Planned)*.
+
+Người không phải Host bị từ chối.
+
+---
+
+## UC-020: Xem và lọc task nhóm
+
+Host và Worker xem được mọi task của nhóm; người ngoài nhóm bị từ chối. Người dùng lọc theo thành viên (bao gồm chưa giao) và trạng thái. Task được xếp theo deadline tăng dần, không deadline cuối, và hiển thị theo từng trang 20 task; khi đổi bộ lọc, danh sách trở về trang đầu. Mọi thành viên có cùng các lựa chọn lọc. Người dùng chọn task để mở chat (UC-023).
+
+Task được chia vào Overdue và Upcoming theo thời điểm deadline. Task Done vẫn giữ trạng thái Done và vị trí theo deadline; task Done có deadline đã qua nằm trong Overdue nhưng không được tính là quá hạn trong thống kê.
+
+---
+
+## UC-021: Đổi trạng thái task nhóm
+
+Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task nào của nhóm. Hệ thống kiểm tra thành viên rồi lưu thay đổi; người ngoài nhóm bị từ chối. Task giữ thứ tự theo deadline khi hoàn thành hoặc mở lại. Task Done không được tính là quá hạn; task được mở lại có deadline đã qua được tính quá hạn.
+
+---
+
+## UC-022: Quản lý subtask nhóm
+
+**Liên quan:** US-38 · BR-GRP-12, BR-TASK-03, BR-TASK-04
+
+**Tác nhân:** Host hoặc Worker
+**Điểm bắt đầu:** Thành viên mở subtask của một task nhóm.
+**Điều kiện tiên quyết:** Người dùng là thành viên của nhóm và task thuộc nhóm đó. Task có thể được giao cho bất kỳ thành viên nào hoặc chưa giao.
+
+**Luồng chính: tạo subtask**
+1. Thành viên mở danh sách subtask của task.
+2. Thành viên nhập tiêu đề và chọn thêm subtask.
+3. Hệ thống kiểm tra quyền và nội dung, rồi tạo subtask thuộc task đó.
+4. Subtask mới xuất hiện trong danh sách.
+
+**Luồng thay thế**
+- Thành viên xem, sửa tiêu đề, đổi trạng thái hoặc xóa một subtask hiện có; hệ thống kiểm tra quyền và cập nhật danh sách tương ứng.
+- Khi task cha bị xóa, các subtask của task đó cũng bị xóa theo UC-019.
+
+**Ngoại lệ**
+- Người ngoài nhóm không được xem hoặc quản lý subtask.
+- Task hoặc subtask không tồn tại, hoặc subtask không thuộc task đã chọn: từ chối thao tác.
+- Tiêu đề subtask rỗng: không tạo hoặc lưu thay đổi.
+
+**Ghi chú:** Các thành viên khác đang mở nhóm cần tải lại để thấy thay đổi; đồng bộ trực tiếp là chức năng tương lai.
+
+---
+
+## UC-023: Bình luận trên task nhóm
 **Liên quan:** US-22 · BR-GRP-04, BR-GRP-10
 
 **Tác nhân:** Host, Worker (mọi task nhóm)
@@ -99,11 +175,12 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 - E1. Người ngoài nhóm bình luận: từ chối.
 - E2. Nội dung rỗng: không gửi.
 
-**Ghi chú:** Worker bình luận được trên task giao cho người khác hoặc chưa giao. Chưa có trả lời lồng nhau, sửa lịch sử bình luận hoặc đồng bộ thời gian thực; người đang mở chat cần tải lại hoặc mở lại để thấy bình luận mới của thành viên khác.
+**Ghi chú:** Worker bình luận được trên task giao cho người khác hoặc chưa giao. Hiện người đang mở chat cần tải lại hoặc mở lại để thấy bình luận mới của thành viên khác.
 
 ---
 
-## UC-011: Nhắc việc qua email
+## UC-024: Nhắc việc qua email
+**Trạng thái:** Planned
 **Liên quan:** US-23 · BR-REM-01, BR-REM-02
 
 **Tác nhân:** Host
@@ -119,11 +196,11 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 **Ngoại lệ**
 - E1. Người không phải Host: từ chối.
 - E2. Task đã được nhắc trong 1 giờ qua: từ chối, không gửi email.
-- E3. Task chưa giao cho ai: không gửi *(đề xuất)*.
 
 ---
 
-## UC-012: Rời nhóm
+## UC-025: Rời nhóm
+**Trạng thái:** Planned
 **Liên quan:** US-24 · BR-GRP-07
 
 **Tác nhân:** Thành viên (Worker)
@@ -135,44 +212,22 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 3. Các task đang giao cho thành viên chuyển thành chưa giao; task vẫn được giữ.
 4. Nhóm biến mất khỏi danh sách nhóm của thành viên và không còn trong danh sách chọn người được giao.
 
-**Ngoại lệ**
-- E1. Host rời nhóm: chưa quy định (xem Câu hỏi mở).
-
 ---
 
-## UC-014: Quản lý subtask nhóm
+## UC-026: Xem các task nhóm được giao
 
-**Liên quan:** US-38 · BR-GRP-12, BR-TASK-03, BR-TASK-04
+**Trạng thái:** Planned
+**Liên quan:** US-44 · BR-GRP-15 đến BR-GRP-17
+**Tác nhân:** Người dùng đã đăng nhập, là Host hoặc Worker của một hay nhiều nhóm.
+**Điểm bắt đầu:** Người dùng mở nơi tổng hợp task nhóm được giao.
 
-**Tác nhân:** Host hoặc Worker
-**Điểm bắt đầu:** Thành viên mở subtask của một task nhóm.
-**Điều kiện tiên quyết:** Người dùng là thành viên của nhóm và task thuộc nhóm đó. Task có thể được giao cho bất kỳ thành viên nào hoặc chưa giao.
-
-**Luồng chính: tạo subtask**
-1. Thành viên mở danh sách subtask của task.
-2. Thành viên nhập tiêu đề và chọn thêm subtask.
-3. Hệ thống kiểm tra quyền và nội dung, rồi tạo subtask thuộc task đó.
-4. Subtask mới xuất hiện trong danh sách.
+**Luồng chính**
+1. Người dùng mở danh sách tổng hợp task nhóm được giao cho mình.
+2. Hệ thống hiển thị các task được giao từ những nhóm người dùng đang tham gia, cùng nhóm tương ứng.
+3. Người dùng chọn mũi tên điều hướng của một task.
+4. Hệ thống mở trang nhóm chứa task đó; người dùng tiếp tục làm việc theo quyền của mình trong nhóm.
 
 **Luồng thay thế**
-- Thành viên xem, sửa tiêu đề, đổi trạng thái hoặc xóa một subtask hiện có; hệ thống kiểm tra quyền và cập nhật danh sách tương ứng.
-- Khi task cha bị xóa, các subtask của task đó cũng bị xóa theo UC-006.
+- Nếu không có task nhóm nào được giao, hệ thống hiển thị trạng thái danh sách trống.
 
-**Ngoại lệ**
-- Người ngoài nhóm không được xem hoặc quản lý subtask.
-- Task hoặc subtask không tồn tại, hoặc subtask không thuộc task đã chọn: từ chối thao tác.
-- Tiêu đề subtask rỗng: không tạo hoặc lưu thay đổi.
-
-**Ghi chú:** Các thành viên khác đang mở nhóm cần tải lại để thấy thay đổi; đồng bộ trực tiếp là chức năng tương lai.
-
-## Danh sách và phân trang task nhóm
-
-Người dùng lọc danh sách theo thành viên (bao gồm chưa giao) và trạng thái. Task được xếp theo deadline tăng dần, không deadline cuối, và hiển thị theo từng trang 20 task; khi đổi bộ lọc, danh sách trở về trang đầu. Có hai nhóm hiển thị Overdue và Upcoming theo thời điểm deadline; task Done vẫn giữ trạng thái Done và vị trí theo deadline. Task Done có deadline đã qua được nhóm vào Overdue theo thời điểm deadline, không được tính là task quá hạn trong thống kê.
-
-## UC-003: Xem và lọc task nhóm
-
-Host và Worker xem được mọi task của nhóm; dữ liệu được lọc theo thành viên và trạng thái, rồi hiển thị theo thứ tự deadline và phân trang như trên. Mọi thành viên có cùng các lựa chọn lọc; người ngoài nhóm bị từ chối. Người dùng chọn task để mở chat (UC-008). Quyền thao tác task tuân theo BR-GRP-02 và BR-GRP-04.
-
-## UC-007: Đổi trạng thái task nhóm
-
-Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task nào của nhóm. Hệ thống kiểm tra thành viên rồi lưu thay đổi; người ngoài nhóm bị từ chối. Task giữ thứ tự theo deadline khi hoàn thành hoặc mở lại. Task Done không được tính là quá hạn; task được mở lại có deadline đã qua được tính quá hạn.
+**Ghi chú:** Đây là nơi tổng hợp task nhóm, không làm thay đổi danh sách task cá nhân. Việc đưa task nhóm vào My Tasks vẫn là [OQ-PER-01](../personal-feature/open-questions.md).

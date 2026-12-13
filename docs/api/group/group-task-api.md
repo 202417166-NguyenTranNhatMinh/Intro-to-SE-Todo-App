@@ -25,6 +25,7 @@ Task nhóm không có mức quan trọng: `importance` trong database là `NULL`
 
 - `GET /api/groups/:groupId/tasks`: danh sách phân trang. Bộ lọc tùy chọn: `status`, `assigneeUsername` (username chính xác, không phân biệt hoa thường), `assigneeId` (UUID hoặc `unassigned`), `page` và `limit`. Task được xếp theo deadline tăng dần bất kể trạng thái; không deadline nằm cuối.
 - `GET /api/groups/:groupId/tasks/:taskId`: chi tiết task.
+- `PATCH /api/groups/:groupId/tasks/:taskId`: Host sửa một hoặc nhiều trường `title`, `description`, `deadline`, `assigneeId` hoặc `assigneeUsername`. Body phải có ít nhất một trường; không gửi đồng thời hai trường assignee. Gửi assignee `null` để bỏ giao. Thành công trả `200` cùng task đã cập nhật; thành viên không phải Host nhận `403`, người ngoài nhóm nhận `404`.
 - `PATCH /api/groups/:groupId/tasks/:taskId/status`: mọi thành viên đổi trạng thái bằng `{ "status": "TODO" | "IN_PROGRESS" | "DONE" }`.
 - `DELETE /api/groups/:groupId/tasks/:taskId`: Host xóa task và các subtask.
 

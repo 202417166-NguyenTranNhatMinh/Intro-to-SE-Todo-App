@@ -3,18 +3,18 @@
 - **Business Rules:** [auth](business-rules.md).
 
 - **Thuộc:** REQ-001
-- **Quy ước:** mục có ghi *(đề xuất)* là hành vi hợp lý nhưng chưa có trong quy tắc nghiệp vụ, cần nhóm xác nhận. Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
+- **Quy ước:** use case mô tả các chức năng đã chốt; chi tiết chưa chốt nằm trong [Open Questions](open-questions.md). Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
 - **Ngày:** các ví dụ về ngày theo giờ Việt Nam (UTC+7).
 
 Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ---
 
-## UC-001: Đăng nhập và đăng xuất bằng Google
-**Liên quan:** US-01, US-02 · BR-AUTH-01 đến BR-AUTH-04
+## UC-001: Đăng nhập bằng Google
+**Liên quan:** US-01 · BR-AUTH-01 đến BR-AUTH-03
 
 **Tác nhân:** Người dùng
-**Điểm bắt đầu:** Bấm "Đăng nhập bằng Google" hoặc "Đăng xuất"
+**Điểm bắt đầu:** Bấm "Đăng nhập bằng Google"
 
 **Luồng chính (đăng nhập)**
 1. Người dùng bấm "Đăng nhập bằng Google".
@@ -26,22 +26,61 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 **Luồng thay thế**
 - 4a. Tài khoản Google chưa được đăng ký: hệ thống tạo tài khoản mới rồi tiếp tục bước 5.
-- Đăng xuất: người dùng bấm "Đăng xuất", hệ thống kết thúc phiên trên thiết bị hiện tại và chuyển về trang đăng nhập.
 
 **Ngoại lệ**
 - E1. Email Google chưa xác minh: từ chối đăng nhập, không tạo tài khoản, không tạo phiên.
-- E2. Người dùng hủy ở bước Google: quay về trang đăng nhập.
-- E3. Username không hợp lệ hoặc đã có người chọn: thông báo và yêu cầu chọn lại.
+- E2. Người dùng hủy ở bước Google: callback không nhận được mã xác thực và chuyển về trang chủ `/` với tham số `authError=invalid_state`.
 
-**Chọn username bắt buộc**
+**Kết quả:** Người dùng chưa có username được chuyển đến bước chọn username (UC-002).
+
+---
+
+## UC-002: Chọn username lần đầu
+
+**Liên quan:** US-37 · BR-AUTH-05, BR-AUTH-06
+**Tác nhân:** Người dùng đã đăng nhập nhưng chưa có username.
+
 - Sau khi đăng nhập, tài khoản mới hoặc cũ chưa có username được đưa tới màn hình chọn username trước khi vào ứng dụng.
 - Hệ thống kiểm tra username sau khi người dùng ngừng nhập 500 ms và kiểm tra lại tính duy nhất khi xác nhận.
 - Username lưu chữ thường, gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới, và có thể đổi trong Profile.
 - Sau khi xác nhận thành công, người dùng tiếp tục vào ứng dụng. Người chưa chọn username không được sử dụng các chức năng nghiệp vụ.
-- E4. Phiên đã quá 7 ngày: yêu cầu đăng nhập lại.
+- Username không hợp lệ hoặc đã có người chọn: thông báo và yêu cầu chọn lại. Phiên đã quá 7 ngày: yêu cầu đăng nhập lại.
 
 ---
 
-## Đổi username trong Profile
+## UC-003: Xem Profile
 
-Người đã đăng nhập mở hộp thoại đổi username, nhập username mới và đợi 500 ms để kiểm tra. Nếu trùng username hiện tại, không hợp lệ hoặc đã được sử dụng, không cho xác nhận. Hệ thống kiểm tra lại tính duy nhất và cập nhật tài khoản; username mới được hiển thị ngay sau khi thành công.
+**Liên quan:** US-42
+**Tác nhân:** Người dùng đã đăng nhập.
+
+Người dùng mở Profile để xem tên hiển thị, email, ảnh đại diện và username của tài khoản.
+
+---
+
+## UC-004: Đổi username
+
+**Liên quan:** US-39 · BR-AUTH-05, BR-AUTH-06
+**Tác nhân:** Người dùng đã đăng nhập và đã chọn username.
+**Điểm bắt đầu:** Người dùng chọn đổi username trong Profile.
+
+**Luồng chính**
+1. Người dùng mở hộp thoại đổi username và nhập username mới.
+2. Hệ thống kiểm tra tính hợp lệ và khả dụng sau khi người dùng ngừng nhập 500 ms.
+3. Người dùng xác nhận username hợp lệ và chưa được sử dụng.
+4. Hệ thống kiểm tra lại tính duy nhất và lưu username mới.
+5. Profile hiển thị username mới; username cũ có thể được tài khoản khác chọn.
+
+**Ngoại lệ**
+- Username mới trùng username hiện tại, sai định dạng hoặc đã được sử dụng: thông báo và không cho xác nhận.
+- Username vừa bị tài khoản khác chọn trước khi xác nhận: từ chối lưu và yêu cầu chọn lại.
+
+Username dùng để hiển thị và tìm thành viên; việc đổi username không thay đổi tài khoản hoặc người được giao của task nhóm.
+
+---
+
+## UC-005: Đăng xuất
+
+**Liên quan:** US-02 · BR-AUTH-04
+**Tác nhân:** Người dùng đã đăng nhập.
+
+Người dùng bấm "Đăng xuất"; hệ thống xóa cookie phiên trên thiết bị hiện tại và chuyển về trang đăng nhập. Token đã sao chép không bị thu hồi trước khi hết hạn.

@@ -29,7 +29,7 @@ Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử
 - JWT chứa định danh User (`sub`) và thời điểm hết hạn (7 ngày). Đăng xuất xóa cookie.
 - Hệ quả: không thu hồi được token trước khi hết hạn. Nếu sau này cần (đăng xuất mọi thiết bị, khóa tài khoản), mới thêm bảng lưu phiên.
 
-## Bản nháp task (không phải entity lưu trong DB)
+## Bản nháp task (không phải entity lưu trong DB) — Planned
 - Đại diện: kết quả AI soạn từ văn bản Host dán hoặc từ tệp PDF/DOCX Host tải lên. Gồm danh sách task, mỗi task có tiêu đề, mô tả, deadline (có thể trống) và danh sách subtask (mỗi subtask có tiêu đề). Không có người được giao do AI gợi ý, không có mức quan trọng.
 - Chỉ tồn tại ở frontend trong popup chỉnh sửa. Đóng popup hoặc tải lại trang thì mất; không có bảng Draft. Backend cũng không giữ văn bản gốc hay tệp đã tải lên sau khi xử lý xong.
 - Host chỉnh sửa tùy ý, kể cả chọn người được giao (từ các thành viên đã Accepted). Khi Host chốt, danh sách đã chỉnh được gửi lên, backend kiểm tra lại rồi tạo các Task (trạng thái `Todo`) và Subtask trong một giao dịch. Chỉ lúc đó mới có dữ liệu trong DB.
@@ -44,12 +44,12 @@ Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử
 ## Invitation
 - Đại diện: lời mời một tài khoản tham gia nhóm. Host tìm người nhận bằng username; lời mời tham chiếu người nhận bằng user ID.
 - Thuộc: Group. Trạng thái: `Pending`, `Accepted`, `Rejected`, `Expired`. Lời mời có hạn 6 ngày, có token bí mật chỉ lưu dưới dạng hash; chỉ tài khoản được mời có thể phản hồi.
-- Host chỉ thu hồi được lời mời `Pending`. Thu hồi coi như lời mời bị xóa (giả định, vì chưa có trạng thái riêng).
+- Host chỉ thu hồi được lời mời `Pending` *(Planned)*. Cách thể hiện lời mời đã thu hồi chưa được quyết định; xem [OQ-GRP-07](group-feature/open-questions.md).
 
 ## Membership
 - Đại diện: một người là thành viên của một nhóm.
 - Thuộc: User, Group. Sinh ra khi lời mời Accepted (Host cũng là thành viên).
-- Mất khi thành viên rời nhóm; task đang giao cho họ chuyển thành chưa giao.
+- Mất khi thành viên rời nhóm; task đang giao cho họ chuyển thành chưa giao *(Planned)*.
 
 ## Task
 - Đại diện: một công việc.
@@ -73,7 +73,7 @@ Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử
 - Mọi thành viên gửi được trên mọi task của nhóm.
 - Chưa có trả lời lồng nhau, sửa hay xóa.
 
-## ReminderLog
+## ReminderLog — Planned
 - Đại diện: một lần Host nhắc việc qua email.
 - Thuộc: Task. Có: thời điểm gửi. Dùng để giới hạn một email nhắc mỗi task mỗi giờ. Bị xóa khi task bị xóa.
 

@@ -1,6 +1,6 @@
 # REQ-001: Yêu cầu PulseFlow v1
 
-> Specs mô tả cả chức năng hiện tại và dự kiến. Xem [trạng thái và quy ước](status.md).
+> Specs mô tả PulseFlow v1, gồm chức năng đã triển khai và chức năng Planned sẽ làm trong v1. Xem [trạng thái và quy ước](status.md).
 
 - **Trạng thái:** draft
 - **Business Rules:** [auth](auth-feature/business-rules.md), [personal](personal-feature/business-rules.md), [task chung](shared/task-business-rules.md), [group và nhắc việc](group-feature/business-rules.md), [AI](ai-feature/business-rules.md) (các mã BR-xxx).
@@ -30,16 +30,17 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 - Host nhận được bản nháp task trong thời gian chấp nhận được khi demo (đề xuất dưới 10 giây).
 
 ## In Scope
-- **Tài khoản:** đăng nhập và đăng xuất bằng Google, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; username có thể đổi trong Profile sau khi kiểm tra duy nhất.
+- **Tài khoản:** đăng nhập và đăng xuất bằng Google, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; Profile hiển thị thông tin cơ bản và cho phép đổi username sau khi kiểm tra duy nhất.
 - **Task (cả hai chế độ):** tiêu đề, mô tả, deadline (ngày, giờ và phút), trạng thái, subtask, sắp xếp tự động. Task cá nhân Done ở phần riêng; task nhóm giữ vị trí theo deadline dù trạng thái thay đổi. Bộ lọc thành viên và trạng thái chỉ có ở danh sách nhóm.
-- **Personal Mode:** task cá nhân với mức quan trọng, hai cách xem và Calendar; xem chi tiết tại [Personal Use Cases](personal-feature/use-cases.md). Không có lọc và tìm kiếm task hoặc AI.
+- **Personal Mode:** task cá nhân với mức quan trọng, hai cách xem và Calendar; task định kỳ thuộc v1 nhưng chưa triển khai *(Planned)*. Xem chi tiết tại [Personal Use Cases](personal-feature/use-cases.md) và [OQ-PER-02](personal-feature/open-questions.md). Không có lọc và tìm kiếm task hoặc AI trong v1.
 - **Group Mode:**
-  - Tạo nhóm, mời bằng username và gửi lời mời qua email bằng Resend (không lộ email cho Host), trả lời lời mời trong hạn 6 ngày, giao việc, nhắc việc qua email.
+  - Tạo nhóm, mời bằng username và gửi lời mời qua email bằng Resend (không lộ email cho Host), trả lời lời mời trong hạn 6 ngày, giao việc. Nhắc việc qua email, rời nhóm, xem và thu hồi lời mời, đồng bộ trực tiếp nội dung nhóm thuộc v1 nhưng chưa triển khai *(Planned)*.
   - **Màn hình nhóm dùng chung:** Host và Worker xem danh sách task của nhóm và có thể mở cửa sổ chat của từng task. Khi mở chat, danh sách task không hiển thị đồng thời; người dùng có thể quay lại danh sách. Danh sách luôn theo thời gian, task nhóm không có mức quan trọng.
   - **Bộ lọc dùng chung:** mọi thành viên lọc theo người được giao và trạng thái; kết quả được phân trang.
+  - **Task nhóm được giao:** người dùng xem tập trung task được giao từ các nhóm mình tham gia và điều hướng tới nhóm chứa task; xem [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao).
   - **Quyền:** chỉ Host thêm, sửa, xóa, giao task. Mọi thành viên đổi trạng thái task, quản lý subtask và bình luận trên mọi task.
   - **Xóa task nhóm:** xóa toàn bộ dữ liệu gắn với task (subtask, bình luận, lịch sử nhắc việc).
-- **AI (Group Mode, chỉ Host):**
+- **AI (Group Mode, chỉ Host) — Planned:**
   - **Tạo task từ văn bản:**
     - Đầu vào: văn bản dán trực tiếp, hoặc một tệp PDF hoặc DOCX có chứa văn bản. Backend trích văn bản từ tệp; LLM không đọc tệp.
     - AI trả về bản nháp gồm danh sách task, mỗi task có tiêu đề, mô tả, deadline (nếu có) và subtask. AI **không** gợi ý người được giao.
@@ -49,10 +50,10 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 
 ## Out of Scope
 
-Các mục ngoài phạm vi được quản lý theo feature: [auth](auth-feature/open-questions-and-out-of-scope.md), [personal](personal-feature/open-questions-and-out-of-scope.md), [group](group-feature/open-questions-and-out-of-scope.md) và [AI](ai-feature/open-questions-and-out-of-scope.md). Đồng bộ live nội dung nhóm là công việc tương lai; thông báo chủ động comment/task qua chuông hoặc push chưa làm.
+Các mục ngoài phạm vi được quản lý theo feature: [auth](auth-feature/out-of-scope.md), [personal](personal-feature/out-of-scope.md), [group](group-feature/out-of-scope.md) và [AI](ai-feature/out-of-scope.md). Các câu hỏi và rule chưa chốt nằm trong Open Questions của từng feature. Trạng thái các chức năng đã xác định làm sau được theo dõi trong [status.md](status.md).
 
 ## Ràng buộc
 - LLM không nhận ID hay email; phải ẩn cả ID/email có trong văn bản trước khi gửi. Văn bản sau xử lý và nội dung task được gửi như dữ liệu, không phải chỉ thị (BR-AI-08). Hệ thống không bổ sung tên hoặc danh sách thành viên khi tạo task từ văn bản.
 - Tạo task từ văn bản: LLM bắt buộc trả kết quả theo cấu trúc cố định, backend loại bỏ mọi mục không đúng cấu trúc. Backend trích văn bản từ tệp và đổi deadline tương đối ra ngày cụ thể; LLM không tính ngày (BR-AI-03, BR-AI-05).
-- Giới hạn (đề xuất): tệp tối đa 5 MB, văn bản tối đa khoảng 5.000 từ, một bản nháp tối đa 30 task.
+- Giới hạn đầu vào và số task trong bản nháp chưa chốt; xem [OQ-AI-08](ai-feature/open-questions.md).
 - Người dùng được nhận diện bằng `google_id` (BR-AUTH-01).
