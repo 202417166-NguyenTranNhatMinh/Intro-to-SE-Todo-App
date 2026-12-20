@@ -17,6 +17,14 @@ export interface SubtaskItem {
   status?: TaskStatus;
 }
 
+export interface GroupTaskReference {
+  groupId: string;
+  groupName: string;
+  originalTaskId: string;
+  assigneeName?: string | null;
+  canEdit?: boolean;
+}
+
 export interface TaskItem {
   id: string;
   title: string;
@@ -30,6 +38,7 @@ export interface TaskItem {
   createdAt: string;
   updatedAt: string;
   subtasks?: SubtaskItem[];
+  groupReference?: GroupTaskReference;
 }
 
 export interface TaskFormPayload {
