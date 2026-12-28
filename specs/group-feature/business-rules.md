@@ -23,6 +23,7 @@ Quy tắc chung về task và subtask nằm tại [shared](../shared/task-busine
 - BR-GRP-13: Xóa task nhóm sẽ xóa subtask và bình luận gắn với task. Lịch sử nhắc việc gắn với task cũng sẽ bị xóa *(Planned: lịch sử nhắc việc)*.
 
 - BR-GRP-14: Task nhóm không có mức quan trọng.
+- BR-GRP-18: Thay đổi task, subtask và comment sau khi lưu thành công được đồng bộ cho thành viên đang mở nhóm; sau khi kết nối lại, dữ liệu được tải lại. Đồng bộ không thay đổi quyền truy cập.
 
 ## Tổng hợp task nhóm được giao — Planned
 

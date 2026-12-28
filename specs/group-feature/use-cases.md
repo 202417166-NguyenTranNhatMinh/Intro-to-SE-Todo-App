@@ -126,6 +126,8 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 **Luồng chính**
 Host và Worker xem được mọi task của nhóm; người ngoài nhóm bị từ chối. Người dùng lọc theo thành viên (bao gồm chưa giao) và trạng thái. Task được xếp theo deadline tăng dần, không deadline cuối, và hiển thị theo từng trang 20 task; khi đổi bộ lọc, danh sách trở về trang đầu. Mọi thành viên có cùng các lựa chọn lọc. Người dùng chọn task để mở chat (UC-023).
 
+Thay đổi task và subtask được đồng bộ trực tiếp tới thành viên đang mở nhóm, giữ bộ lọc và trang hiện tại nếu trang vẫn hợp lệ. Sau khi kết nối lại, dữ liệu được tải lại.
+
 Task được chia vào Overdue và Upcoming theo thời điểm deadline. Task Done vẫn giữ trạng thái Done và vị trí theo deadline; task Done có deadline đã qua nằm trong Overdue nhưng không được tính là quá hạn trong thống kê.
 
 ---
@@ -162,7 +164,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 - Task hoặc subtask không tồn tại, hoặc subtask không thuộc task đã chọn: từ chối thao tác.
 - Tiêu đề subtask rỗng: không tạo hoặc lưu thay đổi.
 
-**Ghi chú:** Các thành viên khác đang mở nhóm cần tải lại để thấy thay đổi; đồng bộ trực tiếp là chức năng tương lai.
+**Ghi chú:** Thay đổi được đồng bộ tới các thành viên đang mở nhóm.
 
 ---
 
@@ -183,7 +185,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 - E1. Người ngoài nhóm bình luận: từ chối.
 - E2. Nội dung rỗng: không gửi.
 
-**Ghi chú:** Worker bình luận được trên task giao cho người khác hoặc chưa giao. Hiện người đang mở chat cần tải lại hoặc mở lại để thấy bình luận mới của thành viên khác.
+**Ghi chú:** Worker bình luận được trên task giao cho người khác hoặc chưa giao. Người đang mở chat nhận bình luận mới trực tiếp.
 
 ---
 

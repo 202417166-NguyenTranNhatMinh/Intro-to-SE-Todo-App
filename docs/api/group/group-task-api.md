@@ -49,13 +49,13 @@ Subtask response có `id`, `title`, `status`. Backend kiểm tra task thuộc nh
 
 `GET /api/groups` trả thêm `stats.nextOverdueDeadline`: deadline sắp tới gần nhất của task chưa Done trong toàn nhóm, hoặc `null`. Màn hình nhóm đặt timer theo deadline này, deadline của các task đang hiện và thời điểm sang ngày theo giờ Việt Nam. Khi timer chạy, frontend cập nhật hiển thị và tải lại dữ liệu nhóm, thống kê và trang task hiện tại; không gọi API theo chu kỳ cố định. Deadline của task Done vẫn ảnh hưởng đến mục Overdue/Upcoming nhưng không làm tăng thống kê task quá hạn.
 
-## Future work: đồng bộ giữa các thành viên
+## Đồng bộ trực tiếp qua SSE
 
-Hiện tại, sau khi một thành viên thêm, sửa hoặc xóa task hay subtask, màn hình của người đó tải lại dữ liệu từ API sau khi thao tác thành công. Màn hình của các thành viên khác đang mở cùng nhóm không tự nhận thay đổi; họ cần tải lại dữ liệu, chẳng hạn bằng cách reload trang, đổi bộ lọc hoặc chuyển trang.
+`GET /api/groups/:groupId/events` mở luồng `text/event-stream`, yêu cầu session, username và quyền thành viên nhóm. Server gửi `task.changed` với JSON `{ "type": "task.changed", "groupId": "...", "taskId": "..." }` sau khi tạo, sửa, xóa, đổi trạng thái task hoặc tạo, sửa, xóa subtask thành công. Sự kiện chỉ là tín hiệu: frontend tải lại danh sách task và thống kê qua REST, giữ bộ lọc và trang nếu còn hợp lệ. Task đang mở chat cũng được tải lại; nếu bị xóa, giao diện hiển thị lỗi và nút quay lại.
 
-Trong tương lai, có thể bổ sung đồng bộ theo thời gian thực bằng WebSocket hoặc Server-Sent Events. Backend thông báo thay đổi cho các thành viên có quyền truy cập nhóm; frontend cập nhật dữ liệu hoặc tải lại trang task hiện tại, vẫn giữ bộ lọc và phân trang. Cần xử lý kết nối lại và đồng bộ dữ liệu sau khi mất kết nối. Đây là hướng cân nhắc, chưa được triển khai.
+SSE gửi heartbeat mỗi 25 giây và đóng khi session hết hạn. Frontend đóng stream khi rời nhóm, tự kết nối lại và tải lại dữ liệu để bù thay đổi bị lỡ. Cấu hình proxy phải cho phép streaming và không buffer response. Danh sách kết nối hiện nằm trong bộ nhớ của một backend instance; chạy nhiều instance cần pub/sub dùng chung. Luồng không phát lại lịch sử sự kiện.
 
-Cần bổ sung kiểm thử API theo acceptance criteria, đặc biệt là phân quyền và các trường hợp lọc task, subtask nhóm.
+Bình luận dùng cùng stream, xem [comment-api.md](comment-api.md). Việc ghi vẫn dùng API REST và giữ các kiểm tra quyền hiện tại.
 
 ## Migration
 

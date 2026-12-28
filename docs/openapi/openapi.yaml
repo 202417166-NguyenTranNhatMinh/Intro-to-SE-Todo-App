@@ -1523,6 +1523,33 @@ paths:
         '401': *id009
         '403': *id009
         '404': *id009
+  /api/groups/{groupId}/events:
+    get:
+      summary: Stream group task and comment changes
+      description: |
+        Group members only. SSE events task.changed and comment.created carry
+        JSON with type, groupId and taskId. Re-fetch REST resources after reconnect.
+        Connections close when the session expires. Events are not replayed.
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: SSE event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400': *id009
+        '401': *id009
+        '403': *id009
+        '404': *id009
   /api/groups/{groupId}/tasks/{taskId}/comments:
     parameters:
     - *id010

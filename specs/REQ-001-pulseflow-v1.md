@@ -34,7 +34,8 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 - **Task (cả hai chế độ):** tiêu đề, mô tả, deadline (ngày, giờ và phút), trạng thái, subtask, sắp xếp tự động. Task cá nhân Done ở phần riêng; task nhóm giữ vị trí theo deadline dù trạng thái thay đổi. Bộ lọc thành viên và trạng thái chỉ có ở danh sách nhóm.
 - **Personal Mode:** task cá nhân với mức quan trọng, hai cách xem và Calendar; task định kỳ thuộc v1 nhưng chưa triển khai *(Planned)*. Xem chi tiết tại [Personal Use Cases](personal-feature/use-cases.md) và [OQ-PER-02](personal-feature/open-questions.md). Không có lọc và tìm kiếm task hoặc AI trong v1.
 - **Group Mode:**
-  - Tạo nhóm, mời bằng username và gửi lời mời qua email bằng Resend (không lộ email cho Host), trả lời lời mời trong hạn 6 ngày, giao việc. Nhắc việc qua email, rời nhóm, xem và thu hồi lời mời, đồng bộ trực tiếp nội dung nhóm thuộc v1 nhưng chưa triển khai *(Planned)*.
+  - Tạo nhóm, mời bằng username và gửi lời mời qua email bằng Resend (không lộ email cho Host), trả lời lời mời trong hạn 6 ngày, giao việc. Nhắc việc qua email, rời nhóm, xem và thu hồi lời mời thuộc v1 nhưng chưa triển khai *(Planned)*.
+  - **Đồng bộ trực tiếp:** thay đổi task, subtask và comment được cập nhật cho các thành viên đang mở nhóm.
   - **Màn hình nhóm dùng chung:** Host và Worker xem danh sách task của nhóm và có thể mở cửa sổ chat của từng task. Khi mở chat, danh sách task không hiển thị đồng thời; người dùng có thể quay lại danh sách. Danh sách luôn theo thời gian, task nhóm không có mức quan trọng.
   - **Bộ lọc dùng chung:** mọi thành viên lọc theo người được giao và trạng thái; kết quả được phân trang.
   - **Task nhóm được giao:** người dùng xem tập trung task được giao từ các nhóm mình tham gia và điều hướng tới nhóm chứa task; xem [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao).

@@ -230,6 +230,14 @@ Và: đổi bộ lọc trở về trang đầu
 
 ---
 
+### AC-020-21: Đồng bộ thay đổi nhóm
+Giả sử: các thành viên đang mở cùng nhóm
+Khi: thao tác tạo, sửa hoặc xóa task, đổi trạng thái task, hoặc tạo, sửa hay xóa subtask thành công
+Thì: các thành viên thấy dữ liệu và thống kê được cập nhật; bộ lọc và trang được giữ nếu trang còn hợp lệ
+Và: thao tác thất bại không thay đổi dữ liệu
+
+---
+
 ## UC-021: Đổi trạng thái task nhóm
 
 ### AC-021-1: Worker đổi trạng thái task được giao
@@ -312,7 +320,12 @@ Thì: bị từ chối, không lưu
 Giả sử: Host và Worker B cùng mở trang nhóm
 Khi: cả hai chọn cùng task T
 Thì: cả hai thấy cùng danh sách bình luận của T
-Và: dữ liệu được lấy khi mở chat; bình luận mới của người khác cần tải lại hoặc mở lại chat để xuất hiện
+Và: bình luận mới xuất hiện trực tiếp với cả hai, không bị lặp
+
+### AC-023-7: Đồng bộ sau khi mất kết nối
+Giả sử: thành viên mất kết nối khi người khác gửi bình luận
+Khi: kết nối được khôi phục
+Thì: chat đang mở tải lại và hiển thị bình luận đã gửi
 
 ---
 

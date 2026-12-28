@@ -1,3 +1,4 @@
+import { publishGroupEvent } from "../services/groupEventService";
 
 import { Response } from "express";
 
@@ -88,6 +89,7 @@ export async function createGroupTask(
     data,
   );
 
+  publishGroupEvent({ type: "task.changed", groupId, taskId: task.id });
   return sendSuccess(
     res,
     task,
@@ -162,6 +164,7 @@ export async function updateGroupTask(
     throw AppError.notFound("Group task not found");
   }
 
+  publishGroupEvent({ type: "task.changed", groupId, taskId });
   return sendSuccess(
     res,
     task,
@@ -202,6 +205,7 @@ export async function updateGroupTaskStatus(
     throw AppError.notFound("Group task not found");
   }
 
+  publishGroupEvent({ type: "task.changed", groupId, taskId });
   return sendSuccess(
     res,
     task,
@@ -236,5 +240,6 @@ export async function deleteGroupTask(
     throw AppError.notFound("Group task not found");
   }
 
+  publishGroupEvent({ type: "task.changed", groupId, taskId });
   return res.status(204).send();
 }
