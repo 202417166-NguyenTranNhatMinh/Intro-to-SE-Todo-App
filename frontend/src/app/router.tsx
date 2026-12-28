@@ -9,6 +9,7 @@ import { NotFoundPage } from "../pages/NotFoundPage";
 import { PersonalPage } from "../pages/PersonalPage";
 import { MyProfilePage } from "../pages/ProfilePage";
 import { GroupTasksPage } from "../pages/GroupTasksPage";
+import { ReferencedGroupTasksPage } from "../pages/ReferencedGroupTasksPage";
 import { ProtectedRoute, useProtectedAuth } from "./ProtectedRoute";
 
 function PersonalRoute() {
@@ -36,6 +37,11 @@ function GroupTasksRoute() {
   return <GroupTasksPage user={user} onSignOut={onSignOut} />;
 }
 
+function ReferencedGroupTasksRoute() {
+  const { user, onSignOut } = useProtectedAuth();
+  return <ReferencedGroupTasksPage user={user} onSignOut={onSignOut} />;
+}
+
 export function AppRouter() {
   return (
     <BrowserRouter>
@@ -58,6 +64,7 @@ export function AppRouter() {
             element={<Navigate to="/team/tasks" replace />}
           />
           <Route path="/team/tasks" element={<MyTeamsRoute />} />
+          <Route path="/group-tasks" element={<ReferencedGroupTasksRoute />} />
           <Route path="/team/groups/:teamId/tasks" element={<GroupTasksRoute />} />
         </Route>
         <Route path="*" element={<NotFoundPage mode="not-found" />} />

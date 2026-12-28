@@ -1,4 +1,4 @@
-import { WorkspaceLogoIcon, TasksNavigationIcon, CalendarNavigationIcon, TeamNavigationIcon, ProfileNavigationIcon, SignOutIcon, SettingsIcon, HelpIcon, NotificationIcon } from "../icons/AppShellIcons";
+import { WorkspaceLogoIcon, TasksNavigationIcon, CalendarNavigationIcon, TeamNavigationIcon, GroupTasksNavigationIcon, ProfileNavigationIcon, SignOutIcon, SettingsIcon, HelpIcon, NotificationIcon } from "../icons/AppShellIcons";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import type { AuthUser } from "../../features/auth/types";
@@ -148,6 +148,19 @@ export function AppShell({
                     <span className="pf-nav-item__text">Team</span>
                   </span>
                   <span className="pf-nav-badge">3</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/group-tasks"
+                  className={({ isActive }) =>
+                    `pf-nav-item ${isActive ? "pf-nav-item--active" : ""}`
+                  }
+                >
+                  <span className="pf-nav-item__left">
+                    <GroupTasksNavigationIcon />
+                    <span className="pf-nav-item__text">Group Tasks</span>
+                  </span>
                 </NavLink>
               </li>
               <li>
