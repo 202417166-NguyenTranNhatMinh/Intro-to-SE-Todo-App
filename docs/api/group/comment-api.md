@@ -43,8 +43,10 @@ Mở chat sẽ tải bình luận từ API. Gửi thành công sẽ thêm commen
 
 Chạy `npm run db:migrate` trong `backend/` để áp dụng `011_create_comments.sql`.
 
-## Future work: đồng bộ live
+## Đồng bộ live qua SSE
 
-Hiện chưa có đồng bộ live: các thành viên khác đang mở chat cần đóng và mở lại chat hoặc reload trang để tải comment mới. Trong tương lai có thể bổ sung WebSocket hoặc Server-Sent Events, kiểm tra quyền thành viên trước khi gửi sự kiện và tải lại dữ liệu sau khi kết nối lại. Phân trang comment và sửa, xóa hoặc trả lời lồng nhau chưa được triển khai.
+Sau khi lưu comment thành công, server gửi `comment.created` trên `GET /api/groups/:groupId/events` với `groupId` và `taskId`. Thành viên đang mở chat của task đó tải lại danh sách; người gửi vẫn nhận response REST và comment không bị lặp. Sau khi kết nối lại, chat đang mở tải lại dữ liệu. Stream chỉ dành cho thành viên có session và username hợp lệ; chi tiết vận hành tại [group-task-api.md](group-task-api.md).
 
-Cần bổ sung kiểm thử API comment theo acceptance criteria, bao gồm quyền truy cập của thành viên và người ngoài nhóm.
+## Future work
+
+Phân trang comment và sửa, xóa hoặc trả lời lồng nhau chưa được triển khai.

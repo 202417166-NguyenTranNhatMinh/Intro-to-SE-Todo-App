@@ -1,3 +1,4 @@
+import { publishGroupEvent } from "../services/groupEventService";
 import { Response } from "express";
 import { z } from "zod";
 import { groupTaskParamsSchema } from "../contracts/groupTask";
@@ -18,5 +19,6 @@ export async function createComment(req: AuthenticatedRequest, res: Response) {
   const { groupId, taskId } = validate(groupTaskParamsSchema, req.params);
   const { content } = validate(createCommentSchema, req.body);
   const comment = await createTaskComment(req.userId!, groupId, taskId, content);
+  publishGroupEvent({ type: "comment.created", groupId, taskId });
   return sendSuccess(res, comment, "Comment created", 201, commentResponseSchema);
 }

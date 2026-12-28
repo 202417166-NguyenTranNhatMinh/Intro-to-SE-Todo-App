@@ -1,3 +1,4 @@
+import { publishGroupEvent } from "../services/groupEventService";
 import { Response } from "express";
 import { z } from "zod";
 import * as repo from "../repo/groupSubtaskRepo";
@@ -33,6 +34,7 @@ export async function createSubtask(req: AuthenticatedRequest, res: Response) {
   const { title } = validate(groupSubtaskCreateSchema, req.body);
   const subtask = await repo.insertSubtask(groupId, taskId, title);
   if (!subtask) throw AppError.notFound("Group task not found");
+  publishGroupEvent({ type: "task.changed", groupId, taskId });
   return sendSuccess(res, subtask, "Subtask created", 201, groupSubtaskResponseSchema);
 }
 
@@ -50,6 +52,7 @@ export async function updateSubtask(req: AuthenticatedRequest, res: Response) {
   const data = validate(groupSubtaskUpdateSchema, req.body);
   const subtask = await repo.updateSubtaskRecord(groupId, taskId, subtaskId, data);
   if (!subtask) throw AppError.notFound("Subtask not found");
+  publishGroupEvent({ type: "task.changed", groupId, taskId });
   return sendSuccess(res, subtask, "Subtask updated", 200, groupSubtaskResponseSchema);
 }
 
@@ -57,5 +60,6 @@ export async function deleteSubtask(req: AuthenticatedRequest, res: Response) {
   const { groupId, taskId, subtaskId } = validate(groupSubtaskParamsSchema, req.params);
   await requireGroupAccess(req.userId!, groupId);
   if (!(await repo.deleteSubtaskRecord(groupId, taskId, subtaskId))) throw AppError.notFound("Subtask not found");
+  publishGroupEvent({ type: "task.changed", groupId, taskId });
   return res.status(204).send();
 }

@@ -15,11 +15,14 @@ import {
   deleteGroupTask,
 } from "../controllers/groupTaskController";
 
+import { streamGroupEvents } from "../controllers/groupEventController";
+
 const router = Router();
 
 // All Group Task endpoints require authentication
 // and an existing username.
 router.use(requireAuth, requireUsername);
+router.get("/:groupId/events", streamGroupEvents);
 router.get("/:groupId/members", listMembers);
 router.get("/:groupId/tasks/:taskId/comments", listComments);
 router.post("/:groupId/tasks/:taskId/comments", createComment);

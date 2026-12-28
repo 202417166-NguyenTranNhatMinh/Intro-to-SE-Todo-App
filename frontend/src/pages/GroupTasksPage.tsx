@@ -20,7 +20,7 @@ function deadlineFields(deadline: string | null) {
   return { date: `${get("year")}-${get("month")}-${get("day")}`, time: `${get("hour")}:${get("minute")}` };
 }
 
-function GroupTaskChat({ task, user, onBack }: { task: GroupTask; user?: AuthUser; onBack: () => void }) {
+function GroupTaskChat({ task, user, onBack, liveVersion }: { task: GroupTask; user?: AuthUser; onBack: () => void; liveVersion: number }) {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<GroupComment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,16 +28,17 @@ function GroupTaskChat({ task, user, onBack }: { task: GroupTask; user?: AuthUse
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const hasLoadedComments = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setLoaded(false);
+    if (!hasLoadedComments.current) setLoading(true);
     setError("");
     void fetchGroupComments(task.groupId, task.id, controller.signal)
       .then((comments) => {
         if (!controller.signal.aborted) {
           setMessages(comments);
+          hasLoadedComments.current = true;
           setLoaded(true);
         }
       })
@@ -48,7 +49,7 @@ function GroupTaskChat({ task, user, onBack }: { task: GroupTask; user?: AuthUse
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [task.groupId, task.id, reload]);
+  }, [task.groupId, task.id, reload, liveVersion]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,7 +59,8 @@ function GroupTaskChat({ task, user, onBack }: { task: GroupTask; user?: AuthUse
     setError("");
     try {
       const comment = await createGroupComment(task.groupId, task.id, content);
-      setMessages((current) => [...current, comment]);
+      setMessages((current) => current.some((item) => item.id === comment.id) ? current : [...current, comment]);
+      setReload((value) => value + 1);
       setDraft("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not send comment.");
@@ -172,6 +174,8 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   const [status, setStatus] = useState("all");
   const [assignee, setAssignee] = useState("all");
   const [version, setVersion] = useState(0);
+  const [chatVersion, setChatVersion] = useState(0);
+  const [commentVersion, setCommentVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState<"create" | GroupTask | null>(null);
@@ -181,6 +185,9 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   const [chatError, setChatError] = useState("");
   const [clockTick, setClockTick] = useState(() => Date.now());
   const refreshedDeadline = useRef<string | null>(null);
+  const loadedQuery = useRef("");
+  const chatTaskIdRef = useRef(chatTaskId);
+  chatTaskIdRef.current = chatTaskId;
 
   useEffect(() => {
     if (!chatTaskId) {
@@ -189,18 +196,17 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
       return;
     }
     const controller = new AbortController();
-    setChatTask(null);
     setChatLoading(true);
     setChatError("");
     void fetchGroupTask(teamId, chatTaskId, controller.signal).then((task) => {
       if (!controller.signal.aborted) setChatTask(task);
     }).catch((reason: unknown) => {
-      if (!controller.signal.aborted) setChatError(reason instanceof Error ? reason.message : "Could not load task.");
+      if (!controller.signal.aborted) { setChatTask(null); setChatError(reason instanceof Error ? reason.message : "Could not load task."); }
     }).finally(() => {
       if (!controller.signal.aborted) setChatLoading(false);
     });
     return () => controller.abort();
-  }, [teamId, chatTaskId]);
+  }, [teamId, chatTaskId, chatVersion]);
 
   function openChat(taskId: string) {
     const next = new URLSearchParams(searchParams);
@@ -217,18 +223,30 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   useEffect(() => {
     let active = true;
     setError("");
-    void Promise.all([fetchGroups(), fetchGroupMembers(teamId)]).then(([groups, list]) => {
+    void fetchGroups().then((groups) => {
       if (!active) return;
       const found = groups.find((item) => item.id === teamId);
       if (!found) { setError("Team not found or access denied."); return; }
-      setGroup(found); setMembers(list);
+      setGroup(found);
     }).catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Could not load team."); });
     return () => { active = false; };
   }, [teamId, version]);
 
   useEffect(() => {
+    let active = true;
+    void fetchGroupMembers(teamId).then((list) => {
+      if (active) setMembers(list);
+    }).catch((reason: unknown) => {
+      if (active) setError(reason instanceof Error ? reason.message : "Could not load team members.");
+    });
+    return () => { active = false; };
+  }, [teamId]);
+
+  useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setError("");
+    const query = JSON.stringify([teamId, page, status, assignee]);
+    setLoading(loadedQuery.current !== query);
+    setError("");
     void fetchGroupTasks(teamId, page, status, assignee, controller.signal).then((result) => {
       if (controller.signal.aborted) return;
       const maxPage = Math.max(1, Math.ceil(result.pagination.total / 20));
@@ -236,6 +254,7 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
         setPage(maxPage);
         return;
       }
+      loadedQuery.current = query;
       setTasks(result.items); setTotal(result.pagination.total); setLoadedTeamId(teamId); setLoading(false);
     }).catch((reason: unknown) => {
       if (controller.signal.aborted) return;
@@ -245,6 +264,45 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   }, [teamId, page, status, assignee, version]);
 
   const refresh = useCallback(() => setVersion((value) => value + 1), []);
+
+  useEffect(() => {
+    if (!teamId) return;
+    const stream = new EventSource(`/api/groups/${teamId}/events`);
+    let timer: number | undefined;
+    let pendingTask = false;
+    let pendingChat = false;
+    let pendingComments = false;
+    const schedule = () => {
+      if (timer !== undefined) return;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (pendingTask) refresh();
+        if (pendingChat) setChatVersion((value) => value + 1);
+        if (pendingComments) setCommentVersion((value) => value + 1);
+        pendingTask = pendingChat = pendingComments = false;
+      }, 100);
+    };
+    // Also refresh on the initial open: events may occur while the first GET is in flight.
+    stream.onopen = () => { pendingTask = true; pendingChat = true; pendingComments = true; schedule(); };
+    const handleTask = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data) as { groupId: string; taskId: string };
+        if (data.groupId !== teamId) return;
+        pendingTask = true;
+        if (data.taskId === chatTaskIdRef.current) pendingChat = true;
+        schedule();
+      } catch { /* Ignore malformed events. */ }
+    };
+    const handleComment = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data) as { groupId: string; taskId: string };
+        if (data.groupId === teamId && data.taskId === chatTaskIdRef.current) { pendingComments = true; schedule(); }
+      } catch { /* Ignore malformed events. */ }
+    };
+    stream.addEventListener("task.changed", handleTask as EventListener);
+    stream.addEventListener("comment.created", handleComment as EventListener);
+    return () => { stream.close(); if (timer !== undefined) window.clearTimeout(timer); };
+  }, [teamId, refresh]);
 
   useEffect(() => {
     if (!group || group.id !== teamId || loadedTeamId !== teamId) return;
@@ -288,7 +346,7 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
     <AppShell user={user} onSignOut={onSignOut} taskCountBadge={stats.total} showPrimaryAction={host} primaryActionLabel="New Task" onPrimaryAction={() => setDialog("create")}>
       <main className="pf-content team-content">
         {chatTaskId ? (chatTask?.id === chatTaskId && chatTask.groupId === teamId
-          ? <GroupTaskChat key={chatTaskId} task={chatTask} user={user} onBack={closeChat} />
+          ? <GroupTaskChat key={chatTaskId} task={chatTask} user={user} onBack={closeChat} liveVersion={commentVersion} />
           : <section className="team-chat-page"><p className="team-chat-page__breadcrumb"><button type="button" className="team-chat-back" onClick={closeChat}><ArrowLeftIcon /> Team Tasks</button></p>{chatError ? <p role="alert">{chatError}</p> : chatLoading && <p role="status">Loading task...</p>}</section>) : <>
         <div className="team-heading"><div className="team-heading__copy"><p><Link to="/team/tasks" className="team-heading__back"><ArrowLeftIcon /> My Teams</Link> / <span className="team-heading__group-name">{currentGroup?.name ?? "Team"}</span></p><h1>Team Tasks</h1><p className="team-heading__description">{currentGroup?.description}</p></div></div>
         {currentGroup && <section className="pf-stats-grid team-stats-grid" aria-label="Team task statistics">
