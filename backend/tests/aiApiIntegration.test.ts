@@ -444,6 +444,17 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
       }
     });
 
+    await t.test("Fourth Host request is throttled before the provider call", async () => {
+      const response = await sendRequest(hostId, { text: "Prepare the report" });
+      assert.equal(response.status, 429);
+      const seconds = Number(response.headers.get("Retry-After"));
+      assert.ok(seconds > 0 && seconds <= 20);
+    });
+
+    // Advance past one refill interval without sleeping.
+    const originalNow = Date.now;
+    const afterRefill = originalNow() + 20001;
+    Date.now = () => afterRefill;
     // 16. EMPTY DRAFT
 
     await t.test("Return an empty draft when no tasks are found", async () => {
@@ -466,6 +477,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
         assert.deepEqual(body.data.tasks, []);
       } finally {
+        Date.now = originalNow;
         mockedAiOutput = validDraft;
       }
     });

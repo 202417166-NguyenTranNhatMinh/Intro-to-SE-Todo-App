@@ -14,3 +14,5 @@ Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-question
 - BR-AUTH-06: Username gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới. Username được chuẩn hóa thành chữ thường và duy nhất không phân biệt chữ hoa, chữ thường.
 
 - BR-AUTH-07: Link đặt lại mật khẩu có hạn 15 phút và dùng một lần. Yêu cầu mới thay thế link cũ. Chỉ tài khoản mật khẩu nhận link.
+
+- BR-AUTH-08: Yêu cầu khôi phục hợp lệ trong hạn mức nhận cùng phản hồi 202 trước khi tra tài khoản và gửi email. Lỗi gửi được xử lý phía server. Đăng ký trùng email vẫn báo lỗi 409.

@@ -1,10 +1,10 @@
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
-import { AppError } from "../utils/AppError";
-import { issueReset, consumeReset, findCredentials, findUserById, insertPasswordUser } from "../repo/userRepo";
+import { AppError } from "../../utils/AppError";
+import { issueReset, consumeReset, findCredentials, findUserById, insertPasswordUser } from "../../repo/userRepo";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
-import { env } from "../config/env";
-import { upsertGoogleUser } from "../repo/userRepo";
+import { env } from "../../config/env";
+import { upsertGoogleUser } from "../../repo/userRepo";
 
 const googleClient = new OAuth2Client(
   env.googleClientId,

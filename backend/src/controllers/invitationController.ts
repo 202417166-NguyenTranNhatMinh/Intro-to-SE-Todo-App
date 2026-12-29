@@ -9,7 +9,7 @@ import {
   createInvitationForGroup,
   respondToGroupInvitation,
   getPendingInvitationCount,
-} from "../services/invitationService";
+} from "../services/invitations/invitationService";
 import { sendSuccess } from "../utils/response";
 export async function countPendingInvitations(req: AuthenticatedRequest, res: Response) {
   return sendSuccess(res, await getPendingInvitationCount(req.userId!), "Success", 200, pendingInvitationCountSchema);

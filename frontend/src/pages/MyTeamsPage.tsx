@@ -1,3 +1,5 @@
+import { MemberAvatar } from "../features/groups/components/MemberAvatar";
+import type { GroupMember } from "../features/groups/api";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
@@ -8,12 +10,14 @@ import { type TeamRole, type TeamSummary } from "../features/teams/data";
 import { useSharedTasks } from "../features/tasks/TasksContext";
 import "./MyTeamsPage.css";
 
+type TeamCard = Omit<TeamSummary, "avatarInitials"> & { members: GroupMember[] };
+
 const roleLabels: Record<TeamRole, string> = {
   host: "Host",
   worker: "Member",
 };
 
-function openTeam(navigate: ReturnType<typeof useNavigate>, team: TeamSummary) {
+function openTeam(navigate: ReturnType<typeof useNavigate>, team: Pick<TeamSummary, "id">) {
   navigate(`/team/groups/${team.id}/tasks`);
 }
 
@@ -28,7 +32,7 @@ export function MyTeamsPage({
   const { stats } = useSharedTasks();
   const [search, setSearch] = useState("");
   const [teamMode, setTeamMode] = useState<TeamRole>("host");
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
+  const [teams, setTeams] = useState<TeamCard[]>([]);
   const [loadError, setLoadError] = useState("");
   const [loadingTeams, setLoadingTeams] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -42,7 +46,7 @@ export function MyTeamsPage({
       id: group.id, name: group.name, role: group.role === "HOST" ? "host" : "worker",
       description: group.description, memberCount: group.memberCount, openTaskCount: group.openTaskCount,
       joinedOn: new Date(group.joinedAt).toLocaleDateString("en-GB"),
-      avatarInitials: group.members.map((member) => (member.displayName || member.username || "U").trim().charAt(0).toUpperCase()),
+      members: group.members,
       iconText: group.name.trim().charAt(0).toUpperCase(), accent: "blue",
     })));
   }
@@ -60,7 +64,7 @@ export function MyTeamsPage({
     finally { setCreating(false); }
   }
   const [showTeamPicker, setShowTeamPicker] = useState(false);
-  const [inviteTeam, setInviteTeam] = useState<TeamSummary | null>(null);
+  const [inviteTeam, setInviteTeam] = useState<TeamCard | null>(null);
   const [inviteUsername, setInviteUsername] = useState("");
   const [inviteError, setInviteError] = useState("");
   const [inviteSuccess, setInviteSuccess] = useState("");
@@ -78,7 +82,7 @@ export function MyTeamsPage({
     });
   }, [search, teamMode, teams]);
 
-  function openInviteDialog(team: TeamSummary) {
+  function openInviteDialog(team: TeamCard) {
     setInviteTeam(team);
     setInviteUsername("");
     setInviteError("");
@@ -213,8 +217,8 @@ export function MyTeamsPage({
                 <div className="my-team-card__stats">
                   <div className="my-team-card__members">
                     <span className="my-team-card__avatars" aria-hidden="true">
-                      {team.avatarInitials.map((initials, index) => (
-                        <span key={`${team.id}-${initials}-${index}`}>{initials}</span>
+                      {team.members.map(member => (
+                        <MemberAvatar key={member.id} member={member} />
                       ))}
                     </span>
                     <span>{team.memberCount} members</span>

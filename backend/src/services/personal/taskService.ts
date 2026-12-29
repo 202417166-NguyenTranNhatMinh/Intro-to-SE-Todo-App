@@ -3,9 +3,9 @@ import {
   updateTaskSchema,
   idParamsSchema,
   updatePersonalViewSchema,
-} from "../contracts/task";
-import { validate } from "../utils/validate";
-import * as repo from "../repo/taskRepo";
+} from "../../contracts/task";
+import { validate } from "../../utils/validate";
+import * as repo from "../../repo/taskRepo";
 export const createTaskForUser = (userId: string, body: unknown) =>
   repo.insertTask(userId, validate(createTaskSchema, body));
 export const getTasksForUser = (userId: string) => repo.listTasks(userId);

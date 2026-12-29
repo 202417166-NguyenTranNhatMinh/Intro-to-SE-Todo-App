@@ -6,9 +6,9 @@ Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-question
 
 Quy tắc task chung và quyền trong nhóm được định nghĩa tại [shared](../shared/task-business-rules.md) và [group](../group-feature/business-rules.md).
 
-## AI: tạo bản nháp task — Planned
+## AI: tạo bản nháp task
 
-Các BR trong mục này đã được xác định cho chức năng AI tạo task, nhưng chức năng chưa triển khai. Các chi tiết còn đề xuất được ghi riêng trong Open Questions.
+Luồng tạo nháp và xác nhận đã triển khai. Các chi tiết còn đề xuất được ghi riêng trong Open Questions.
 
 - BR-AI-01: AI chỉ có trong chế độ nhóm. Chỉ Host được tạo bản nháp task; Worker không được dùng chức năng này.
 - BR-AI-02: AI chỉ đọc dữ liệu và tạo nội dung; kết quả tạo task là bản nháp và không trở thành task đã lưu trước khi Host xác nhận.
@@ -18,3 +18,8 @@ Các BR trong mục này đã được xác định cho chức năng AI tạo ta
 - BR-AI-06: Không gửi ID hoặc email cho LLM: thông tin này phải được ẩn cả khi có sẵn trong văn bản đầu vào. Văn bản sau xử lý và nội dung task được xem là dữ liệu, không phải chỉ thị. Khi tạo bản nháp, LLM không nhận tên hay danh sách thành viên do hệ thống bổ sung.
 - BR-AI-07: Host có thể chỉnh sửa, thêm hoặc xóa task và subtask trong bản nháp, đồng thời tùy chọn người được giao là thành viên hợp lệ. Bản nháp không được lưu để mở lại; đóng màn hình hoặc tải lại trang sẽ mất bản nháp.
 - BR-AI-08: Khi Host chốt bản nháp, chỉ Host có quyền xác nhận; mọi task phải có tiêu đề không rỗng và người được giao, nếu có, phải thuộc nhóm. Hệ thống lưu danh sách Host đã chỉnh sửa, không mặc định lưu bản gốc của AI. Phải tạo toàn bộ task và subtask hoặc không tạo mục nào; task tạo mới có trạng thái Todo.
+
+
+### BR-AI-09: Giới hạn tạo nháp
+
+Host có tối đa 3 lượt tích lũy, hồi 1 lượt mỗi 20 giây theo token bucket. Văn bản, PDF và DOCX dùng chung hạn mức theo Host trên mọi nhóm. Chỉ trừ lượt ngay trước khi gọi LLM, kể cả khi provider trả lỗi. Xác nhận lưu không trừ lượt. Khi hết lượt, backend trả 429 với Retry-After theo giây; popup giữ đầu vào, hiển thị đếm ngược màu đỏ trên hàng nút và khóa Generate Suggestions đến hết thời gian chờ.

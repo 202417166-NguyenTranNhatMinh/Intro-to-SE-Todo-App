@@ -9,7 +9,7 @@ import app from "../src/app";
 import { pool } from "../src/config/db";
 import { env } from "../src/config/env";
 
-test("group comments enforce membership and persist in chronological order", {
+test("group comments, assigned tasks and AI confirmation with group and assignee SSE", {
   skip: process.env.RUN_DB_INTEGRATION !== "1",
 }, async () => {
   const schema = `test_comments_${crypto.randomBytes(8).toString("hex")}`;
@@ -155,6 +155,19 @@ test("group comments enforce membership and persist in chronological order", {
     const parent = (await (await assigned(host, "")).json()).data.items.find((item: { id: string }) => item.id === task);
     assert.ok(parent.subtasks.some((item: { title: string; status: string }) => item.title === "Review" && item.status === "DONE"));
     await changeSubtask("DELETE", subtaskPath);
+    const confirmAi = (user: string, tasks: object[]) => fetch(eventsUrl.replace(/events$/, "ai/confirm"), {
+      method: "POST", headers: { Cookie: cookie(user), "Content-Type": "application/json" },
+      body: JSON.stringify({ tasks }), signal: abort.signal,
+    });
+    const edited = [{ title: "Edited draft", assigneeId: worker, subtasks: [{ title: "Edited child" }] }];
+    assert.equal((await confirmAi(worker, edited)).status, 403);
+    assert.equal((await confirmAi(host, [])).status, 400);
+    const saved = await confirmAi(host, edited);
+    assert.equal(saved.status, 201);
+    const createdId = (await saved.json()).data.taskIds[0];
+    await Promise.all([nextEvent("task.changed"), workerEvent()]);
+    const persisted = await client.query("SELECT t.title, s.title AS child FROM tasks t JOIN subtasks s ON s.task_id=t.id WHERE t.id=$1 AND t.assignee_id=$2", [createdId, worker]);
+    assert.deepEqual(persisted.rows, [{ title: "Edited draft", child: "Edited child" }]);
     abort.abort();
     const listed = await request(worker);
     assert.equal(listed.status, 200);
@@ -179,7 +192,7 @@ test("group comments enforce membership and persist in chronological order", {
 });
 
 import { Response } from "express";
-import { publishGroupEvent, subscribeToGroup } from "../src/services/groupEventService";
+import { publishGroupEvent, subscribeToGroup } from "../src/services/groups/groupEventService";
 
 test("group events only reach subscribers of the correct group", () => {
   const received: string[] = [];

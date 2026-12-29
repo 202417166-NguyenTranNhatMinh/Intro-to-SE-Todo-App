@@ -2,7 +2,7 @@ import {
   aiDraftResponseSchema,
   aiDraftTaskSchema,
   type AiDraftResponse,
-} from "../contracts/ai";
+} from "../../contracts/ai";
 
 import { generateRawAiDraft } from "./llmService";
 import { normalizeRawAiDraft } from "./aiOutputValidationService";
@@ -12,8 +12,9 @@ import { resolveAiDeadline } from "./deadlineService";
 
 export async function generateAiDraft(
   sourceText: string,
+  beforeRequest?: () => void,
 ): Promise<AiDraftResponse> {
-  const rawDraft = await generateRawAiDraft(sourceText);
+  const rawDraft = await generateRawAiDraft(sourceText, beforeRequest);
 
   const validatedDraft = normalizeRawAiDraft(rawDraft);
 

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { generateRawAiDraft } from "../src/services/llmService";
+import { generateRawAiDraft } from "../src/services/ai/llmService";
 
 // ==================================================
 // 1. TEST HELPERS
@@ -116,7 +116,7 @@ test(
     let callCount = 0;
 
     await withMockedAi(
-      "gemini",
+      "",
 
       async (url, init) => {
         callCount++;

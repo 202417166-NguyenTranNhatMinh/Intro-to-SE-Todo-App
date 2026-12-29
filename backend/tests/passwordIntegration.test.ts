@@ -63,6 +63,15 @@ test("password auth, session, provider conflicts and single-use reset via email"
     const originalFetch = globalThis.fetch;
     const saved = { resendApiKey: env.resendApiKey, resendFrom: env.resendFrom };
     const links: string[] = [];
+    let releaseMail!: () => void;
+    const mailGate = new Promise<void>(resolve => { releaseMail = resolve; });
+    async function waitForMail(count: number) {
+      const timeout = AbortSignal.timeout(3000);
+      while (links.length < count) {
+        timeout.throwIfAborted();
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+    }
     try {
       env.resendApiKey = "test";
       env.resendFrom = "test@example.com";
@@ -72,14 +81,21 @@ test("password auth, session, provider conflicts and single-use reset via email"
         if (mail.to[0] === "other@example.com") {
           assert.match(mail.html, /You signed up with Google/);
           assert.ok(!mail.html.includes("token="));
+          await mailGate;
           links.push("google");
           return new Response("{}");
         }
         links.push(new URL(mail.html.match(/href="([^"]+)"/)[1]).searchParams.get("token")!);
         return new Response("{}");
       };
-      for (const email of ["other@example.com", account.email, account.email]) {
-        assert.equal((await post("forgot-password", { email })).status, 202);
+      const accepted = await post("forgot-password", { email: "other@example.com" });
+      assert.equal(accepted.status, 202);
+      assert.deepEqual((await accepted.json()).data, { accepted: true });
+      releaseMail();
+      await waitForMail(1);
+      for (const count of [2, 3]) {
+        assert.equal((await post("forgot-password", { email: account.email })).status, 202);
+        await waitForMail(count);
       }
       assert.equal(links.shift(), "google");
       assert.equal(links.length, 2);
@@ -92,6 +108,7 @@ test("password auth, session, provider conflicts and single-use reset via email"
       assert.equal((await post("login", credentials)).status, 401);
       assert.equal((await post("login", { ...credentials, password })).status, 200);
     } finally {
+      releaseMail();
       globalThis.fetch = originalFetch;
       Object.assign(env, saved);
     }

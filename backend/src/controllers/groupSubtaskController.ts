@@ -1,10 +1,10 @@
-import { notifyAssignees, publishGroupEvent } from "../services/groupEventService";
+import { notifyAssignees, publishGroupEvent } from "../services/groups/groupEventService";
 import { Response } from "express";
 import { z } from "zod";
 import * as repo from "../repo/groupSubtaskRepo";
 import { groupIdParamsSchema, groupTaskParamsSchema, groupSubtaskParamsSchema, groupMembersQuerySchema, groupMemberSchema, groupSubtaskCreateSchema, groupSubtaskUpdateSchema, groupSubtaskResponseSchema } from "../contracts/groupTask";
 import { AuthenticatedRequest } from "../middlewares/requireAuth";
-import { getGroupMembersForUser, requireGroupAccess } from "../services/groupTaskService";
+import { getGroupMembersForUser, requireGroupAccess } from "../services/groups/groupTaskService";
 import { AppError } from "../utils/AppError";
 import { sendSuccess } from "../utils/response";
 import { validate } from "../utils/validate";

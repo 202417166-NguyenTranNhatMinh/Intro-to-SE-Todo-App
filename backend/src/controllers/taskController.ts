@@ -9,7 +9,7 @@ import {
   patchTaskForUser,
   deleteTaskByIdForUser,
   updatePersonalView,
-} from "../services/taskService";
+} from "../services/personal/taskService";
 import { AppError } from "../utils/AppError";
 import { sendSuccess } from "../utils/response";
 

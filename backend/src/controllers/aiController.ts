@@ -1,5 +1,6 @@
-import { confirmAiDraftForUser } from "../services/aiConfirmService";
-import { extractDocumentToMarkdown } from "../services/documentService";
+import { consumeDraftToken } from "../services/ai/aiDraftLimit";
+import { confirmAiDraftForUser } from "../services/ai/aiConfirmService";
+import { extractDocumentToMarkdown } from "../services/ai/documentService";
 import { AppError } from "../utils/AppError";
 import { Response } from "express";
 
@@ -12,8 +13,8 @@ import {
   aiDraftResponseSchema,
 } from "../contracts/ai";
 
-import { requireGroupAccess } from "../services/groupTaskService";
-import { generateAiDraft } from "../services/aiDraftService";
+import { requireGroupAccess } from "../services/groups/groupTaskService";
+import { generateAiDraft } from "../services/ai/aiDraftService";
 
 import { validate } from "../utils/validate";
 import { sendSuccess } from "../utils/response";
@@ -40,7 +41,7 @@ export async function createAiTextDraft(
     req.body,
   );
 
-  const draft = await generateAiDraft(text);
+  const draft = await generateLimitedDraft(text, req.userId!, res);
 
   return sendSuccess(
     res,
@@ -78,7 +79,7 @@ export async function createAiFileDraft(
     req.file,
   );
 
-  const draft = await generateAiDraft(text);
+  const draft = await generateLimitedDraft(text, req.userId!, res);
 
   return sendSuccess(
     res,
@@ -112,4 +113,17 @@ export async function confirmAiDraft(
     "AI tasks created successfully",
     201,
   );
+}
+
+async function generateLimitedDraft(text: string, userId: string, res: Response) {
+  return generateAiDraft(text, () => {
+    try {
+      consumeDraftToken(userId);
+    } catch (error) {
+      if (error instanceof AppError && error.status === 429) {
+        res.setHeader("Retry-After", String((error.data as { retryAfter: number }).retryAfter));
+      }
+      throw error;
+    }
+  });
 }

@@ -4,7 +4,7 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
-import { extractDocumentToMarkdown } from "../src/services/documentService";
+import { extractDocumentToMarkdown } from "../src/services/ai/documentService";
 
 // ==================================================
 // TEST A SINGLE DOCUMENT

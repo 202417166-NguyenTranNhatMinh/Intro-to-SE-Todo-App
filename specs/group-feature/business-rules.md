@@ -9,7 +9,7 @@ Quy tắc chung về task và subtask nằm tại [shared](../shared/task-busine
 ## Nhóm, phân quyền và lời mời
 
 - BR-GRP-01: Người tạo nhóm là Host; trong v1, mỗi nhóm có đúng một Host.
-- BR-GRP-02: Chỉ Host được tạo, sửa, xóa và giao task nhóm. Worker không có các quyền này. Tạo nhiều task từ bản nháp AI cũng chỉ dành cho Host *(Planned)*.
+- BR-GRP-02: Chỉ Host được tạo, sửa, xóa và giao task nhóm. Worker không có các quyền này. Tạo nhiều task từ bản nháp AI cũng chỉ dành cho Host.
 - BR-GRP-03: Mỗi task nhóm có tối đa một người được giao; người đó phải là thành viên nhóm và có thể là Host. Việc được giao không cấp thêm quyền; quyền được xác định theo vai trò Host hoặc Worker.
 - BR-GRP-04: Mọi thành viên nhóm có thể đổi trạng thái và bình luận trên bất kỳ task nào trong nhóm, kể cả task được giao cho người khác hoặc chưa giao. Quyền tạo, sửa, xóa và giao task tuân theo BR-GRP-02.
 - BR-GRP-05: Task nhóm được xếp theo deadline tăng dần, sau đó theo thời gian tạo; task không có deadline nằm cuối. Task Done giữ thứ tự deadline bất kể trạng thái; mở lại task không thay đổi thứ tự này.

@@ -4,11 +4,11 @@ import {
   groupIdParamsSchema,
   invitationTokenParamsSchema,
   invitationActionSchema,
-} from "../contracts/invitation";
-import * as repo from "../repo/invitationRepo";
+} from "../../contracts/invitation";
+import * as repo from "../../repo/invitationRepo";
 import { sendInvitationEmail } from "./invitationEmail";
-import { AppError } from "../utils/AppError";
-import { validate } from "../utils/validate";
+import { AppError } from "../../utils/AppError";
+import { validate } from "../../utils/validate";
 
 function hashToken(token: string) {
   return crypto.createHash("sha256").update(token).digest("hex");

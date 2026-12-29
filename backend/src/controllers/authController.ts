@@ -1,6 +1,6 @@
 import { emailRequest, resetRequest, loginRequest, registerRequest } from "../contracts/auth";
 import { validate } from "../utils/validate";
-import { forgotPassword, resetPassword, loginAccount, registerAccount } from "../services/authService";
+import { forgotPassword, resetPassword, loginAccount, registerAccount } from "../services/auth/authService";
 import { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import { env } from "../config/env";
@@ -10,7 +10,7 @@ import { sendSuccess } from "../utils/response";
 import {
   createGoogleAuthorizationUrl,
   signInWithGoogleCode,
-} from "../services/authService";
+} from "../services/auth/authService";
 import { findUserById } from "../repo/userRepo";
 
 const COOKIE_OPTIONS = {
@@ -107,9 +107,14 @@ export async function login(req: Request, res: Response) {
   return sendSuccess(res, { user }, "Success", 200, currentUserResponseSchema);
 }
 
-export async function requestReset(req: Request, res: Response) {
+export function requestReset(req: Request, res: Response) {
   const { email } = validate(emailRequest, req.body);
-  await forgotPassword(email);
+  // Start the lookup only after the same response has been sent for every address.
+  res.once("finish", () => {
+    void forgotPassword(email).catch(() => {
+      console.error("Password recovery failed. Check the database and email service.");
+    });
+  });
   return sendSuccess(res, { accepted: true }, "Request accepted", 202);
 }
 

@@ -117,10 +117,13 @@ Forgot Password chỉ yêu cầu email. Link mở form mật khẩu mới và x�
 Link hợp lệ thay đổi mật khẩu một lần. Link cũ, hết hạn hoặc đã dùng bị từ chối. Tài khoản chỉ đăng nhập qua Google không thể dùng luồng này để thêm mật khẩu.
 
 ### AC-029-2: Yêu cầu khôi phục
-Khi dịch vụ gửi thư hoạt động, yêu cầu hợp lệ trả 202 cho cả email chưa đăng ký, tài khoản Google và tài khoản mật khẩu. Chỉ tài khoản mật khẩu nhận được link. Sau khi đổi, mật khẩu cũ bị từ chối và mật khẩu mới đăng nhập được.
+Yêu cầu hợp lệ trong hạn mức trả 202 ngay cả khi dịch vụ gửi thư chậm hoặc lỗi cho cả email chưa đăng ký, tài khoản Google và tài khoản mật khẩu. Chỉ tài khoản mật khẩu nhận được link. Sau khi đổi, mật khẩu cũ bị từ chối và mật khẩu mới đăng nhập được.
 
 
 ### AC-029-3
 Mật khẩu mới sai BR-AUTH-01 bị từ chối và link vẫn còn hiệu lực.
 
 **UC-029:** Màn hình xác nhận dùng chung. Email Google nhận hướng dẫn về /login và chọn Continue with Google, không có token. Tài khoản mật khẩu nhận nút Reset password. Email chưa đăng ký không nhận thư.
+
+### AC-029-4: Phản hồi độc lập với việc gửi thư
+Khi Resend chưa phản hồi, client đã nhận 202 và data.accepted=true. Nếu gửi thất bại, server ghi lỗi không kèm email hoặc token. Đăng ký trùng email vẫn trả 409 theo AC-028-2.

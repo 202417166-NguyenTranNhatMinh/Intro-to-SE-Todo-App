@@ -1,4 +1,4 @@
-import { publishGroupEvent } from "../services/groupEventService";
+import { publishGroupEvent } from "../services/groups/groupEventService";
 
 import { Response } from "express";
 
@@ -24,7 +24,7 @@ import {
   updateGroupTaskForUser,
   updateGroupTaskStatusForUser,
   deleteGroupTaskForUser,
-} from "../services/groupTaskService";
+} from "../services/groups/groupTaskService";
 
 import { validate } from "../utils/validate";
 import { AppError } from "../utils/AppError";

@@ -7,7 +7,7 @@
 - **Tài liệu liên quan:** [auth](auth-feature/use-cases.md), [personal](personal-feature/use-cases.md), [group](group-feature/use-cases.md), [AI](ai-feature/use-cases.md), [entity-model.md](entity-model.md)
 
 ## Goal
-Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng web có hai chế độ: Personal Mode (task riêng) và Group Mode (Host giao việc, cả nhóm cùng theo dõi và trao đổi). Ở Group Mode, AI dự kiến giúp Host tạo nhanh nhiều task từ biên bản họp hoặc văn bản phân việc (dán trực tiếp hoặc tải tệp PDF, DOCX). Bản nháp task chỉ được lưu khi Host chỉnh sửa xong và bấm chốt.
+Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng web có hai chế độ: Personal Mode (task riêng) và Group Mode (Host giao việc, cả nhóm cùng theo dõi và trao đổi). Ở Group Mode, AI giúp Host tạo nhanh nhiều task từ biên bản họp hoặc văn bản phân việc (dán trực tiếp hoặc tải tệp PDF, DOCX). Bản nháp task chỉ được lưu khi Host chỉnh sửa xong và bấm chốt.
 
 ## Roles
 | Vai trò | Mô tả |
@@ -41,7 +41,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
   - **Task nhóm được giao:** người dùng xem tập trung task được giao từ các nhóm mình tham gia theo deadline, lọc theo khoảng ngày và phân trang. Task có deadline cũng xuất hiện trên Calendar cá nhân. Người dùng điều hướng tới nhóm chứa task; xem [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao).
   - **Quyền:** chỉ Host thêm, sửa, xóa, giao task. Mọi thành viên đổi trạng thái task, quản lý subtask và bình luận trên mọi task.
   - **Xóa task nhóm:** xóa toàn bộ dữ liệu gắn với task (subtask, bình luận, lịch sử nhắc việc).
-- **AI (Group Mode, chỉ Host) — Planned:**
+- **AI (Group Mode, chỉ Host):**
   - **Tạo task từ văn bản:**
     - Đầu vào: văn bản dán trực tiếp, hoặc một tệp PDF hoặc DOCX có chứa văn bản. Backend trích văn bản từ tệp; LLM không đọc tệp.
     - AI trả về bản nháp gồm danh sách task, mỗi task có tiêu đề, mô tả, deadline (nếu có) và subtask. AI **không** gợi ý người được giao.

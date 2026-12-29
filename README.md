@@ -1,6 +1,6 @@
 # To-do App with AI
 
-A web to-do app with a Personal Mode and a Group Mode (Host / Worker), with planned AI-assisted task creation from text for group Hosts.
+A web to-do app with a Personal Mode and a Group Mode (Host / Worker), with AI-assisted task creation from pasted text, PDF or DOCX for group Hosts.
 
 **Stack:** React (Vite) · Node.js + Express (TypeScript) · PostgreSQL
 
@@ -25,7 +25,7 @@ All backend code lives in `backend/src`. A request flows through the layers in t
 | `routes/` | Map URL + HTTP method to a controller and attach middlewares | Contain logic |
 | `middlewares/` | Code that runs before controllers: JWT auth, input validation, error handler | Contain business rules |
 | `controllers/` | Read the request (`req`), call a service, send the response (`res`) | Write SQL or check permissions |
-| `services/` | Business logic: Host/Worker permission checks, business rules and permission checks | Touch `req`/`res` or write SQL |
+| `services/` | Business rules and permissions grouped by feature | Touch `req`/`res` or write SQL |
 | `repo/` | All SQL queries (the only layer that talks to the database) | Make business decisions |
 
 Other files:
@@ -143,6 +143,18 @@ List only files already fully applied; baselining does not inspect or change the
 
 ## API contracts and errors
 
+Group services by feature under `backend/src/services/`. Controllers and tests import the module directly from its feature folder.
+
+| Folder | Responsibility |
+| --- | --- |
+| `auth/` | Sign-in, registration, password recovery and usernames |
+| `personal/` | Personal tasks and subtasks |
+| `groups/` | Teams, group tasks, comments and SSE |
+| `invitations/` | Invitations, email templates and icons |
+| `ai/` | Document extraction, validation, redaction, draft limits, generation and confirmation |
+
+AI confirmation uses the group task and event services. See the [AI design](docs/design/ai.md) for the flow.
+
 Backend request and response types are in `backend/src/contracts/`. The current API specification is [`docs/openapi/openapi.yaml`](docs/openapi/openapi.yaml), which can be opened in an OpenAPI viewer. It describes the endpoints implemented today, not the planned features in the business rules.
 
 JSON success and error responses use `{ "status": 200, "message": "Success", "data": ... }`; `status` matches the HTTP status. Errors use the same shape with an appropriate status and normally `data: null`. Unexpected errors return a generic 500 message. Google OAuth endpoints redirect, and successful task deletion and logout return HTTP 204 without a body. The task API remains authenticated and scoped to the current user.
@@ -151,7 +163,7 @@ This response envelope changes the previous task and health JSON response format
 
 ## Personal tasks
 
-After signing in with Google, the app opens `/personal`. The API stores personal task importance, deadlines, subtasks, and the account's selected view in PostgreSQL. Run `npm run db:migrate` in `backend` to apply migration 003 to existing databases; no reset is required. Legacy date-only deadlines are converted to 23:59 in Vietnam time and completed subtasks retain their state. Migration 004 removes legacy task priority tags, positions and AI notes, along with the obsolete subtask completion and position columns; any data in those removed fields is deleted. Subtask statuses are preserved by migration 003. Existing frontend-only localStorage data is not automatically imported.
+After Google or password sign-in, users without a username choose one first. Pending invitations take precedence over the default `/personal` destination. The API stores personal task importance, deadlines, subtasks, and the account's selected view in PostgreSQL. Run `npm run db:migrate` in `backend` to apply migration 003 to existing databases; no reset is required. Legacy date-only deadlines are converted to 23:59 in Vietnam time and completed subtasks retain their state. Migration 004 removes legacy task priority tags, positions and AI notes, along with the obsolete subtask completion and position columns; any data in those removed fields is deleted. Subtask statuses are preserved by migration 003. Existing frontend-only localStorage data is not automatically imported.
 
 To run the PostgreSQL integration test, configure `backend/.env` and run from `backend`:
 
@@ -164,9 +176,15 @@ The integration test creates a randomly named temporary schema and removes it af
 
 ## Username onboarding
 
-After Google sign-in, new and existing users without a username must choose one before using task APIs. A username contains 3–30 ASCII letters, digits or underscores, is stored lowercase, is unique without regard to case, and can be changed later in Profile. The UI checks availability after 500 ms; confirmation is checked again against the database unique index. Apply migration 005 with `npm run db:migrate` from `backend/`. Existing accounts keep their data and select a username on their next visit.
+After either sign-in method, new and existing users without a username must choose one before using task APIs. A username contains 3–30 ASCII letters, digits or underscores, is stored lowercase, is unique without regard to case, and can be changed later in Profile. The UI checks availability after 500 ms; confirmation is checked again against the database unique index. Apply migration 005 with `npm run db:migrate` from `backend/`. Existing accounts keep their data and select a username on their next visit.
 
-`GET /api/users/username-availability?username=...` checks availability, and `PATCH /api/users/me/username` confirms it. Both require a Google session. See the group invitation section below for inviting by username.
+`GET /api/users/username-availability?username=...` checks availability, and `PATCH /api/users/me/username` confirms it. Both require a session cookie from Google or password sign-in. See the group invitation section below for inviting by username.
+
+## Account access and AI setup
+
+Run `npm run db:migrate` in `backend` through migration 012. Registration with an email and password and Google sign-in share one account per normalized email. See [Auth API](docs/auth-api-contracts.md). Password recovery uses the same Resend credentials as invitations.
+
+For AI suggestions, run `npm ci` in `backend`, set `AI_API_KEY` and `AI_MODEL` in `backend/.env`, and restart the server. Gemini is the default. Set `AI_PROVIDER=openai` for OpenAI. Only a Host can generate and confirm drafts. Each upload accepts one PDF or DOCX up to 20 MiB. See [AI API](docs/api/ai/README.md) and [AI design](docs/design/ai.md).
 
 ## Group invitation emails
 

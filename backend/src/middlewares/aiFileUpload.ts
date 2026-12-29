@@ -17,7 +17,7 @@ import {
 
 import {
   requireGroupAccess,
-} from "../services/groupTaskService";
+} from "../services/groups/groupTaskService";
 
 import { AppError } from "../utils/AppError";
 import { validate } from "../utils/validate";

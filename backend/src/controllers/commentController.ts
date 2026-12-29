@@ -1,10 +1,10 @@
-import { publishGroupEvent } from "../services/groupEventService";
+import { publishGroupEvent } from "../services/groups/groupEventService";
 import { Response } from "express";
 import { z } from "zod";
 import { groupTaskParamsSchema } from "../contracts/groupTask";
 import { commentResponseSchema, createCommentSchema } from "../contracts/comment";
 import { AuthenticatedRequest } from "../middlewares/requireAuth";
-import { createTaskComment, listTaskComments } from "../services/commentService";
+import { createTaskComment, listTaskComments } from "../services/groups/commentService";
 import { sendSuccess } from "../utils/response";
 import { validate } from "../utils/validate";
 

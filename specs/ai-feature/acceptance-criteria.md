@@ -10,7 +10,7 @@
 
 ## UC-027: Tạo task từ văn bản bằng AI
 
-**Trạng thái:** Planned. Các tiêu chí có dấu *(đề xuất)* chưa được chốt; xem [Open Questions](open-questions.md).
+**Trạng thái:** Đã triển khai. Các tiêu chí có dấu *(đề xuất)* chưa được chốt; xem [Open Questions](open-questions.md).
 
 ### AC-027-1: Tạo bản nháp từ văn bản dán
 Giả sử: Host của nhóm; văn bản biên bản có 3 công việc, trong đó 1 công việc có 2 đầu việc con
@@ -28,15 +28,15 @@ Và: popup hiển thị bản nháp như AC-027-1
 
 ### AC-027-3: Tệp sai định dạng
 Khi: Host tải lên tệp .xlsx
-Thì: bị từ chối với thông báo rõ ràng, LLM không được gọi, không mở popup
+Thì: bị từ chối với thông báo rõ ràng, LLM không được gọi, giữ popup ở bước nhập
 
-Kịch bản tệp quá lớn phụ thuộc giới hạn chưa chốt tại [OQ-AI-08](open-questions.md).
+Tệp trên 20 MiB bị từ chối theo giới hạn hiện hành. Xem [OQ-AI-08](open-questions.md).
 
 ### AC-027-4: Không trích được văn bản
 Giả sử: tệp PDF chỉ chứa ảnh scan (hoặc tệp rỗng, hỏng, có mật khẩu)
 Khi: Host tạo bản nháp
 Thì: báo lỗi rõ ràng rằng không đọc được văn bản
-Và: LLM không được gọi, không mở popup
+Và: LLM không được gọi, giữ popup ở bước nhập
 
 ### AC-027-5: Văn bản rỗng
 Khi: Host tạo bản nháp với văn bản rỗng
@@ -153,8 +153,13 @@ Thì: popup chỉ hiển thị 30 task đầu và có thông báo cho Host
 ### AC-027-25: AI không tìm thấy công việc *(đề xuất — OQ-AI-11)*
 Giả sử: văn bản không có công việc nào
 Khi: Host tạo bản nháp
-Thì: thông báo không tìm thấy công việc, không mở popup, không lưu gì
+Thì: thông báo không tìm thấy công việc, giữ popup ở bước nhập, không chuyển sang Review và không lưu gì
 
 ### AC-027-26: LLM lỗi
 Khi: LLM lỗi hoặc trả kết quả không đọc được
-Thì: báo lỗi, không mở popup, không lưu gì
+Thì: báo lỗi, giữ popup ở bước nhập, không chuyển sang Review và không lưu gì
+
+
+### AC-027-27: Giới hạn tạo nháp
+
+Host có tối đa 3 lượt tích lũy, hồi 1 lượt mỗi 20 giây theo token bucket. Văn bản, PDF và DOCX dùng chung hạn mức theo Host trên mọi nhóm. Chỉ trừ lượt ngay trước khi gọi LLM, kể cả khi provider trả lỗi. Xác nhận lưu không trừ lượt. Khi hết lượt, backend trả 429 với Retry-After theo giây; popup giữ đầu vào, hiển thị đếm ngược màu đỏ trên hàng nút và khóa Generate Suggestions đến hết thời gian chờ.

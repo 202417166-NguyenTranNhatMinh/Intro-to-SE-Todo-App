@@ -2,7 +2,7 @@ import { Response } from "express";
 import { groupResponseSchema, groupSummarySchema } from "../contracts/group";
 import { z } from "zod";
 import { AuthenticatedRequest } from "../middlewares/requireAuth";
-import { createGroupForUser, getGroupsForUser } from "../services/groupService";
+import { createGroupForUser, getGroupsForUser } from "../services/groups/groupService";
 import { sendSuccess } from "../utils/response";
 
 export async function createGroup(req: AuthenticatedRequest, res: Response) {

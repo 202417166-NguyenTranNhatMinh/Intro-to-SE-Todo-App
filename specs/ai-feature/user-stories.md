@@ -4,7 +4,7 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở [use-cases.md](use-cases.m
 
 ## AI
 
-Các story dưới đây thuộc v1 và có trạng thái **Planned**.
+Các story dưới đây thuộc v1 và có trạng thái **đã triển khai**.
 
 - **US-32** Là Host, tôi muốn dán biên bản họp hoặc bất kỳ văn bản phân việc nào để AI tự tạo danh sách task kèm subtask. *(UC-027)*
 - **US-33** Là Host, tôi muốn tải lên tệp PDF hoặc DOCX thay vì dán văn bản. *(UC-027)*

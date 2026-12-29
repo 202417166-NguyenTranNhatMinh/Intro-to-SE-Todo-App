@@ -5,7 +5,7 @@ import {
   UpdateGroupTaskRequest,
   UpdateGroupTaskStatusRequest,
   ListGroupTasksQuery,
-} from "../contracts/groupTask";
+} from "../../contracts/groupTask";
 
 import {
   getUserGroupRole,
@@ -18,9 +18,9 @@ import {
   removeGroupTask,
   findGroupMemberByUsername,
   listGroupMembers,
-} from "../repo/groupTaskRepo";
+} from "../../repo/groupTaskRepo";
 
-import { AppError } from "../utils/AppError";
+import { AppError } from "../../utils/AppError";
 
 // ==================================================
 // 1. GROUP ACCESS AND PERMISSIONS
@@ -198,4 +198,4 @@ export async function deleteGroupTaskForUser(
   return Boolean(deleted);
 }
 
-export { selectAssignedTasks as listAssignedTasksForUser } from "../repo/groupTaskRepo";
+export { selectAssignedTasks as listAssignedTasksForUser } from "../../repo/groupTaskRepo";
