@@ -1,3 +1,4 @@
+import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CalendarPage } from "../pages/CalendarPage";
@@ -12,7 +13,6 @@ import { PersonalPage } from "../pages/PersonalPage";
 import { MyProfilePage } from "../pages/ProfilePage";
 import { GroupTasksPage } from "../pages/GroupTasksPage";
 import { ReferencedGroupTasksPage } from "../pages/ReferencedGroupTasksPage";
-import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { ProtectedRoute, useProtectedAuth } from "./ProtectedRoute";
 

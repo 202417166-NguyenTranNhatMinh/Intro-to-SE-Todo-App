@@ -1,10 +1,11 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { AuthPageLayout } from "../features/auth/components/AuthPageLayout";
 import { LoginForm } from "../features/auth/components/LoginForm";
 import { useAuth } from "../features/auth/hooks/useAuth";
 
 export function LoginPage() {
   const auth = useAuth();
+  const location = useLocation();
 
   if (auth.status === "authenticated") {
     return <Navigate to="/personal" replace />;
@@ -38,7 +39,10 @@ export function LoginPage() {
           </button>
         </div>
       ) : (
-        <LoginForm />
+        <>
+          {location.state?.passwordUpdated && <p role="status">Password updated. Sign in with your new password.</p>}
+          <LoginForm />
+        </>
       )}
     </AuthPageLayout>
   );

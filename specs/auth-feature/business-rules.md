@@ -6,9 +6,11 @@ Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-question
 
 ## Xác thực và tài khoản
 
-- BR-AUTH-01: Trong v1, người dùng đăng nhập bằng Google; một người dùng được nhận diện theo `google_id`, không theo email.
+- BR-AUTH-01: Mỗi email sau khi bỏ khoảng trắng hai đầu và chuyển chữ thường chỉ thuộc một tài khoản. Google nhận diện bằng google_id. Tài khoản mật khẩu dùng email và mật khẩu. Mật khẩu mới khi đăng ký hoặc đặt lại dài 6–128 ký tự (đơn vị UTF-16), có ít nhất một chữ hoa và một dấu câu hoặc ký hiệu Unicode (ví dụ !, @, #). Khoảng trắng không tính là ký tự đặc biệt. Đăng nhập vẫn chấp nhận mật khẩu cũ. Không tự liên kết hai phương thức.
 - BR-AUTH-02: Phiên đăng nhập có thời hạn 7 ngày; người dùng phải đăng nhập lại sau khi phiên hết hạn.
-- BR-AUTH-03: Chỉ tài khoản Google có email đã xác minh mới được đăng nhập.
+- BR-AUTH-03: Đăng nhập qua Google yêu cầu email được Google xác minh.
 - BR-AUTH-04: Đăng xuất xóa cookie phiên trên thiết bị hiện tại. Token đã được sao chép không bị thu hồi và vẫn có hiệu lực đến khi hết hạn.
-- BR-AUTH-05: Sau khi xác thực Google, người chưa có username, kể cả tài khoản cũ, phải chọn username duy nhất trước khi sử dụng ứng dụng. Người dùng có thể đổi username; username mới phải khác username hiện tại và chưa được sử dụng.
+- BR-AUTH-05: Sau khi đăng nhập thành công, người chưa có username, kể cả tài khoản cũ, phải chọn username duy nhất trước khi sử dụng ứng dụng. Người dùng có thể đổi username; username mới phải khác username hiện tại và chưa được sử dụng.
 - BR-AUTH-06: Username gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới. Username được chuẩn hóa thành chữ thường và duy nhất không phân biệt chữ hoa, chữ thường.
+
+- BR-AUTH-07: Link đặt lại mật khẩu có hạn 15 phút và dùng một lần. Yêu cầu mới thay thế link cũ. Chỉ tài khoản mật khẩu nhận link.

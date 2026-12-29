@@ -35,3 +35,13 @@ export const usernameAvailabilityResponseSchema = z.object({
   available: z.boolean(),
 });
 export const chooseUsernameResponseSchema = z.object({ user: authUserSchema });
+
+export const emailRequest = z.object({ email: z.string().trim().toLowerCase().max(254).email() }).strict();
+const loginPassword = z.string().min(1).max(128);
+const password = loginPassword.min(6)
+  .regex(/\p{Lu}/u, "Include at least one uppercase letter.")
+  .regex(/[\p{P}\p{S}]/u, "Include at least one special character.");
+export const loginRequest = emailRequest.extend({ password: loginPassword });
+export const registerRequest = emailRequest.extend({ password, fullName: z.string().trim().min(1).max(100) });
+
+export const resetRequest = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/), password }).strict();

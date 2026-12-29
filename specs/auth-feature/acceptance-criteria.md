@@ -22,7 +22,7 @@ Khi: đăng nhập lại bằng Google
 Thì: dùng lại tài khoản cũ, không tạo thêm người dùng
 
 ### AC-001-3: Nhận diện theo google_id
-Giả sử: người dùng đã đăng nhập trước đó, sau đó email Google của họ đổi
+Giả sử: người dùng đã đăng nhập trước đó, sau đó email Google của họ đổi sang email chưa được tài khoản khác sử dụng
 Khi: đăng nhập
 Thì: vẫn vào đúng tài khoản cũ
 
@@ -41,7 +41,7 @@ Thì: bị từ chối và yêu cầu đăng nhập lại
 ## UC-002: Chọn username lần đầu
 
 ### AC-002-1: Bắt buộc chọn username
-Giả sử: người dùng đã đăng nhập Google nhưng chưa có username
+Giả sử: người dùng đã đăng nhập bằng Google hoặc mật khẩu nhưng chưa có username
 Khi: truy cập ứng dụng hoặc API nghiệp vụ
 Thì: phải chọn username trước khi sử dụng
 
@@ -98,3 +98,29 @@ Khi: đăng xuất
 Thì: cookie phiên bị xóa
 Và: trình duyệt không gửi cookie phiên sau đăng xuất thì bị từ chối khi gọi chức năng cần đăng nhập
 Và: token đã sao chép trước đó không bị thu hồi và vẫn có hiệu lực đến khi hết hạn
+
+### AC-028-1
+Đăng ký bằng Gmail hoặc email khác thành công. Đăng nhập đúng tạo phiên 7 ngày, sai mật khẩu trả 401. Tài khoản mới cần chọn username.
+
+### AC-028-2
+Email trùng kể cả khác hoa thường bị từ chối khi đăng ký. Google có cùng email với tài khoản mật khẩu không được tạo tài khoản hoặc đăng nhập vào tài khoản đó.
+
+### AC-028-3: Mật khẩu mới
+Khi đăng ký, form và API chấp nhận `Abcde!`, từ chối `Abc!1`, `abcdef!`, `Abc123` và `Abc12 `. API trả 400 khi sai quy tắc.
+
+## UC-029: Khôi phục mật khẩu
+
+### AC-029-0: Form hiện tại
+Forgot Password chỉ yêu cầu email. Link mở form mật khẩu mới và xác nhận. Cancel về /login, giữ nguyên mật khẩu và hiệu lực link. Thành công về /login để đăng nhập lại.
+
+### AC-029-1
+Link hợp lệ thay đổi mật khẩu một lần. Link cũ, hết hạn hoặc đã dùng bị từ chối. Tài khoản chỉ đăng nhập qua Google không thể dùng luồng này để thêm mật khẩu.
+
+### AC-029-2: Yêu cầu khôi phục
+Khi dịch vụ gửi thư hoạt động, yêu cầu hợp lệ trả 202 cho cả email chưa đăng ký, tài khoản Google và tài khoản mật khẩu. Chỉ tài khoản mật khẩu nhận được link. Sau khi đổi, mật khẩu cũ bị từ chối và mật khẩu mới đăng nhập được.
+
+
+### AC-029-3
+Mật khẩu mới sai BR-AUTH-01 bị từ chối và link vẫn còn hiệu lực.
+
+**UC-029:** Màn hình xác nhận dùng chung. Email Google nhận hướng dẫn về /login và chọn Continue with Google, không có token. Tài khoản mật khẩu nhận nút Reset password. Email chưa đăng ký không nhận thư.

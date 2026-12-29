@@ -84,3 +84,30 @@ export async function updateUsername(userId: string, username: string): Promise<
   );
   return result.rows[0] ?? null;
 }
+
+export async function insertPasswordUser(email: string, name: string, hash: string) {
+  const result = await pool.query(
+    "INSERT INTO users(email, display_name, password_hash) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id",
+    [email, name, hash]);
+  return result.rows[0]?.id;
+}
+
+export async function findCredentials(email: string) {
+  const result = await pool.query<{id: string; password_hash: string | null}>(
+    "SELECT id, password_hash FROM users WHERE lower(trim(email)) = $1", [email]);
+  return result.rows[0];
+}
+
+export async function issueReset(email: string, digest: string) {
+  const result = await pool.query(
+    "UPDATE users SET reset_digest=$2, reset_expires_at=now()+interval '15 minutes' WHERE lower(trim(email))=$1 AND password_hash IS NOT NULL RETURNING id",
+    [email, digest]);
+  return result.rowCount;
+}
+
+export async function consumeReset(digest: string, hash: string) {
+  const result = await pool.query(
+    "UPDATE users SET password_hash=$2, reset_digest=NULL, reset_expires_at=NULL, updated_at=now() WHERE reset_digest=$1 AND reset_expires_at>now() AND password_hash IS NOT NULL RETURNING id",
+    [digest, hash]);
+  return result.rowCount;
+}

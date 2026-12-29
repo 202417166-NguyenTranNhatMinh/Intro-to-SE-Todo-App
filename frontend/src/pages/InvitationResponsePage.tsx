@@ -92,30 +92,30 @@ export function InvitationResponsePage() {
               Nếu bạn đang dùng tài khoản khác, hãy đăng xuất và đăng nhập bằng
               tài khoản được mời.
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                savePendingInvitation(path);
-                void auth
-                  .signOut()
-                  .then(() => navigate("/login", { replace: true }));
-              }}
-            >
-              Đăng xuất
-            </button>{" "}
-            <Link to="/personal" onClick={clearPendingInvitation}>
-              Về trang cá nhân
-            </Link>
+            <div className="invitation-actions">
+              <button className="invitation-logout"
+                type="button"
+                onClick={() => {
+                  savePendingInvitation(path);
+                  void auth
+                    .signOut()
+                    .then(() => navigate("/login", { replace: true }));
+                }}
+              >
+                Đăng xuất
+              </button>
+              <Link className="invitation-home" to="/personal" onClick={clearPendingInvitation}>
+                Về trang cá nhân
+              </Link>
+            </div>
           </>
         ) : result ? (
           <>
-            <h1>
-              {result.status === "ACCEPTED"
-                ? "Đã tham gia nhóm"
-                : "Đã từ chối lời mời"}
-            </h1>
-            <p>{result.groupName}</p>
-            <Link to="/personal">Về trang cá nhân</Link>
+            <p className="invitation-status">
+              {result.status === "ACCEPTED" ? "Đã tham gia nhóm" : "Đã từ chối lời mời"}
+            </p>
+            <h1 className="invitation-group-name">{result.groupName}</h1>
+            <Link className="invitation-home" to="/personal">Về trang cá nhân</Link>
           </>
         ) : (
           <p>Đang xử lý lời mời...</p>

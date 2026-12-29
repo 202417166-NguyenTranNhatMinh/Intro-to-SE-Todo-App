@@ -17,7 +17,10 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<LoginErrors>({});
-  const [requestError, setRequestError] = useState("");
+  const [requestError, setRequestError] = useState(() =>
+    new URLSearchParams(window.location.search).get("authError") === "password"
+      ? "This email already uses a password. Sign in with your email and password."
+      : "");
   const [submitting, setSubmitting] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -105,11 +108,6 @@ export function LoginForm() {
         <span>Continue with Google</span>
       </button>
 
-      <p className="auth-legal">
-        By continuing, you agree to PulseFlow&apos;s{" "}
-        <Link to="/terms">Terms of Service</Link> and{" "}
-        <Link to="/privacy">Privacy Policy</Link>.
-      </p>
       <p className="auth-legal auth-login-footer">
         New to PulseFlow? <Link to="/register">Create an account</Link>
       </p>

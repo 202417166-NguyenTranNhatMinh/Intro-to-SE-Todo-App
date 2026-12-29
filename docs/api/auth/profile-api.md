@@ -1,6 +1,6 @@
 # Profile và đổi username
 
-Trang Profile dùng `GET /api/auth/me` để hiển thị tên, email, avatar và username của tài khoản đang đăng nhập. Tên, email và avatar lấy từ thông tin tài khoản Google; trang hiện chưa hỗ trợ sửa các thông tin này.
+Trang Profile dùng `GET /api/auth/me` để hiển thị tên, email, avatar và username của tài khoản đang đăng nhập. Với Google, tên, email và avatar lấy từ hồ sơ Google. Với tài khoản mật khẩu, tên và email lấy từ form đăng ký, avatarUrl có thể là null; trang hiện chưa hỗ trợ sửa các thông tin này.
 
 ## Kiểm tra username mới
 

@@ -17,15 +17,15 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 | Danh sách cá nhân / nhóm | Hai phạm vi của task: thuộc một người dùng, hoặc thuộc một nhóm. Danh sách nhóm là màn hình dùng chung của mọi thành viên |
 
 ## User
-- Đại diện: một người dùng đăng nhập bằng Google.
-- Thuộc tính: `google_id` (định danh), email, tên hiển thị, username duy nhất (không phân biệt hoa/thường, lưu chữ thường, có thể đổi trong Profile), cách xem danh sách cá nhân (`IMPORTANCE` hoặc `TIME`, mặc định `IMPORTANCE`).
+- Đại diện: một người dùng đăng nhập bằng Google hoặc email và mật khẩu.
+- Thuộc tính: `id` nội bộ, `google_id` hoặc hash mật khẩu, digest và hạn dùng của link khôi phục, email duy nhất theo lower(trim(email)), tên hiển thị, username duy nhất (không phân biệt hoa/thường, lưu chữ thường, có thể đổi trong Profile), cách xem danh sách cá nhân (`IMPORTANCE` hoặc `TIME`, mặc định `IMPORTANCE`).
 - Có nhiều: Task cá nhân, Membership, Comment.
 - Là Host của: nhiều Group.
 
 Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử dụng ứng dụng. Username gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới.
 
 ## Phiên đăng nhập (không phải entity lưu trong DB)
-- Phiên là một JWT do backend phát hành sau khi xác thực Google, lưu trong cookie HttpOnly. Không có bảng Session.
+- Phiên là một JWT do backend phát hành sau khi xác thực Google hoặc mật khẩu, lưu trong cookie HttpOnly. Không có bảng Session.
 - JWT chứa định danh User (`sub`) và thời điểm hết hạn (7 ngày). Đăng xuất xóa cookie.
 - Hệ quả: không thu hồi được token trước khi hết hạn. Nếu sau này cần (đăng xuất mọi thiết bị, khóa tài khoản), mới thêm bảng lưu phiên.
 

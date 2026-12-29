@@ -9,7 +9,7 @@ import { AuthPasswordField } from "../features/auth/components/AuthFormFields";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
-  validatePassword,
+  validateNewPassword,
 } from "../features/auth/validation";
 
 type ResetErrors = {
@@ -26,12 +26,10 @@ export function ResetPasswordPage() {
   const [errors, setErrors] = useState<ResetErrors>({});
   const [requestError, setRequestError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [completed, setCompleted] = useState(false);
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: ResetErrors = {
-      password: validatePassword(password),
+      password: validateNewPassword(password),
       confirmation: !confirmation
         ? "Confirm your new password."
         : confirmation !== password
@@ -51,8 +49,8 @@ export function ResetPasswordPage() {
       await resetPassword({ token, password });
       setPassword("");
       setConfirmation("");
-      setCompleted(true);
-      navigate("/reset-password", { replace: true });
+
+      navigate("/login", { replace: true, state: { passwordUpdated: true } });
     } catch (error) {
       setRequestError(
         error instanceof Error
@@ -65,25 +63,12 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthPageLayout
-      title={completed ? "Password updated" : "Choose a new password"}
-      description={
-        completed
-          ? "Your password has been changed. Sign in with your new password."
-          : "Create a strong password you haven’t used for this account."
-      }
+    <AuthPageLayout alignBrandLeft
+      title="Choose a new password"
+      description="Enter and confirm your new password."
     >
-      {completed ? (
-        <div className="auth-form-content">
-          <AuthAlert tone="success">
-            <strong>Password changed</strong>
-            <p>Your new password is ready to use.</p>
-          </AuthAlert>
-          <Link className="auth-button auth-button--primary auth-button--link" to="/login">
-            Back to sign in
-          </Link>
-        </div>
-      ) : !token ? (
+      {!token ? (
+
         <div className="auth-form-content">
           <AuthAlert tone="error">
             <strong>This reset link is incomplete</strong>
@@ -134,7 +119,7 @@ export function ResetPasswordPage() {
             />
             <p className="auth-password-hint" id="password-requirements">
               Use {PASSWORD_MIN_LENGTH}–{PASSWORD_MAX_LENGTH} characters.
-              Avoid reusing a password from another account.
+              Include an uppercase letter and a special character.
             </p>
             {requestError && <AuthAlert tone="error">{requestError}</AuthAlert>}
             <button
@@ -146,8 +131,8 @@ export function ResetPasswordPage() {
               {submitting ? "Updating password..." : "Update password"}
             </button>
           </form>
-          <Link className="auth-back-link" to="/login">
-            <span aria-hidden="true">←</span> Back to sign in
+          <Link className="auth-back-link" to="/login" replace>
+            Cancel
           </Link>
         </div>
       )}

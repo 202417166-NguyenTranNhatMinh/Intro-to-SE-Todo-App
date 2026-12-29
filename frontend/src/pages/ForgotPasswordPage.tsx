@@ -1,3 +1,4 @@
+import { SignInArrowIcon } from "../components/icons/LoginFormIcons";
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { requestPasswordReset } from "../features/auth/api";
@@ -39,21 +40,18 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthPageLayout
+    <AuthPageLayout alignBrandLeft
       title="Reset your password"
-      description="Enter the email address linked to your account. If it can receive a reset link, we’ll send one shortly."
+      description={submitted ? "Follow the steps for your sign-in method." : "Enter your account email to request a reset link."}
     >
       {submitted ? (
         <div className="auth-form-content">
           <AuthAlert tone="success">
             <strong>Request accepted</strong>
-            <p>
-              If an account matches that email, password reset instructions
-              will be sent. Check your inbox.
-            </p>
+            <p>If this email is registered, check your inbox for instructions.</p>
           </AuthAlert>
           <Link className="auth-button auth-button--primary auth-button--link" to="/login">
-            Back to sign in
+            <SignInArrowIcon /> Back to sign in
           </Link>
         </div>
       ) : (
@@ -85,11 +83,11 @@ export function ForgotPasswordPage() {
               disabled={submitting}
             >
               {submitting && <span className="auth-spinner" aria-hidden="true" />}
-              {submitting ? "Sending request..." : "Send reset instructions"}
+              {submitting ? "Sending request..." : "Send reset link"}
             </button>
           </form>
           <Link className="auth-back-link" to="/login">
-            <span aria-hidden="true">←</span> Back to sign in
+            <SignInArrowIcon /> Back to sign in
           </Link>
         </div>
       )}

@@ -1,3 +1,6 @@
+import { emailRequest, resetRequest, loginRequest, registerRequest } from "../contracts/auth";
+import { validate } from "../utils/validate";
+import { forgotPassword, resetPassword, loginAccount, registerAccount } from "../services/authService";
 import { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import { env } from "../config/env";
@@ -55,6 +58,9 @@ export async function googleCallback(
 
     return res.redirect(`${env.frontendUrl}/personal`);
   } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "23505") {
+      return res.redirect(env.frontendUrl + "/login?authError=password");
+    }
     next(error);
   }
 }
@@ -86,4 +92,30 @@ export async function getCurrentUser(
 export function logout(req: Request, res: Response) {
   res.clearCookie("session", { path: "/" });
   res.status(204).send();
+}
+
+export async function register(req: Request, res: Response) {
+  const { email, fullName, password } = validate(registerRequest, req.body);
+  await registerAccount(email, fullName, password);
+  return sendSuccess(res, { registered: true, authenticated: false }, "Account created", 201);
+}
+
+export async function login(req: Request, res: Response) {
+  const { email, password } = validate(loginRequest, req.body);
+  const { user, sessionToken } = await loginAccount(email, password);
+  res.cookie("session", sessionToken, { ...COOKIE_OPTIONS, maxAge: 604800000, path: "/" });
+  return sendSuccess(res, { user }, "Success", 200, currentUserResponseSchema);
+}
+
+export async function requestReset(req: Request, res: Response) {
+  const { email } = validate(emailRequest, req.body);
+  await forgotPassword(email);
+  return sendSuccess(res, { accepted: true }, "Request accepted", 202);
+}
+
+export async function confirmReset(req: Request, res: Response) {
+  const { token, password } = validate(resetRequest, req.body);
+  await resetPassword(token, password);
+  res.clearCookie("session", { path: "/" });
+  return sendSuccess(res, { reset: true });
 }

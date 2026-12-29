@@ -37,6 +37,13 @@
   text-decoration: none;
 }
 
+
+.auth-card .auth-brand--left {
+  width: 100%;
+  justify-content: flex-start;
+  margin-inline: 0;
+}
+
 .auth-brand__mark {
   width: 30px;
   height: 30px;
@@ -293,46 +300,12 @@
   font-size: 12px;
 }
 
-.auth-terms {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  color: #64748b;
-  font-size: 12px;
-  line-height: 1.5;
-}
 
-.auth-terms input {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  margin: 1px 0 0;
-  accent-color: #2563eb;
-}
 
-.auth-terms input:focus-visible {
-  outline: 3px solid rgb(37 99 235 / 25%);
-  outline-offset: 2px;
-}
 
-.auth-terms label {
-  min-width: 0;
-}
 
-.auth-terms a {
-  color: #2563eb;
-  font-weight: 600;
-  text-decoration: none;
-}
 
-.auth-terms a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
-.auth-terms__error {
-  margin: -11px 0 0 25px;
-}
 
 .auth-alert {
   display: flex;
@@ -364,6 +337,8 @@
   background: #f0fdf4;
   color: #166534;
 }
+
+.auth-alert--error .auth-alert__icon { border: 0; }
 
 .auth-alert__icon {
   width: 19px;
@@ -400,21 +375,12 @@
   animation: auth-spin 700ms linear infinite;
 }
 
-.auth-page__note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  color: #64748b;
-  font-size: 11px;
-}
 
-.auth-page__note span {
-  color: #16a34a;
-  font-size: 8px;
-}
 
 .auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   width: fit-content;
   align-self: center;
   color: #475569;
@@ -438,20 +404,20 @@
   line-height: 1.5;
 }
 
-.auth-card:has(.auth-terms) {
+.auth-card:has(#register-full-name) {
   padding-top: 28px;
   padding-bottom: 30px;
 }
 
-.auth-card:has(.auth-terms) .auth-brand {
+.auth-card:has(#register-full-name) .auth-brand {
   margin-bottom: 20px;
 }
 
-.auth-card:has(.auth-terms) .auth-card__header {
+.auth-card:has(#register-full-name) .auth-card__header {
   margin-bottom: 20px;
 }
 
-.auth-card:has(.auth-terms) .auth-form {
+.auth-card:has(#register-full-name) .auth-form {
   gap: 12px;
 }
 
@@ -484,9 +450,6 @@
     font-size: 24px;
   }
 
-  .auth-page__note {
-    font-size: 10px;
-  }
 }
 
 @media (max-height: 720px) {

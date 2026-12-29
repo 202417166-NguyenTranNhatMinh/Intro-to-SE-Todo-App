@@ -10,10 +10,9 @@ import {
   AuthTextField,
 } from "../features/auth/components/AuthFormFields";
 import {
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
+  PASSWORD_HINT,
   validateEmail,
-  validatePassword,
+  validateNewPassword,
 } from "../features/auth/validation";
 
 type RegisterErrors = {
@@ -21,7 +20,6 @@ type RegisterErrors = {
   email?: string;
   password?: string;
   confirmation?: string;
-  terms?: string;
 };
 
 export function RegisterPage() {
@@ -30,7 +28,6 @@ export function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [requestError, setRequestError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -43,7 +40,6 @@ export function RegisterPage() {
       ["email", "register-email"],
       ["password", "register-password"],
       ["confirmation", "register-confirmation"],
-      ["terms", "register-terms"],
     ];
     const first = fieldOrder.find(([key]) => Boolean(nextErrors[key]));
     if (first) {
@@ -62,15 +58,12 @@ export function RegisterPage() {
           : undefined
         : "Enter your full name.",
       email: validateEmail(email),
-      password: validatePassword(password),
+      password: validateNewPassword(password),
       confirmation: !confirmation
         ? "Confirm your password."
         : confirmation !== password
           ? "Passwords do not match."
           : undefined,
-      terms: acceptedTerms
-        ? undefined
-        : "Accept the Terms of Service and Privacy Policy.",
     };
     setErrors(nextErrors);
     setRequestError("");
@@ -179,7 +172,7 @@ export function RegisterPage() {
             id="register-password"
             label="Password"
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder="At least 6 characters"
             descriptionId="register-password-hint"
             value={password}
             onChange={(value) => {
@@ -205,36 +198,8 @@ export function RegisterPage() {
             error={errors.confirmation}
           />
           <p className="auth-password-hint" id="register-password-hint">
-            Use {PASSWORD_MIN_LENGTH}–{PASSWORD_MAX_LENGTH} characters.
+            {PASSWORD_HINT}
           </p>
-
-          <div className="auth-terms">
-            <input
-              id="register-terms"
-              type="checkbox"
-              checked={acceptedTerms}
-              onChange={(event) => {
-                setAcceptedTerms(event.target.checked);
-                setErrors((current) => ({ ...current, terms: undefined }));
-              }}
-              aria-invalid={Boolean(errors.terms)}
-              aria-describedby={errors.terms ? "register-terms-error" : undefined}
-            />
-            <label htmlFor="register-terms">
-              I agree to the{" "}
-              <Link to="/terms">Terms of Service</Link> and{" "}
-              <Link to="/privacy">Privacy Policy</Link>.
-            </label>
-          </div>
-          {errors.terms && (
-            <p
-              className="auth-field__error auth-terms__error"
-              id="register-terms-error"
-              aria-live="polite"
-            >
-              {errors.terms}
-            </p>
-          )}
 
           {requestError && <AuthAlert tone="error">{requestError}</AuthAlert>}
 
@@ -248,7 +213,6 @@ export function RegisterPage() {
           </button>
         </form>
 
-        <div className="auth-divider"><span>or</span></div>
         <p className="auth-legal auth-login-footer">
           Already have an account? <Link to="/login">Log in</Link>
         </p>

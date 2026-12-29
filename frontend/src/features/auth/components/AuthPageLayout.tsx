@@ -1,15 +1,18 @@
+import { WarningIcon } from "../../../components/icons/LoginFormIcons";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LandingBrandIcon } from "../../../components/icons/LandingPageIcons";
 import "./auth.css";
 
 type AuthPageLayoutProps = {
+  alignBrandLeft?: boolean;
   title: string;
   description: string;
   children: ReactNode;
 };
 
 export function AuthPageLayout({
+  alignBrandLeft,
   title,
   description,
   children,
@@ -17,7 +20,7 @@ export function AuthPageLayout({
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
-        <Link className="auth-brand" to="/" aria-label="PulseFlow home">
+        <Link className={alignBrandLeft ? "auth-brand auth-brand--left" : "auth-brand"} to="/" aria-label="PulseFlow home">
           <span className="auth-brand__mark" aria-hidden="true">
             <LandingBrandIcon />
           </span>
@@ -29,10 +32,6 @@ export function AuthPageLayout({
         </header>
         {children}
       </section>
-      <p className="auth-page__note">
-        <span aria-hidden="true">●</span> Your account is protected with secure
-        sign-in
-      </p>
     </main>
   );
 }
@@ -50,7 +49,7 @@ export function AuthAlert({ tone, children }: AuthAlertProps) {
       aria-live={tone === "error" ? "assertive" : "polite"}
     >
       <span className="auth-alert__icon" aria-hidden="true">
-        {tone === "error" ? "!" : "✓"}
+        {tone === "error" ? <WarningIcon /> : "✓"}
       </span>
       <div>{children}</div>
     </div>

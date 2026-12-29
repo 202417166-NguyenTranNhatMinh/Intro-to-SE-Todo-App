@@ -56,7 +56,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 **Luồng chính**
 1. Người được mời bấm Chấp nhận trong email và mở ứng dụng.
-2. Nếu chưa đăng nhập, người dùng đăng nhập Google (và chọn username nếu cần); ứng dụng tiếp tục đường dẫn lời mời.
+2. Nếu chưa đăng nhập, người dùng đăng nhập bằng Google hoặc email và mật khẩu của tài khoản được mời (và chọn username nếu cần); ứng dụng tiếp tục đường dẫn lời mời.
 3. Hệ thống kiểm tra đúng tài khoản được mời, lời mời còn hạn và Pending; sau đó chuyển sang Accepted và thêm thành viên.
 4. Nhóm xuất hiện trong danh sách nhóm của người dùng; họ thấy toàn bộ task của nhóm và có thể được Host giao việc.
 
