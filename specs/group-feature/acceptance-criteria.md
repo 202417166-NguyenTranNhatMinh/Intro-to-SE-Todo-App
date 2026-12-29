@@ -379,7 +379,7 @@ Thì: B không còn trong danh sách
 
 ## UC-026: Xem các task nhóm được giao
 
-**Trạng thái:** Planned
+**Trạng thái:** Đã triển khai
 
 ### AC-026-1: Tổng hợp task từ nhiều nhóm
 Giả sử: người dùng là thành viên của hai nhóm và được giao task trong cả hai nhóm
@@ -394,7 +394,8 @@ Thì: các task đó không xuất hiện trong danh sách của người dùng
 ### AC-026-3: Điều hướng về nhóm chứa task
 Giả sử: danh sách có một task được giao thuộc nhóm A
 Khi: người dùng chọn mũi tên điều hướng của task
-Thì: hệ thống mở trang nhóm A và người dùng giữ nguyên quyền của mình trong nhóm
+Thì: hệ thống mở danh sách task của nhóm A; cửa sổ chat chỉ mở khi người dùng chọn chat.
+Và: ở màn tổng hợp, người dùng xem được tên và trạng thái từng subtask; task và subtask đều chỉ đọc.
 
 ### AC-026-4: Không còn được giao hoặc không còn quyền
 Giả sử: một task từng xuất hiện trong danh sách của người dùng
@@ -405,3 +406,12 @@ Thì: task không còn xuất hiện trong danh sách của người dùng
 Giả sử: người dùng không được giao task nhóm nào
 Khi: mở danh sách tổng hợp
 Thì: hệ thống hiển thị trạng thái danh sách trống
+
+### AC-026-6: Lọc và phân trang
+Khi lọc một ngày có 21 task được giao, trang 1 hiển thị 20 task và trang 2 hiển thị 1 task theo thứ tự deadline. Task thiếu deadline chỉ xuất hiện khi không lọc ngày.
+
+### AC-026-7: Giao lại khi hai người đang xem
+Khi Host chuyển task từ A sang B, task biến mất khỏi danh sách của A và xuất hiện ở danh sách của B nếu khớp bộ lọc; không cần tải lại trang.
+
+### AC-026-8: Đồng bộ danh sách subtask đang mở
+Khi thành viên thêm, đổi tên, đổi trạng thái hoặc xóa subtask, người được giao task cha thấy danh sách và số lượng hoàn thành cập nhật, giữ nguyên trạng thái mở rộng và chế độ chỉ đọc.

@@ -1,3 +1,7 @@
+import { DeadlineFields } from "../features/tasks/components/DeadlineFields";
+import { PencilIcon, TrashIcon } from "../components/icons/SubtaskActionIcons";
+import { ClockIcon, CornerDownRightIcon } from "../components/icons/TaskMetaIcons";
+import { GroupTaskCard } from "../features/groups/GroupTaskCard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -7,7 +11,7 @@ import { useSharedTasks } from "../features/tasks/TasksContext";
 import { createGroupTask, deleteGroupTask, fetchGroupMembers, fetchGroups, fetchGroupTask, fetchGroupTasks, createGroupSubtask, deleteGroupSubtask, updateGroupSubtask, updateGroupTask, updateGroupTaskStatus, fetchGroupComments, createGroupComment } from "../features/groups/api";
 import type { GroupComment, GroupMember, GroupSummary, GroupTask, GroupTaskInput } from "../features/groups/api";
 import { getTodayDateString } from "../features/tasks/api";
-import { ChevronDownIcon, CheckIcon } from "../components/icons/PersonalPageIcons";
+import { CheckIcon } from "../components/icons/PersonalPageIcons";
 import { TeamChatIcon } from "../components/icons/TeamChatIcon";
 import { ArrowLeftIcon } from "../components/icons/ArrowLeftIcon";
 import "./PersonalPage.css";
@@ -102,16 +106,20 @@ function GroupSubtasks({ groupId, task, onChange, onError }: { groupId: string; 
   }
   return <div className="pf-subtask-list">
     {task.subtasks.map((subtask) => <div className="group-subtask-row" key={subtask.id}>
-      <input type="checkbox" checked={subtask.status === "DONE"} disabled={busy} aria-label={`Complete ${subtask.title}`}
+      <label className="pf-subtask-item">
+        <input type="checkbox" checked={subtask.status === "DONE"} disabled={busy} aria-label={`Complete ${subtask.title}`}
         onChange={() => void perform(() => updateGroupSubtask(groupId, task.id, subtask.id, { status: subtask.status === "DONE" ? "TODO" : "DONE" }))} />
+        {editingId !== subtask.id && <span className={subtask.status === "DONE" ? "pf-subtask-item--done" : undefined}>{subtask.title}</span>}
+      </label>
       {editingId === subtask.id ? <><input aria-label="Subtask title" value={editedTitle} onChange={(event) => setEditedTitle(event.target.value)} />
         <button type="button" disabled={busy || !editedTitle.trim()} onClick={() => void perform(() => updateGroupSubtask(groupId, task.id, subtask.id, { title: editedTitle.trim() }), () => setEditingId(null))}>Save</button>
-        <button type="button" onClick={() => setEditingId(null)}>Cancel</button></> : <><span>{subtask.title}</span>
-        <button type="button" onClick={() => { setEditingId(subtask.id); setEditedTitle(subtask.title); }}>Edit</button>
-        <button type="button" disabled={busy} onClick={() => { if (window.confirm(`Delete subtask "${subtask.title}"?`)) void perform(() => deleteGroupSubtask(groupId, task.id, subtask.id)); }}>Delete</button></>}
+        <button type="button" onClick={() => setEditingId(null)}>Cancel</button></> : <>
+        <button className="subtask-edit" type="button" disabled={busy} aria-label={`Edit ${subtask.title}`} title="Edit subtask" onClick={() => { setEditingId(subtask.id); setEditedTitle(subtask.title); }}><PencilIcon /></button>
+        <button type="button" disabled={busy} aria-label={`Delete ${subtask.title}`} title="Delete subtask" onClick={() => { if (window.confirm(`Delete subtask "${subtask.title}"?`)) void perform(() => deleteGroupSubtask(groupId, task.id, subtask.id)); }}><TrashIcon /></button></>}
     </div>)}
-    <form className="group-subtask-row" onSubmit={(event) => { event.preventDefault(); if (draft.trim()) void perform(() => createGroupSubtask(groupId, task.id, draft.trim()), () => setDraft("")); }}>
-      <input aria-label="New subtask" placeholder="Add a subtask" value={draft} onChange={(event) => setDraft(event.target.value)} />
+    <form className="group-subtask-composer" onSubmit={(event) => { event.preventDefault(); if (draft.trim()) void perform(() => createGroupSubtask(groupId, task.id, draft.trim()), () => setDraft("")); }}>
+      <span aria-hidden="true">+</span>
+      <input aria-label="New subtask" placeholder="Add a subtask..." value={draft} onChange={(event) => setDraft(event.target.value)} />
       <button type="submit" disabled={busy || !draft.trim()}>Add</button>
     </form>
   </div>;
@@ -137,21 +145,12 @@ function GroupTaskDialog({ task, members, onClose, onSave }: { task: GroupTask |
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save task."); }
     finally { setSaving(false); }
   }
-  return <div className="pf-modal-backdrop"><form className="pf-modal" role="dialog" aria-modal="true" aria-labelledby="group-task-dialog-title" onSubmit={(event) => void submit(event)}>
+  return <div className="pf-modal-backdrop"><form className="pf-modal task-editor" role="dialog" aria-modal="true" aria-labelledby="group-task-dialog-title" onSubmit={(event) => void submit(event)}>
     <header className="pf-modal__header"><h2 id="group-task-dialog-title" className="pf-modal__title">{task ? "Edit Task" : "Add New Task"}</h2><button type="button" className="pf-modal__close" onClick={onClose} disabled={saving} aria-label="Close">×</button></header>
     <div className="group-task-form">
       <label>Task Title <input className="pf-form-input" value={title} onChange={(event) => setTitle(event.target.value)} required autoFocus /></label>
       <label>Description <textarea className="pf-form-input" value={description} onChange={(event) => setDescription(event.target.value)} /></label>
-      <div className="group-task-form__row">
-        <label>Deadline Date
-          <input className="pf-form-input" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-          <span className="group-task-date-actions">
-            <button type="button" onClick={() => setDate(getTodayDateString())}>Today</button>
-            {date && <button type="button" onClick={() => { setDate(""); setTime(""); }}>Clear</button>}
-          </span>
-        </label>
-        <label>Deadline Time <input className="pf-form-input" type="time" value={time} onChange={(event) => setTime(event.target.value)} disabled={!date} /></label>
-      </div>
+      <DeadlineFields date={date} time={time} onDate={setDate} onTime={setTime} />
       {date && Number(date.split("-")[0]) < 1000 && <p className="group-task-date-warning" role="status">Năm đang chọn là {date.split("-")[0]}. Hãy kiểm tra lại năm trước khi lưu.</p>}
       <label>Assignee <select className="pf-form-input" value={assignee} onChange={(event) => setAssignee(event.target.value)}><option value="">None</option>{members.map((member) => <option key={member.id} value={member.id}>@{member.username}</option>)}</select></label>
       {error && <p role="alert">{error}</p>}
@@ -363,21 +362,18 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
         {loading && hasTaskData && <p className="group-task-updating" role="status">Updating tasks...</p>}
         {!hasTaskData ? (loading && <p className="group-task-empty">Loading tasks...</p>) : <fieldset className="group-task-results" disabled={loading} aria-busy={loading}>
         {!tasks.length ? <p className="group-task-empty">No tasks found.</p> : groups.map((section) => section.items.length > 0 && <section key={section.label} className="group-task-section"><h2>{section.label} <span>{section.items.length}</span></h2>
-          {section.items.map((task) => <article className={`pf-task-card ${task.status === "DONE" ? "pf-task-card--completed" : ""}`} key={task.id}>
-            <button type="button" className={`pf-task-checkbox ${task.status === "DONE" ? "pf-task-checkbox--checked" : ""}`} aria-label={`Toggle ${task.title}`} onClick={() => void run(() => updateGroupTaskStatus(teamId, task.id, task.status === "DONE" ? "TODO" : "DONE"))}>{task.status === "DONE" && <CheckIcon />}</button>
-            <div className="pf-task-body"><h3 className="pf-task-title">{task.title}</h3>{task.description && <p className="pf-task-desc">{task.description}</p>}
-              <div className="pf-task-meta"><select className={`pf-status-select pf-status-select--${task.status === "DONE" ? "completed" : task.status === "IN_PROGRESS" ? "in_progress" : "todo"}`} value={task.status} onChange={(event) => void run(() => updateGroupTaskStatus(teamId, task.id, event.target.value as GroupTask["status"]))}><option value="TODO">Todo</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select>
+          {section.items.map(task => <GroupTaskCard key={task.id} title={task.title} description={task.description}
+            completed={task.status === "DONE"} expanded={Boolean(expanded[task.id])}
+            onExpand={() => setExpanded(old => ({ ...old, [task.id]: !old[task.id] }))}
+            indicator={<button type="button" className={`pf-task-checkbox ${task.status === "DONE" ? "pf-task-checkbox--checked" : ""}`} aria-label={`Toggle ${task.title}`} onClick={() => void run(() => updateGroupTaskStatus(teamId, task.id, task.status === "DONE" ? "TODO" : "DONE"))}>{task.status === "DONE" && <CheckIcon />}</button>}
+            meta={<><select className={`pf-status-select pf-status-select--${task.status === "DONE" ? "completed" : task.status === "IN_PROGRESS" ? "in_progress" : "todo"}`} value={task.status} onChange={(event) => void run(() => updateGroupTaskStatus(teamId, task.id, event.target.value as GroupTask["status"]))}><option value="TODO">Todo</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select>
                 <span className="pf-meta-item group-task-assignee" title={task.assignee ? `@${task.assignee.username}` : "Unassigned"}>{task.assignee ? `@${task.assignee.username}` : "Unassigned"}</span>
-                <span className={`pf-meta-item ${task.status !== "DONE" && past(task) ? "pf-meta-item--overdue" : ""}`}>◷ {task.deadline ? `${deadlineFields(task.deadline).date}, ${deadlineFields(task.deadline).time}` : "No deadline"}</span>
-                {task.subtasks.length > 0 && <span className="pf-meta-item">↳ {task.subtasks.filter((item) => item.status === "DONE").length}/{task.subtasks.length} subtasks</span>}</div>
-              <button type="button" className="team-task-chat-link" onClick={() => openChat(task.id)} aria-label={`Open team chat for ${task.title}`}><TeamChatIcon /><span>Team chat</span></button>
+                <span className={`pf-meta-item ${task.status !== "DONE" && past(task) ? "pf-meta-item--overdue" : ""}`}><ClockIcon /> {task.deadline ? `${deadlineFields(task.deadline).date}, ${deadlineFields(task.deadline).time}` : "No deadline"}</span>
+                {task.subtasks.length > 0 && <span className="pf-meta-item"><CornerDownRightIcon /> {task.subtasks.filter((item) => item.status === "DONE").length}/{task.subtasks.length} subtasks</span>}</>}
+            actions={host && <div className="pf-task-actions"><button type="button" className="pf-task-edit-btn" onClick={() => setDialog(task)}>Edit</button><button type="button" className="pf-task-delete-btn" onClick={() => { if (window.confirm(`Delete "${task.title}"?`)) void run(() => deleteGroupTask(teamId, task.id)); }}>Delete</button></div>}>
+            <button type="button" className="team-task-chat-link" onClick={() => openChat(task.id)} aria-label={`Open team chat for ${task.title}`}><TeamChatIcon /><span>Team chat</span></button>
               {expanded[task.id] && <GroupSubtasks groupId={teamId} task={task} onChange={refresh} onError={setError} />}
-            </div>
-            <div className="pf-task-right-col">
-              {host && <div className="pf-task-actions"><button type="button" className="pf-task-edit-btn" onClick={() => setDialog(task)}>Edit</button><button type="button" className="pf-task-delete-btn" onClick={() => { if (window.confirm(`Delete "${task.title}"?`)) void run(() => deleteGroupTask(teamId, task.id)); }}>Delete</button></div>}
-              <button type="button" className={`pf-chevron-btn ${expanded[task.id] ? "pf-chevron-btn--open" : ""}`} aria-expanded={Boolean(expanded[task.id])} aria-label={`${expanded[task.id] ? "Collapse" : "Expand"} subtasks for ${task.title}`} onClick={() => setExpanded((old) => ({ ...old, [task.id]: !old[task.id] }))}><ChevronDownIcon /></button>
-            </div>
-          </article>)}
+          </GroupTaskCard>)}
         </section>)}
         </fieldset>}
         <nav className="group-task-pagination" aria-label="Task pages"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Previous</button><span>Page {page} of {pages} · {total} tasks</span><button type="button" disabled={page >= pages || loading} onClick={() => setPage((value) => value + 1)}>Next</button></nav>

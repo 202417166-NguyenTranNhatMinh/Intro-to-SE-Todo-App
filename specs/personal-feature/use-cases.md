@@ -95,11 +95,12 @@ Các quy tắc chi tiết về thứ tự và quá hạn nằm trong Business Ru
 
 **Luồng chính**
 1. Người dùng mở Calendar và chọn cách xem Day, Week hoặc Month.
-2. Calendar hiển thị các task cá nhân có deadline theo ngày giờ Việt Nam; task không có deadline không xuất hiện trên lịch.
+2. Calendar hiển thị task cá nhân và task nhóm được giao cho tài khoản có deadline theo ngày giờ Việt Nam; task không có deadline không xuất hiện trên lịch.
 3. Người dùng chọn task để xem thông tin trong popup chỉ đọc. Khi một ô không hiện hết task, người dùng chọn View all để xem toàn bộ task trong ô và chọn từng task.
-4. Khi tạo, sửa, xóa hoặc đổi trạng thái task cá nhân thành công, Calendar phản ánh dữ liệu tương ứng khi được xem trong cùng phiên.
+4. Calendar đang mở tự cập nhật task nhóm được giao theo BR-GRP-20, kể cả sau khi kết nối lại.
+5. Khi tạo, sửa, xóa hoặc đổi trạng thái task cá nhân thành công, Calendar phản ánh dữ liệu tương ứng khi được xem trong cùng phiên.
 
-Muốn sửa task hiện có, người dùng thực hiện tại My Tasks. Task Todo, In progress và Done được phân biệt bằng màu; Day at a glance thể hiện số task đến hạn, đã Done và quá hạn của ngày được chọn.
+Muốn sửa task hiện có, người dùng thực hiện tại My Tasks. Task quá hạn hiển thị màu đỏ, các task còn lại màu xanh dương theo BR-TASK-07; Day at a glance thể hiện số task đến hạn, đã Done và quá hạn của ngày được chọn.
 
 ---
 

@@ -1,3 +1,4 @@
+import { SettingsPage } from "../pages/SettingsPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CalendarPage } from "../pages/CalendarPage";
 import { ChooseUsernamePage } from "../pages/ChooseUsernamePage";
@@ -58,6 +59,7 @@ export function AppRouter() {
         <Route element={<ProtectedRoute />}>
           <Route path="/personal" element={<PersonalRoute />} />
           <Route path="/calendar" element={<CalendarRoute />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="/profile" element={<ProfileRoute />} />
           <Route
             path="/team"

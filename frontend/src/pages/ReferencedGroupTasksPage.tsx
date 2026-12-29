@@ -1,10 +1,9 @@
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
 import { useSharedTasks } from "../features/tasks/TasksContext";
 import { useReferencedGroupTasks } from "../features/tasks/hooks/useReferencedGroupTasks";
 import { ReferencedGroupTaskSection } from "../features/tasks/components/ReferencedGroupTaskSection";
-import type { TaskItem } from "../features/tasks/types";
 import "./PersonalPage.css";
 import "./MyTeamsPage.css";
 
@@ -15,30 +14,17 @@ export function ReferencedGroupTasksPage({
   onSignOut: () => void;
   user?: AuthUser;
 }) {
-  const navigate = useNavigate();
   const { stats } = useSharedTasks();
 
-  const {
-    allGroupTasks,
-    filteredGroupTasks,
-    groups,
-    loading,
-    selectedGroupId,
-    setSelectedGroupId,
-    searchQuery,
-    setSearchQuery,
-    hasActiveFilter,
-    clearFilters,
-    changeGroupTaskStatus,
-  } = useReferencedGroupTasks();
-
-  function handleGoToGroupTask(task: TaskItem) {
-    const groupId = task.groupReference?.groupId;
-    if (!groupId) return;
-    navigate(
-      `/team/groups/${encodeURIComponent(groupId)}/tasks?taskId=${encodeURIComponent(task.id)}`,
-    );
-  }
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const [range, setRange] = useState({ start: "", end: "" });
+  const [page, setPage] = useState(1);
+  const { tasks, total, loading, initialLoading, error } = useReferencedGroupTasks(range.start, range.end, page);
+  const pages = Math.max(1, Math.ceil(total / 20));
+  useEffect(() => {
+    if (!loading && !error && page > pages) setPage(pages);
+  }, [loading, error, page, pages]);
 
   return (
     <AppShell
@@ -53,25 +39,27 @@ export function ReferencedGroupTasksPage({
             <span className="pf-ref-page-eyebrow">TEAM WORKSPACE</span>
             <h1>Group Tasks</h1>
             <p>
-              Track and search referenced tasks synced across all your teams.
+              Tasks assigned to you across your teams, ordered by deadline.
             </p>
           </div>
         </header>
 
+        {error && <p role="alert">{error}</p>}
         <ReferencedGroupTaskSection
-          tasks={filteredGroupTasks}
-          totalCount={allGroupTasks.length}
-          groups={groups}
-          loading={loading}
-          selectedGroupId={selectedGroupId}
-          searchQuery={searchQuery}
-          hasActiveFilter={hasActiveFilter}
-          onSelectGroup={setSelectedGroupId}
-          onSearchChange={setSearchQuery}
-          onClearFilters={clearFilters}
-          onChangeStatus={(id, next) => void changeGroupTaskStatus(id, next)}
-          onGoToGroupTask={handleGoToGroupTask}
+          tasks={tasks} totalCount={total} initialLoading={initialLoading} busy={loading}
+          filters={<form className="assigned-date-filter" onSubmit={event => {
+            event.preventDefault(); setRange({ start, end }); setPage(1);
+          }}>
+            <label>Start date<input type="date" value={start} max={end || undefined} onChange={event => setStart(event.target.value)} /></label>
+            <label>End date<input type="date" value={end} min={start || undefined} onChange={event => setEnd(event.target.value)} /></label>
+            <button className="pf-btn-primary" type="submit">Search</button>
+          </form>}
         />
+        <nav className="group-task-pagination" aria-label="Assigned task pages">
+          <button disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+          <span>Page {page} of {pages} · {total} tasks</span>
+          <button disabled={loading || page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+        </nav>
       </main>
     </AppShell>
   );

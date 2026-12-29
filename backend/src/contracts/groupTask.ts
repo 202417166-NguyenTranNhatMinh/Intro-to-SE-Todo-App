@@ -206,3 +206,10 @@ export type GroupTaskResponse = z.infer<
 export type GroupTaskListResponse = z.infer<
   typeof groupTaskListResponseSchema
 >;
+
+export const assignedQuerySchema = z.object({
+  startDate: z.iso.date().optional(),
+  endDate: z.iso.date().optional(),
+  page: z.coerce.number().int().min(1).max(100000000).default(1),
+}).strict().refine(q => !q.startDate || !q.endDate || q.startDate <= q.endDate, "Invalid date range");
+export type AssignedQuery = z.infer<typeof assignedQuerySchema>;

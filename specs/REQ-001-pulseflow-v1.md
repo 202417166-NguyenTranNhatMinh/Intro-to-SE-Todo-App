@@ -38,7 +38,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
   - **Đồng bộ trực tiếp:** thay đổi task, subtask và comment được cập nhật cho các thành viên đang mở nhóm.
   - **Màn hình nhóm dùng chung:** Host và Worker xem danh sách task của nhóm và có thể mở cửa sổ chat của từng task. Khi mở chat, danh sách task không hiển thị đồng thời; người dùng có thể quay lại danh sách. Danh sách luôn theo thời gian, task nhóm không có mức quan trọng.
   - **Bộ lọc dùng chung:** mọi thành viên lọc theo người được giao và trạng thái; kết quả được phân trang.
-  - **Task nhóm được giao:** người dùng xem tập trung task được giao từ các nhóm mình tham gia và điều hướng tới nhóm chứa task; xem [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao).
+  - **Task nhóm được giao:** người dùng xem tập trung task được giao từ các nhóm mình tham gia theo deadline, lọc theo khoảng ngày và phân trang. Task có deadline cũng xuất hiện trên Calendar cá nhân. Người dùng điều hướng tới nhóm chứa task; xem [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao).
   - **Quyền:** chỉ Host thêm, sửa, xóa, giao task. Mọi thành viên đổi trạng thái task, quản lý subtask và bình luận trên mọi task.
   - **Xóa task nhóm:** xóa toàn bộ dữ liệu gắn với task (subtask, bình luận, lịch sử nhắc việc).
 - **AI (Group Mode, chỉ Host) — Planned:**

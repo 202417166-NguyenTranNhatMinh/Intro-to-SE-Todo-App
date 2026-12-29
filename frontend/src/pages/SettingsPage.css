@@ -1,0 +1,53 @@
+.appearance-panel {
+  padding: 24px;
+  background: light-dark(white, #182337);
+  border: 1px solid light-dark(#e2e8f0, #334155);
+  border-radius: 14px;
+}
+.appearance-panel h2 {
+  margin: 0 0 20px;
+  padding-bottom: 16px;
+  font-size: 19px;
+}
+.appearance-panel fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
+.appearance-panel legend { padding: 0; margin-bottom: 14px; font-size: 15px; font-weight: 600; }
+.theme-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.theme-choice {
+  position: relative;
+  padding: 12px;
+  border: 1px solid light-dark(#cbd5e1, #475569);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.theme-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme-choice:hover { border-color: #6095ff; }
+.theme-choice:has(:checked) { border-color: #2563eb; box-shadow: 0 0 0 1px #2563eb; }
+.theme-choice:focus-within { outline: 2px solid #60a5fa; outline-offset: 4px; }
+.theme-caption { display: flex; align-items: center; gap: 10px; padding: 15px 4px 3px; font-size: 15px; font-weight: 600; }
+.theme-check {
+  margin-left: auto; border-radius: 50%; width: 20px; height: 20px;
+  display: grid; place-items: center; border: 1px solid #94a3b8;
+}
+.theme-choice:has(:checked) .theme-check { background: #2563eb; color: white; border-color: #2563eb; }
+.theme-preview {
+  container-type: inline-size;
+  aspect-ratio: 1.8;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid light-dark(#dbe3ee, #334155);
+  background: light-dark(#f8fafc, #0f172a);
+  color: light-dark(#0f172a, #f1f5f9);
+}
+.theme-canvas { display: flex; width: 1200px; height: 670px; transform-origin: top left; transform: scale(calc(100cqw / 1200px)); }
+.theme-sidebar { width: 225px; flex: none; padding: 24px 16px; background: light-dark(white, #182337); }
+.theme-sidebar .pf-brand { font-size: 22px; font-weight: 700; }
+.theme-sidebar .pf-brand svg { width: 32px; height: 32px; color: #2563eb; }
+.theme-sidebar .pf-nav-item { justify-content: flex-start; gap: 12px; font-size: 17px; }
+.theme-canvas .pf-content { padding: 32px; gap: 24px; min-width: 0; }
+.theme-canvas .pf-stats-grid { grid-template-columns: repeat(4, 1fr); }
+.theme-canvas .pf-stat-card__label { font-size: 15px; }
+.theme-view { padding: 8px 16px; border: 1px solid #94a3b8; border-radius: 24px; }
+@media (max-width: 960px) {
+  .theme-options { grid-template-columns: 1fr; }
+  .appearance-panel { padding: 16px; }
+}

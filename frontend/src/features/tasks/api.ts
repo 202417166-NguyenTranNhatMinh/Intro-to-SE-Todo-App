@@ -103,7 +103,7 @@ function fromStatus(status: BackendStatus): TaskStatus {
       ? "in_progress"
       : "todo";
 }
-function mapTask(raw: BackendTask): TaskItem {
+export function mapTask(raw: BackendTask): TaskItem {
   const parts = raw.deadline ? vietnamParts(new Date(raw.deadline)) : null;
   const status = fromStatus(raw.status);
   const timing = evaluateTaskTiming(
