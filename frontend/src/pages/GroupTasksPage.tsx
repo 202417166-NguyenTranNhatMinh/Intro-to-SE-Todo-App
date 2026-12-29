@@ -6,6 +6,7 @@ import type { AuthUser } from "../features/auth/types";
 import { useSharedTasks } from "../features/tasks/TasksContext";
 import { createGroupTask, deleteGroupTask, fetchGroupMembers, fetchGroups, fetchGroupTask, fetchGroupTasks, createGroupSubtask, deleteGroupSubtask, updateGroupSubtask, updateGroupTask, updateGroupTaskStatus, fetchGroupComments, createGroupComment } from "../features/groups/api";
 import type { GroupComment, GroupMember, GroupSummary, GroupTask, GroupTaskInput } from "../features/groups/api";
+import { AiTaskSuggestionModal } from "../features/groups/components/AiTaskSuggestionModal";
 import { getTodayDateString } from "../features/tasks/api";
 import { ChevronDownIcon, CheckIcon } from "../components/icons/PersonalPageIcons";
 import { TeamChatIcon } from "../components/icons/TeamChatIcon";
@@ -179,6 +180,7 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState<"create" | GroupTask | null>(null);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [chatTask, setChatTask] = useState<GroupTask | null>(null);
   const [chatLoading, setChatLoading] = useState(false);
@@ -356,7 +358,8 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
           <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Overdue Attention</span><span className="pf-stat-card__icon team-stats-grid__warning">!</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{currentGroup.stats.overdue}</span></div><p className="pf-stat-card__footnote">Prioritize overdue tasks first</p></article>
         </section>}
         <div className="team-list-toolbar"><div className="team-tabs"><button type="button" className="active">Tasks</button></div>
-          <div className="team-list-controls"><label>Member: <select value={assignee} onChange={(event) => { setAssignee(event.target.value); setPage(1); }}><option value="all">All members</option><option value="unassigned">Unassigned</option>{members.map((member) => <option value={member.id} key={member.id}>@{member.username}</option>)}</select></label>
+          <div className="team-list-controls">
+            <label>Member: <select value={assignee} onChange={(event) => { setAssignee(event.target.value); setPage(1); }}><option value="all">All members</option><option value="unassigned">Unassigned</option>{members.map((member) => <option value={member.id} key={member.id}>@{member.username}</option>)}</select></label>
             <label>Status: <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}><option value="all">All statuses</option><option value="TODO">Todo</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select></label>
           </div></div>
         {error && <p role="alert">{error}</p>}
@@ -384,6 +387,42 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
         </>}
       </main>
     </AppShell>
+    {host && !chatTaskId && (
+      <button
+        type="button"
+        className="pf-ai-fab"
+        onClick={() => setAiModalOpen(true)}
+        aria-label="Open AI Task Suggestion"
+        title="AI Task Suggestion"
+      >
+        <svg
+          className="pf-ai-fab__icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 2L14.2 8.2C14.7 9.6 15.8 10.7 17.2 11.2L22 13L17.2 14.8C15.8 15.3 14.7 16.4 14.2 17.8L12 22L9.8 17.8C9.3 16.4 8.2 15.3 6.8 14.8L2 13L6.8 11.2C8.2 10.7 9.3 9.6 9.8 8.2L12 2Z"
+            fill="currentColor"
+          />
+          <path
+            d="M19 3L19.7 5.3L22 6L19.7 6.7L19 9L18.3 6.7L16 6L18.3 5.3L19 3Z"
+            fill="currentColor"
+            opacity="0.85"
+          />
+        </svg>
+        <span className="pf-ai-fab__tooltip">AI Task Suggestion</span>
+      </button>
+    )}
     {dialog && <GroupTaskDialog task={dialog === "create" ? null : dialog} members={members} onClose={() => setDialog(null)} onSave={async (input) => { if (dialog === "create") await createGroupTask(teamId, input); else await updateGroupTask(teamId, dialog.id, input); refresh(); }} />}
+    {aiModalOpen && host && (
+      <AiTaskSuggestionModal
+        groupId={teamId}
+        members={members}
+        onClose={() => setAiModalOpen(false)}
+        onConfirmed={refresh}
+      />
+    )}
   </>;
 }
