@@ -1,6 +1,6 @@
 # API chọn username
 
-Sau khi đăng nhập Google, người dùng chưa có username cần chọn username trước khi sử dụng các tính năng được bảo vệ. Username là duy nhất và có thể được đổi sau đó trong Profile.
+Sau khi đăng nhập bằng Google hoặc email và mật khẩu, người dùng chưa có username cần chọn username trước khi sử dụng các tính năng được bảo vệ. Username là duy nhất và có thể được đổi sau đó trong Profile.
 
 Hai API dưới đây yêu cầu cookie `session` hợp lệ. Response JSON có dạng `{ "status", "message", "data" }`.
 
@@ -75,6 +75,6 @@ Database có unique index để đảm bảo không có hai tài khoản cùng l
 
 Sau đăng nhập, người chưa có username được chuyển đến `/choose-username`. Chọn thành công sẽ mở `/personal`, hoặc tiếp tục link lời mời nhóm đang chờ trong cùng tab nếu có.
 
-Để kiểm thử bằng Postman, đăng nhập Google bằng trình duyệt, thêm cookie `session` của tài khoản vào Postman cho domain backend, rồi gọi API kiểm tra và xác nhận. Sau khi xác nhận, có thể gọi `GET /api/auth/me` để xem username đã lưu. Để kiểm thử luồng chọn lần đầu cần tài khoản chưa có username; luồng đổi username được mô tả trong [profile-api.md](profile-api.md).
+Để kiểm thử bằng Postman, gọi `POST /api/auth/login` trong Postman để nhận cookie hoặc đăng nhập Google bằng trình duyệt và thêm cookie `session` của tài khoản vào Postman cho domain backend, rồi gọi API kiểm tra và xác nhận. Sau khi xác nhận, có thể gọi `GET /api/auth/me` để xem username đã lưu. Để kiểm thử luồng chọn lần đầu cần tài khoản chưa có username; luồng đổi username được mô tả trong [profile-api.md](profile-api.md).
 
 Schema username nằm trong migration `005_usernames.sql`. Nếu database local chưa cập nhật, chạy `npm run db:migrate` trong thư mục `backend/`.

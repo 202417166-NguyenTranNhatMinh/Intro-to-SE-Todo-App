@@ -1,150 +1,25 @@
-# Proposed Authentication API Contracts
+# Auth API — UC-028
 
-These are frontend integration proposals only. The backend currently exposes
-Google OAuth, `GET /api/auth/me`, and `POST /api/auth/logout`; the three
-password endpoints below are not implemented or confirmed yet. Coordinate
-status codes and payloads with the backend team before relying on them.
+Get Started → /login (Welcome back). Create an account → /register. Continue with Google → GET /api/auth/google. Tất cả POST dưới đây nhận JSON, trả {status, message, data}.
 
-## Shared response format
+| POST /api/auth | Body | Thành công |
+|---|---|---|
+| /register | fullName, email, password | 201 registered=true, authenticated=false. Tiếp tục Sign In |
+| /login | email, password | 200 data.user và cookie session HttpOnly 7 ngày |
 
-Successful JSON responses use the existing application envelope:
+400 dữ liệu sai, 401 sai email/mật khẩu, 409 email đã tồn tại, 429 vượt giới hạn theo IP mỗi phút (10 lần mỗi thao tác trên một tiến trình).
 
-```json
-{
-  "status": 200,
-  "message": "Success",
-  "data": {}
-}
-```
+GET /api/auth/me đọc session. POST /api/auth/logout xóa cookie. Xem [SDD](design/auth.md).
 
-Errors should retain the current backend shape:
+## Phương thức đăng nhập và phiên
 
-```json
-{
-  "status": 400,
-  "message": "A safe, user-facing explanation",
-  "data": null
-}
-```
+- Email được trim, chuyển chữ thường, tối đa 254 ký tự. Mật khẩu mới khi đăng ký hoặc đặt lại dài 6–128 ký tự (đơn vị UTF-16), có ít nhất một chữ hoa và một dấu câu hoặc ký hiệu Unicode (ví dụ !, @, #). Khoảng trắng không tính là ký tự đặc biệt. Đăng nhập vẫn chấp nhận mật khẩu cũ. API login nhận 1–128 ký tự, giữ nguyên khoảng trắng. fullName sau trim dài 1–100 ký tự. Xác nhận mật khẩu được kiểm tra ở form. Đăng ký thành công chưa xác minh hộp thư.
+- GET /api/auth/google/callback nhận diện theo Google sub. Nếu email trùng tài khoản mật khẩu, chuyển về /login?authError=password. Nếu đã đăng ký bằng Google, POST /register với email đó trả 409, POST /login trả 401.
+- GET /api/auth/me và POST /login trả cùng cấu trúc data.user. POST /logout trả 204. Tài khoản thiếu username tiếp tục [chọn username](api/auth/username-api.md) trước khi vào workspace.
+- [OpenAPI](openapi/openapi.yaml) · [ERD](design/erd.md).
 
-Do not return stack traces, credential values, password hashes, or reset
-tokens in API responses. The frontend displays the `message` for a failed
-request and does not infer success from an HTTP 2xx alone.
+## UC-029
+- POST /api/auth/forgot-password nhận email, trả 202 data.accepted=true cho email hợp lệ khi dịch vụ hoạt động. Tài khoản mật khẩu nhận link reset, tài khoản Google nhận hướng dẫn đăng nhập, email chưa đăng ký không nhận thư. Lỗi dịch vụ 503.
+- POST /api/auth/reset-password nhận token (64 ký tự hex thường) và password theo BR-AUTH-01. Trả 400 nếu sai hoặc hết hạn, 200 data.reset=true nếu thành công. Link dùng một lần trong 15 phút.
 
-## `POST /api/auth/login` — proposed
-
-- **Authentication:** Public.
-- **Request body:**
-
-  ```json
-  {
-    "email": "person@example.com",
-    "password": "user-entered-password"
-  }
-  ```
-
-- **Success:** `200 OK`, with `data.user` containing `id`, `email`,
-  `displayName`, `avatarUrl`, and `username`.
-- **Session:** Set the existing `session` cookie as HttpOnly, Secure in
-  production, SameSite=Lax, Path `/`. Keep the existing seven-day expiry unless
-  the backend team agrees a different policy. Do not return the session token
-  in JSON.
-- **Errors:** `400` for invalid request shape, `401` with a generic message for
-  invalid credentials, and `429` when rate limited. Use the shared error
-  envelope. Avoid revealing whether the email is registered.
-- **Frontend behavior:** Send `credentials: "include"` and redirect only after
-  a successful response with a valid `data.user`.
-
-The UI does not currently offer a Remember Me checkbox because the existing
-cookie policy is fixed at seven days and no alternate persistence policy is
-confirmed.
-
-## `POST /api/auth/forgot-password` — proposed
-
-- **Authentication:** Public.
-- **Request body:**
-
-  ```json
-  {
-    "email": "person@example.com"
-  }
-  ```
-
-- **Success:** `202 Accepted`, with `data.accepted` equal to `true`.
-- **Session:** No session cookie should be created or changed.
-- **Errors:** `400` for invalid request shape and `429` when rate limited, using
-  the shared error envelope. For a syntactically valid request, the response
-  should not reveal whether the account exists.
-- **Frontend behavior:** Show confirmation only when the response is `202` and
-  explicitly contains `data.accepted: true`.
-
-## `POST /api/auth/reset-password` — proposed
-
-- **Authentication:** Public; possession of a valid, unexpired, single-use
-  reset token is required.
-- **Request body:**
-
-  ```json
-  {
-    "token": "token-from-the-reset-link",
-    "password": "new-user-entered-password"
-  }
-  ```
-
-- **Success:** `200 OK`, with `data.reset` equal to `true`.
-- **Session:** Do not create a session as a side effect. Require the user to
-  sign in after a reset, and invalidate applicable reset tokens and old
-  sessions according to the agreed backend policy.
-- **Errors:** `400` for invalid password/request shape, `401` or `410` for an
-  invalid, expired, or used token, and `429` when rate limited. Use the shared
-  error envelope; never echo the token.
-- **Frontend behavior:** Send the token only in the POST body, never store or
-  log it, and show success only when the response is `200` with
-  `data.reset: true`. Remove the token from the visible URL after successful
-  reset.
-
-The frontend validates password length from 8 through 128 characters and
-requires confirmation to match. Confirm that this policy matches the backend
-before enabling the endpoint in production.
-
-## `POST /api/auth/register` - proposed
-
-- **Authentication:** Public.
-- **Request body:**
-
-  ```json
-  {
-    "fullName": "John Smith",
-    "email": "person@example.com",
-    "password": "user-entered-password"
-  }
-  ```
-
-- **Success:** `201 Created`, with `data.registered: true`. If registration
-  creates a session, return `data.authenticated: true` and `data.user`. If it
-  does not create a session, return `data.authenticated: false` and redirect the
-  frontend to normal login.
-- **Session:** Set the existing HttpOnly session cookie only when the backend
-  intentionally adopts an authenticated-registration flow. Do not return or
-  expose the JWT.
-- **Errors:** `400` for invalid fields, `409` for an existing email, and `429`
-  when rate limited. Use the shared error envelope and safe, user-facing
-  messages.
-- **Frontend behavior:** Show success only for `201` with
-  `data.registered: true`. Preserve form values after recoverable errors.
-  Navigate to `/personal` only when `data.authenticated: true`; otherwise show
-  a confirmed success state and direct the user to `/login`.
-
-The frontend requires a full name of at least two characters, a valid email,
-and a password of 8–128 characters. The backend must confirm and enforce its
-final password policy.
-
-## Existing endpoints retained
-
-- `GET /api/auth/google` starts the existing OAuth redirect.
-- `GET /api/auth/google/callback` completes OAuth and sets the HttpOnly
-  session cookie.
-- `GET /api/auth/me` retrieves the current user with
-  `credentials: "include"`.
-- `POST /api/auth/logout` clears the cookie with `credentials: "include"`.
-
+**UC-029:** Màn hình xác nhận dùng chung. Email Google nhận hướng dẫn về /login và chọn Continue with Google, không có token. Tài khoản mật khẩu nhận nút Reset password. Email chưa đăng ký không nhận thư.

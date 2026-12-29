@@ -1,6 +1,6 @@
 # Tạo nhóm và mời thành viên
 
-Tài liệu này mô tả luồng đang được triển khai. API dùng cookie `session` sau khi đăng nhập Google; người gọi cũng phải chọn username. Các response có dạng `{ "status": number, "message": string, "data": ... }`. Chi tiết contract xem thêm trong OpenAPI tại `docs/`.
+Tài liệu này mô tả luồng đang được triển khai. API dùng cookie `session` sau khi đăng nhập bằng Google hoặc email và mật khẩu; người gọi cũng phải chọn username. Các response có dạng `{ "status": number, "message": string, "data": ... }`. Chi tiết contract xem thêm trong OpenAPI tại `docs/`.
 
 ## 1. Tạo nhóm
 
