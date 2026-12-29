@@ -5,6 +5,7 @@ import { Response } from "express";
 import { AuthenticatedRequest } from "../middlewares/requireAuth";
 
 import {
+  assignedQuerySchema,
   groupIdParamsSchema,
   groupTaskParamsSchema,
   createGroupTaskSchema,
@@ -16,6 +17,7 @@ import {
 } from "../contracts/groupTask";
 
 import {
+  listAssignedTasksForUser,
   createGroupTaskForUser,
   listGroupTasksForUser,
   getGroupTaskByIdForUser,
@@ -242,4 +244,9 @@ export async function deleteGroupTask(
 
   publishGroupEvent({ type: "task.changed", groupId, taskId });
   return res.status(204).send();
+}
+
+export async function listAssignedTasks(req: AuthenticatedRequest, res: Response) {
+  const query = validate(assignedQuerySchema, req.query);
+  return sendSuccess(res, await listAssignedTasksForUser(req.userId!, query));
 }

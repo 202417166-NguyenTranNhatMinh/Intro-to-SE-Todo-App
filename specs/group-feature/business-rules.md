@@ -28,7 +28,7 @@ Quy tắc chung về task và subtask nằm tại [shared](../shared/task-busine
 ## Tổng hợp task nhóm được giao — Planned
 
 - BR-GRP-15: Người dùng được xem tại một nơi các task nhóm được giao cho tài khoản của mình trong các nhóm mà họ là thành viên, bao gồm cả task đã Done.
-- BR-GRP-16: Mỗi task trong danh sách tổng hợp gắn với nhóm chứa task đó; người dùng có thể điều hướng đến nhóm tương ứng. Danh sách sử dụng task nhóm gốc, không tạo task cá nhân hay cấp thêm quyền trong nhóm.
+- BR-GRP-16: Màn tổng hợp chỉ đọc, kể cả trạng thái task và danh sách subtask. Muốn chỉnh sửa, người dùng mở danh sách task của nhóm nguồn. Mỗi task trong danh sách tổng hợp gắn với nhóm chứa task đó; người dùng có thể điều hướng đến nhóm tương ứng. Danh sách sử dụng task nhóm gốc, không tạo task cá nhân hay cấp thêm quyền trong nhóm.
 - BR-GRP-17: Khi task không còn được giao cho người dùng, bị xóa hoặc người dùng không còn là thành viên nhóm, task không còn thuộc danh sách tổng hợp của người đó khi dữ liệu được cập nhật.
 
 ## Nhắc việc — Planned
@@ -37,3 +37,9 @@ Các BR trong mục này thuộc chức năng nhắc việc chưa triển khai.
 
 - BR-REM-01: Chỉ Host được gửi email nhắc việc cho task.
 - BR-REM-02: Mỗi task được nhắc tối đa một lần trong một giờ.
+
+- BR-GRP-19: Danh sách task được giao xếp theo deadline tăng dần, task thiếu deadline ở cuối. Hai đầu khoảng lọc theo ngày deadline đều bao gồm ngày đã chọn (giờ Việt Nam). Lọc trước khi phân trang 20 task.
+
+- BR-GRP-20: Khi tạo, sửa, giao lại, bỏ giao, đổi trạng thái hoặc xóa task, màn Group Tasks và Calendar đang mở của người được giao cập nhật trực tiếp. Khi giao lại, cả người cũ và người mới đều được cập nhật.
+
+BR-GRP-20 cũng áp dụng khi thành viên thêm, sửa tiêu đề, đổi trạng thái hoặc xóa subtask của task được giao.

@@ -1,3 +1,4 @@
+import { OpenInTeam } from "../../groups/OpenInTeam";
 import { useEffect } from "react";
 import type { TaskItem } from "../../tasks/types";
 import { formatLongDate } from "../utils";
@@ -41,7 +42,7 @@ export function CalendarTaskDetails({ task, onClose }: DialogProps & { task: Tas
         <p className="cal-detail-description">{task.description || "No description"}</p>
         <dl className="cal-detail-grid">
           <div><dt>Status</dt><dd>{status}</dd></div>
-          <div><dt>Importance</dt><dd>{task.importance === "important" ? "Important" : "Normal"}</dd></div>
+          {task.groupReference ? <div><dt>Team</dt><dd>{task.groupReference.groupName}</dd></div> : <div><dt>Importance</dt><dd>{task.importance === "important" ? "Important" : "Normal"}</dd></div>}
           <div><dt>Deadline</dt><dd>{task.dueDate ? `${task.dueDate} · ${task.dueTime ?? "23:59"}` : "No deadline"}</dd></div>
         </dl>
         <div className="cal-detail-subtasks">
@@ -50,7 +51,7 @@ export function CalendarTaskDetails({ task, onClose }: DialogProps & { task: Tas
             <li key={subtask.id}><span aria-hidden="true">{subtask.completed ? "✓" : "○"}</span> {subtask.title}</li>
           ))}</ul> : <p>No subtasks</p>}
         </div>
-        <p className="cal-detail-hint">To make changes, open My Tasks.</p>
+        <p className="cal-detail-hint">{task.groupReference ? <OpenInTeam groupId={task.groupReference.groupId} /> : "To make changes, open My Tasks."}</p>
       </div>
     </Dialog>
   );
@@ -68,7 +69,7 @@ export function CalendarDayTasks({ date, hour, tasks, onClose, onSelectTask }: D
       <div className="cal-dialog__body">
         <p className="cal-day-list__summary">{tasks.length} {tasks.length === 1 ? "task" : "tasks"} due</p>
         <div className="cal-day-list">{sortedTasks.map((task) => (
-          <button type="button" key={task.id} className={`cal-day-list__item ${task.status === "completed" ? "cal-day-list__item--done" : task.status === "in_progress" ? "cal-day-list__item--in-progress" : "cal-day-list__item--open"}`} onClick={() => onSelectTask(task)}>
+          <button type="button" key={task.id} className={`cal-day-list__item ${task.isOverdue ? "cal-task-overdue" : ""}`} onClick={() => onSelectTask(task)}>
             <span className="cal-day-list__time">{task.dueTime ?? "23:59"}</span>
             <span className="cal-day-list__title">{task.title}</span>
             <span className="cal-day-list__status">{task.status === "completed" ? "Done" : task.status === "in_progress" ? (task.isOverdue ? "In progress · Overdue" : "In progress") : task.isOverdue ? "Overdue" : "Todo"}</span>

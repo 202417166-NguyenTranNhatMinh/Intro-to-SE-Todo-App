@@ -1,9 +1,12 @@
 # ERD và trạng thái triển khai
 
-[Mã Mermaid của ERD](erd.mmd) phản ánh schema sau khi chạy migrations 001–011 và giữ `reminder_logs_PLANNED` cho tính năng nhắc việc. Bảng này là thiết kế dự kiến, chưa có migration; tên và cấu trúc có thể thay đổi khi triển khai.
+[Mã Mermaid của ERD](erd.mmd) phản ánh schema sau khi chạy migrations 001–012 và giữ `reminder_logs_PLANNED` cho tính năng nhắc việc. Bảng này là thiết kế dự kiến, chưa có migration; tên và cấu trúc có thể thay đổi khi triển khai.
 
 Một số ràng buộc PostgreSQL không thể diễn tả đầy đủ bằng ký hiệu ERD:
 
+- Theo [migration 012](../../backend/db/migrations/012_password_auth.sql), mỗi user có đúng một trong hai trường `google_id` và `password_hash` khác NULL (CHECK `users_single_provider`). Khóa chính vẫn là `users.id`.
+- Email duy nhất theo `lower(trim(email))` qua index `users_email_canonical`.
+- UC-029: `reset_digest` là SHA-256 của token đặt lại mật khẩu, duy nhất khi có giá trị. `reset_expires_at` lưu hạn dùng. Cả hai cho phép NULL và được xóa khi đặt lại thành công. Xem [SDD Auth](auth.md).
 - Tasks thuộc đúng một phạm vi: task cá nhân có owner_user_id; task nhóm có group_id. Chỉ task nhóm có thể có assignee_id.
 - (group_id, assignee_id) là khóa ngoại kép tham chiếu group_members(group_id, user_id); khi membership bị xóa thì assignee_id được đặt thành NULL.
 - Importance bắt buộc cho task cá nhân và phải là NULL cho task nhóm.

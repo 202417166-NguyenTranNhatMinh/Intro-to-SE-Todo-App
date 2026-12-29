@@ -1,3 +1,4 @@
+import { notifyAssignees } from "./groupEventService";
 
 import {
   CreateGroupTaskRequest,
@@ -114,7 +115,9 @@ export async function createGroupTaskForUser(
   await requireGroupAccess(userId, groupId, true);
 
   const assigneeId = await resolveAssignee(groupId, data);
-  return insertGroupTask(groupId, { ...data, assigneeId });
+  const task = await insertGroupTask(groupId, { ...data, assigneeId });
+  notifyAssignees(task.assignee?.id);
+  return task;
 }
 
 // ==================================================
@@ -147,11 +150,13 @@ export async function updateGroupTaskForUser(
 
   const assigneeId = await resolveAssignee(groupId, data);
 
-  return updateGroupTaskFields(
+  const change = await updateGroupTaskFields(
     groupId,
     taskId,
     { ...data, assigneeId },
   );
+  if (change) notifyAssignees(change.previousAssignee, change.task?.assignee?.id);
+  return change?.task ?? null;
 }
 
 // ==================================================
@@ -167,11 +172,13 @@ export async function updateGroupTaskStatusForUser(
 ) {
   await requireGroupAccess(userId, groupId);
 
-  return updateGroupTaskStatus(
+  const task = await updateGroupTaskStatus(
     groupId,
     taskId,
     data.status,
   );
+  notifyAssignees(task?.assignee?.id);
+  return task;
 }
 
 // ==================================================
@@ -186,5 +193,9 @@ export async function deleteGroupTaskForUser(
 ) {
   await requireGroupAccess(userId, groupId, true);
 
-  return removeGroupTask(groupId, taskId);
+  const deleted = await removeGroupTask(groupId, taskId);
+  notifyAssignees(deleted?.assignee_id);
+  return Boolean(deleted);
 }
+
+export { selectAssignedTasks as listAssignedTasksForUser } from "../repo/groupTaskRepo";

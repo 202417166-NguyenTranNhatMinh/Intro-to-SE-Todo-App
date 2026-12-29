@@ -30,7 +30,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 - Host nhận được bản nháp task trong thời gian chấp nhận được khi demo (đề xuất dưới 10 giây).
 
 ## In Scope
-- **Tài khoản:** đăng nhập và đăng xuất bằng Google, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; Profile hiển thị thông tin cơ bản và cho phép đổi username sau khi kiểm tra duy nhất.
+- **Tài khoản:** đăng ký bằng email, đăng nhập bằng mật khẩu hoặc Google, đăng xuất, khôi phục mật khẩu qua email, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; Profile hiển thị thông tin cơ bản và cho phép đổi username sau khi kiểm tra duy nhất.
 - **Task (cả hai chế độ):** tiêu đề, mô tả, deadline (ngày, giờ và phút), trạng thái, subtask, sắp xếp tự động. Task cá nhân Done ở phần riêng; task nhóm giữ vị trí theo deadline dù trạng thái thay đổi. Bộ lọc thành viên và trạng thái chỉ có ở danh sách nhóm.
 - **Personal Mode:** task cá nhân với mức quan trọng, hai cách xem và Calendar; task định kỳ thuộc v1 nhưng chưa triển khai *(Planned)*. Xem chi tiết tại [Personal Use Cases](personal-feature/use-cases.md) và [OQ-PER-02](personal-feature/open-questions.md). Không có lọc và tìm kiếm task hoặc AI trong v1.
 - **Group Mode:**
@@ -38,7 +38,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
   - **Đồng bộ trực tiếp:** thay đổi task, subtask và comment được cập nhật cho các thành viên đang mở nhóm.
   - **Màn hình nhóm dùng chung:** Host và Worker xem danh sách task của nhóm và có thể mở cửa sổ chat của từng task. Khi mở chat, danh sách task không hiển thị đồng thời; người dùng có thể quay lại danh sách. Danh sách luôn theo thời gian, task nhóm không có mức quan trọng.
   - **Bộ lọc dùng chung:** mọi thành viên lọc theo người được giao và trạng thái; kết quả được phân trang.
-  - **Task nhóm được giao:** người dùng xem tập trung task được giao từ các nhóm mình tham gia và điều hướng tới nhóm chứa task; xem [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao).
+  - **Task nhóm được giao:** người dùng xem tập trung task được giao từ các nhóm mình tham gia theo deadline, lọc theo khoảng ngày và phân trang. Task có deadline cũng xuất hiện trên Calendar cá nhân. Người dùng điều hướng tới nhóm chứa task; xem [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao).
   - **Quyền:** chỉ Host thêm, sửa, xóa, giao task. Mọi thành viên đổi trạng thái task, quản lý subtask và bình luận trên mọi task.
   - **Xóa task nhóm:** xóa toàn bộ dữ liệu gắn với task (subtask, bình luận, lịch sử nhắc việc).
 - **AI (Group Mode, chỉ Host) — Planned:**
@@ -57,4 +57,6 @@ Các mục ngoài phạm vi được quản lý theo feature: [auth](auth-featur
 - LLM không nhận ID hay email; phải ẩn cả ID/email có trong văn bản trước khi gửi. Văn bản sau xử lý và nội dung task được gửi như dữ liệu, không phải chỉ thị (BR-AI-06). Hệ thống không bổ sung tên hoặc danh sách thành viên khi tạo task từ văn bản.
 - Tạo task từ văn bản: LLM bắt buộc trả kết quả theo cấu trúc cố định, backend loại bỏ mọi mục không đúng cấu trúc. Backend trích văn bản từ tệp và đổi deadline tương đối ra ngày cụ thể; LLM không tính ngày (BR-AI-03, BR-AI-05).
 - Giới hạn đầu vào và số task trong bản nháp chưa chốt; xem [OQ-AI-08](ai-feature/open-questions.md).
-- Người dùng được nhận diện bằng `google_id` (BR-AUTH-01).
+- Tài khoản dùng `users.id` làm định danh nội bộ. Đăng nhập Google nhận diện bằng `google_id`, đăng nhập mật khẩu dùng email chuẩn hóa. Mỗi email chỉ thuộc một tài khoản (BR-AUTH-01).
+
+**BR-AUTH-01:** Mật khẩu mới khi đăng ký hoặc đặt lại dài 6–128 ký tự (đơn vị UTF-16), có ít nhất một chữ hoa và một dấu câu hoặc ký hiệu Unicode (ví dụ !, @, #). Khoảng trắng không tính là ký tự đặc biệt. Đăng nhập vẫn chấp nhận mật khẩu cũ.

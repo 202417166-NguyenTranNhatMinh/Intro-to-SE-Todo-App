@@ -11,12 +11,15 @@ import userRoutes from "./routes/userRoutes";
 import groupRoutes from "./routes/groupRoutes";
 import groupTaskRoutes from "./routes/groupTaskRoutes";
 import invitationRoutes from "./routes/invitationRoutes";
+import aiRoutes from "./routes/aiRoutes";
 
 import { AppError } from "./utils/AppError";
 import { healthResponseSchema } from "./contracts/health";
 import { sendSuccess } from "./utils/response";
 
 const app = express();
+
+// 1. MIDDLEWARES
 
 app.use(
   cors({
@@ -27,6 +30,8 @@ app.use(
 
 app.use(express.json());
 app.use(cookieParser());
+
+// 2. HEALTH CHECK
 
 app.get(
   "/api/health",
@@ -49,15 +54,23 @@ app.get(
   },
 );
 
+// 3. API ROUTES
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tasks", taskRoutes);
 
 app.use("/api/groups", groupRoutes);
 app.use("/api/groups", groupTaskRoutes);
+app.use("/api/groups", aiRoutes);
+
 app.use("/api/invitations", invitationRoutes);
 
+// 4. NOT FOUND
+
 app.use((_req, _res, next) => next(AppError.notFound("Endpoint not found")));
+
+// 5. ERROR HANDLER
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   const malformedJson = err instanceof SyntaxError && "body" in err;

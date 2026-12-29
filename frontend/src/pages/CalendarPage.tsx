@@ -1,3 +1,4 @@
+import { useReferencedGroupTasks } from "../features/tasks/hooks/useReferencedGroupTasks";
 import { SmileIcon } from "../components/icons/CalendarPageIcons";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
@@ -20,12 +21,16 @@ interface CalendarPageProps {
 }
 
 export function CalendarPage({ user, onSignOut }: CalendarPageProps) {
-  const { tasks, status, errorMessage, reload, addTask, toggleTaskCompleted } = useSharedTasks();
+  const { tasks: personalTasks, status, errorMessage, reload, addTask, toggleTaskCompleted } = useSharedTasks();
   const [viewMode, setViewMode] = useState<CalendarViewMode>("week");
   const [selectedDate, setSelectedDate] = useState(getVietnamToday);
+  const monthStart = selectedDate.slice(0, 7) + "-01";
+  const assigned = useReferencedGroupTasks(addDays(monthStart, -7), addDays(addMonths(monthStart, 1), 7), 1, true);
+  const tasks = useMemo(() => [...personalTasks, ...assigned.tasks], [personalTasks, assigned.tasks]);
   const [now, setNow] = useState(() => ({ date: getVietnamToday(), minutes: getVietnamNowMinutes() }));
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<TaskItem | null>(null);
+  const [selection, setSelectedTask] = useState<TaskItem | null>(null);
+  const selectedTask = tasks.find(task => task.id === selection?.id);
   const [taskList, setTaskList] = useState<{ date: string; hour?: number } | null>(null);
 
   useEffect(() => {
@@ -63,14 +68,14 @@ export function CalendarPage({ user, onSignOut }: CalendarPageProps) {
 
   return (
     <>
-      <AppShell user={user} onSignOut={onSignOut} taskCountBadge={tasks.length}
+      <AppShell user={user} onSignOut={onSignOut} taskCountBadge={personalTasks.length}
         primaryActionLabel="New Task" onPrimaryAction={() => setModalOpen(true)}>
         <main className="cal-content">
           <section className="cal-header-meta" aria-labelledby="calendar-page-title">
             <div>
               <p className="cal-eyebrow"><span className="cal-eyebrow__primary">MY SCHEDULE</span></p>
               <h1 id="calendar-page-title" className="cal-page-title">Personal Calendar</h1>
-              <p className="cal-page-subtitle">Your personal tasks, organized by deadline.</p>
+              <p className="cal-page-subtitle">Personal tasks and assigned team tasks, organized by deadline.</p>
             </div>
           </section>
           <div className="cal-workspace-split">
@@ -79,6 +84,7 @@ export function CalendarPage({ user, onSignOut }: CalendarPageProps) {
                 selectedDate={selectedDate} todayStr={now.date}
                 onToday={() => setSelectedDate(getVietnamToday())} onNavigate={navigateRange}
                 categoryFilter="all" onChangeCategoryFilter={() => {}} />
+              {assigned.error && <p role="alert">{assigned.error}</p>}
               {status === "loading" ? <p>Loading tasks...</p> : status === "error" ? (
                 <div role="alert"><p>{errorMessage}</p><button type="button" onClick={() => void reload()}>Try again</button></div>
               ) : (
@@ -88,7 +94,11 @@ export function CalendarPage({ user, onSignOut }: CalendarPageProps) {
                   onCreateAtSlot={() => {}} onEditBlock={() => {}} onToggleBlockCompleted={() => {}}
                   onMoveBlock={() => {}} onDropTask={() => {}} onEditTask={setSelectedTask}
                   onViewAllTasks={(date, hour) => setTaskList({ date, hour })}
-                  onToggleTaskCompleted={(id) => void toggleTaskCompleted(id)} />
+                  onToggleTaskCompleted={(id) => {
+                    const task = assigned.tasks.find(item => item.id === id);
+                    if (task) void assigned.changeGroupTaskStatus(id, task.status === "completed" ? "todo" : "completed");
+                    else void toggleTaskCompleted(id);
+                  }} />
               )}
             </div>
             <aside className="cal-workspace-right" aria-label="Calendar navigation">

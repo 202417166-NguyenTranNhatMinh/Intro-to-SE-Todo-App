@@ -7,6 +7,142 @@ info:
 servers:
 - url: http://localhost:4000
 paths:
+  /api/auth/forgot-password:
+    post:
+      summary: Request a single-use password reset link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: {type: string, format: email, maxLength: 254}
+      responses:
+        '202': {description: Request accepted. Google accounts receive sign-in guidance. Only password accounts receive reset links.}
+        '400': {description: Invalid email}
+        '429': {description: Too many attempts}
+        '503': {description: Email service unavailable}
+  /api/auth/reset-password:
+    post:
+      summary: Consume a single-use reset link within 15 minutes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token, password]
+              properties:
+                token: {type: string, pattern: '^[a-f0-9]{64}$'}
+                password: {type: string, minLength: 6, maxLength: 128, description: Requires uppercase and punctuation or symbol}
+      responses:
+        '200': {description: Password updated and session cookie cleared}
+        '400': {description: Invalid password or invalid or expired token}
+        '429': {description: Too many attempts}
+  /api/auth/register:
+    post:
+      summary: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [fullName, email, password]
+              properties:
+                fullName: {type: string, minLength: 1, maxLength: 100}
+                email: {type: string, format: email, maxLength: 254}
+                password: {type: string, minLength: 6, maxLength: 128, description: "Requires an uppercase letter and a Unicode punctuation or symbol character. Length measured in UTF-16 units."}
+      responses:
+        "201":
+          description: Account created without a session
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, data]
+                properties:
+                  status: {type: integer, example: 201}
+                  message: {type: string}
+                  data:
+                    type: object
+                    required: [registered, authenticated]
+                    properties:
+                      registered: {type: boolean, enum: [true]}
+                      authenticated: {type: boolean, enum: [false]}
+        "400": {description: Invalid request}
+        "409": {description: Email already registered for either provider}
+        "429": {description: Too many attempts}
+        default: {description: Authentication or validation error}
+  /api/auth/login:
+    post:
+      summary: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password]
+              properties:
+                email: {type: string, format: email, maxLength: 254}
+                password: {type: string, minLength: 1, maxLength: 128}
+      responses:
+        "200":
+          description: Signed in with a seven-day HttpOnly session cookie
+          headers:
+            Set-Cookie:
+              schema: {type: string}
+              description: session cookie with HttpOnly and SameSite=Lax. Secure in production.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, data]
+                properties:
+                  status: {type: integer, example: 200}
+                  message: {type: string}
+                  data:
+                    type: object
+                    required: [user]
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        "400": {description: Invalid request}
+        "401": {description: Incorrect email or password}
+        "429": {description: Too many attempts}
+        default: {description: Authentication or validation error}
+  /api/users/me/group-tasks/events:
+    get:
+      summary: Stream assigned task changes for the current session user
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: Named assigned-tasks.changed events with empty JSON object data. Refresh assigned tasks on open and reconnect.
+          content:
+            text/event-stream:
+              schema: {type: string}
+        '401': {description: Session required}
+        '403': {description: Username required}
+  /api/users/me/group-tasks:
+    get:
+      summary: List tasks assigned to the signed-in user across current groups
+      security: [{sessionCookie: []}]
+      parameters:
+      - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+      - {name: startDate, in: query, schema: {type: string, format: date}}
+      - {name: endDate, in: query, schema: {type: string, format: date}}
+      description: Inclusive Vietnam deadline dates. Sorted by deadline (null last), creation time and ID.
+      responses:
+        '200': {description: 'Envelope with data.items (group tasks with groupName) and data.pagination (page, limit of 20, total after filtering).'}
+        '400': {description: Invalid page or date range}
+        '401': {description: Session required}
+        '403': {description: Username required}
   /api/groups:
     post:
       summary: Create a group
@@ -264,8 +400,7 @@ paths:
           type: string
       responses:
         '302':
-          description: Redirect to /personal on success and set session cookie; invalid state redirects to landing
-            page.
+          description: Redirect to /personal on success and set session cookie; invalid state redirects to /?authError=invalid_state. Email conflict redirects to /login?authError=password.
         '500':
           description: Error
           content:

@@ -1,3 +1,4 @@
+import { ClockIcon, CornerDownRightIcon } from "../components/icons/TaskMetaIcons";
 import { FormEvent, useEffect, useState } from "react";
 import {
   Link,
@@ -409,7 +410,7 @@ export function TeamWorkspacePage({
               <option value="completed">Done</option>
             </select>
             <span className={`pf-meta-item ${overdue ? "pf-meta-item--overdue" : ""}`}>
-              ◷ {formatDueDate(task.dueDate, task.dueTime)}
+              <ClockIcon /> {formatDueDate(task.dueDate, task.dueTime)}
             </span>
             <span className="pf-meta-item team-task-assignees">
               Assigned: {task.assignees.length
@@ -420,7 +421,7 @@ export function TeamWorkspacePage({
             </span>
             {hasSubtasks && (
               <span className="pf-meta-item">
-                ↳ {completedSubtasks}/{task.subtasks.length} subtasks
+                <CornerDownRightIcon /> {completedSubtasks}/{task.subtasks.length} subtasks
               </span>
             )}
           </div>

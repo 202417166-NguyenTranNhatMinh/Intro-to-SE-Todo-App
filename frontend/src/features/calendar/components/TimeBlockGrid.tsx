@@ -265,7 +265,7 @@ export function TimeBlockGrid({
                     <div
                       key={task.id}
                       className={`cal-month-pill cal-month-pill--deadline ${
-                        task.status === "completed" ? "cal-month-pill--done" : task.status === "in_progress" ? "cal-month-pill--in-progress" : ""
+                        task.isOverdue ? "cal-task-overdue" : ""
                       }`}
                       title={`Task deadline: ${task.title}`}
                       onClick={(event) => { event.stopPropagation(); onEditTask?.(task); }}
@@ -381,7 +381,7 @@ export function TimeBlockGrid({
                     <article
                       key={task.id}
                       className={`cal-agenda-row cal-agenda-row--deadline ${
-                        task.status === "completed" ? "cal-agenda-row--done" : ""
+                        task.isOverdue ? "cal-task-overdue" : ""
                       }`}
                     >
                       <input
@@ -577,7 +577,7 @@ export function TimeBlockGrid({
                     <div key={hour} className="cal-hour-tasks" style={{ top: `${hour * HOUR_HEIGHT}px`, height: `${HOUR_HEIGHT}px` }}>
                       {hourTasks.slice(0, 3).map((task) => (
                         <button type="button" key={task.id}
-                          className={`cal-hour-task ${task.isOverdue ? "cal-deadline-marker--overdue" : ""} ${task.status === "completed" ? "cal-deadline-marker--done" : task.status === "in_progress" ? "cal-hour-task--in-progress" : ""}`}
+                          className={`cal-hour-task ${task.isOverdue ? "cal-task-overdue" : ""}`}
                           title={`Task deadline: ${task.title} (${task.dueLabel})`}
                           onClick={() => onEditTask?.(task)}>
                           ⚑ {task.dueTime ?? "23:59"} · {task.title}

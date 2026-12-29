@@ -1,6 +1,6 @@
 # Calendar và API task cá nhân
 
-Calendar là một cách hiển thị task cá nhân, không có API hoặc bảng calendar riêng. Dữ liệu task được lấy từ PostgreSQL thông qua các API task cá nhân. Các request yêu cầu cookie `session` hợp lệ; người dùng phải chọn username.
+Calendar hiển thị task cá nhân và task nhóm được giao, không có API hoặc bảng calendar riêng. Dữ liệu task được lấy từ PostgreSQL thông qua các API task cá nhân. Các request yêu cầu cookie `session` hợp lệ; người dùng phải chọn username.
 
 ## Tải và đồng bộ task
 
@@ -24,7 +24,13 @@ API task trả JSON dạng `{ "status", "message", "data" }`; API xóa thành c�
 
 - Calendar có chế độ Day, Week và Month; dấu ngày trên mini calendar biểu thị ngày có task đến hạn.
 - Trong Day/Week, mỗi ô giờ hiển thị tối đa ba task. `View all` mở toàn bộ task đến hạn trong giờ đó. Trong Month, `View all` mở toàn bộ task của ngày.
-- Màu hiển thị theo trạng thái: Todo màu cam, In progress màu xanh biển, Done màu xanh lá. Popup chi tiết chỉ đọc.
+- Task quá hạn hiển thị màu đỏ, các task còn lại màu xanh dương theo BR-TASK-07. Popup chi tiết chỉ đọc.
 - Day at a glance thống kê số task đến hạn, Done và quá hạn của ngày được chọn; thanh tiến độ là số task Done chia cho tổng số task đến hạn. Ngày không có task đến hạn hiển thị trạng thái trống.
 
 Đồng hồ calendar cập nhật hiển thị thời gian mỗi phút trên frontend. Việc này không gửi request API theo chu kỳ. Trạng thái quá hạn của task được tính ở frontend theo deadline và trạng thái Done.
+
+Calendar tải thêm các trang của `GET /api/users/me/group-tasks` cho khoảng ngày hiển thị. Task nhóm dùng cùng lưới ngày/tuần/tháng và thống kê ngày. Popup hiển thị nhóm nguồn và liên kết về nhóm.
+
+Calendar lắng nghe `/api/users/me/group-tasks/events` trong lúc mở. Khi kết nối lại hoặc nhận `assigned-tasks.changed`, Calendar tải lại các trang task nhóm trong khoảng ngày đang xem.
+
+Calendar tính lại quá hạn cho cả hai nguồn task theo [đồng hồ deadline](../../design/deadline-clock.md) ngay khi qua hạn và khi quay lại tab.

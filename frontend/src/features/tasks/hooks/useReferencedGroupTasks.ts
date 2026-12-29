@@ -1,179 +1,65 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  fetchGroups,
-  fetchGroupTasks,
-  GroupTask,
-  updateGroupTaskStatus,
-} from "../../groups/api";
-import { TaskItem, TaskStatus } from "../types";
+import { useTaskDeadlineClock } from "./useTaskDeadlineClock";
+import { useEffect, useRef, useState } from "react";
+import { fetchAssignedTasks, updateGroupTaskStatus } from "../../groups/api";
+import { mapTask, toBackendStatus } from "../api";
+import type { TaskItem, TaskStatus } from "../types";
 
-export interface GroupSummary {
-  groupId: string;
-  groupName: string;
-  totalTasks: number;
-}
-
-function mapApiStatusToUi(status: GroupTask["status"]): TaskStatus {
-  if (status === "IN_PROGRESS") return "in_progress";
-  if (status === "DONE") return "completed";
-  return "todo";
-}
-
-function mapUiStatusToApi(status: TaskStatus): GroupTask["status"] {
-  if (status === "in_progress") return "IN_PROGRESS";
-  if (status === "completed") return "DONE";
-  return "TODO";
-}
-
-function formatDeadlineLabel(
-  deadline: string | null,
-  isOverdue: boolean,
-): string {
-  if (!deadline) return "No deadline";
-  const formatted = new Date(deadline).toLocaleString("vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh",
-    dateStyle: "short",
-    timeStyle: "short",
-  });
-  return isOverdue ? `${formatted} (Overdue)` : formatted;
-}
-
-export function useReferencedGroupTasks() {
-  const [allGroupTasks, setAllGroupTasks] = useState<TaskItem[]>([]);
-  const [groups, setGroups] = useState<GroupSummary[]>([]);
+export function useReferencedGroupTasks(startDate: string, endDate: string, page = 1, allPages = false) {
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const [selectedGroupId, setSelectedGroupId] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const apiGroups = await fetchGroups();
-      const taskResults = await Promise.all(
-        apiGroups.map(async (grp) => {
-          const res = await fetchGroupTasks(grp.id, 1, "all", "all");
-          return { grp, items: res.items };
-        }),
-      );
-
-      const nextGroups: GroupSummary[] = taskResults.map(({ grp, items }) => ({
-        groupId: grp.id,
-        groupName: grp.name,
-        totalTasks: items.length,
-      }));
-
-      const nextTasks: TaskItem[] = taskResults.flatMap(({ grp, items }) =>
-        items.map((t) => ({
-          id: t.id,
-          title: t.title,
-          description: t.description ?? undefined,
-          status: mapApiStatusToUi(t.status),
-          importance: "normal",
-          dueDate: t.deadline ? t.deadline.slice(0, 10) : null,
-          dueTime: null,
-          dueLabel: formatDeadlineLabel(t.deadline, t.isOverdue),
-          isOverdue: t.isOverdue,
-          createdAt: t.createdAt,
-          updatedAt: t.updatedAt,
-          subtasks: t.subtasks.map((s) => ({
-            id: s.id,
-            title: s.title,
-            completed: s.status === "DONE",
-            status: mapApiStatusToUi(s.status),
-          })),
-          groupReference: {
-            groupId: grp.id,
-            groupName: grp.name,
-            originalTaskId: t.id,
-            assigneeName:
-              t.assignee?.displayName ||
-              (t.assignee?.username ? `@${t.assignee.username}` : null),
-            canEdit: true,
-          },
-        })),
-      );
-
-      setGroups(nextGroups);
-      setAllGroupTasks(nextTasks);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not load group tasks.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
+  const [version, refresh] = useState(0);
+  useTaskDeadlineClock(tasks, setTasks);
+  const loadedQuery = useRef("");
   useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  const filteredGroupTasks = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-
-    return allGroupTasks.filter((t) => {
-      const gId = t.groupReference?.groupId ?? "";
-      if (selectedGroupId !== "all" && gId !== selectedGroupId) {
-        return false;
-      }
-
-      if (!normalizedQuery) return true;
-
-      const title = t.title.toLowerCase();
-
-      return (
-        title.includes(normalizedQuery)
-      );
-    });
-  }, [allGroupTasks, selectedGroupId, searchQuery]);
-
-  const hasActiveFilter =
-    selectedGroupId !== "all" || searchQuery.trim().length > 0;
-
-  const clearFilters = useCallback(() => {
-    setSelectedGroupId("all");
-    setSearchQuery("");
+    const stream = new EventSource("/api/users/me/group-tasks/events");
+    let pending: number | undefined;
+    const sync = () => {
+      if (pending !== undefined) return;
+      pending = window.setTimeout(() => {
+        pending = undefined;
+        refresh(v => v + 1);
+      }, 100);
+    };
+    stream.onopen = sync;
+    stream.addEventListener("assigned-tasks.changed", sync);
+    return () => { stream.close(); window.clearTimeout(pending); };
   }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      const key = JSON.stringify([startDate, endDate, page, allPages]);
+      setLoading(loadedQuery.current !== key);
+      setError("");
+      const items: TaskItem[] = [];
+      let current = page;
+      let count: number;
+      do {
+        const result = await fetchAssignedTasks(current++, startDate, endDate, controller.signal);
+        count = result.pagination.total;
+        for (const raw of result.items) {
+          items.push({ ...mapTask({ ...raw, importance: "NORMAL" }), groupReference: {
+            groupId: raw.groupId, groupName: raw.groupName, originalTaskId: raw.id,
+            assigneeName: raw.assignee?.displayName } });
+        }
+        if (!result.items.length) break;
+      } while (allPages && items.length < count);
+      if (!controller.signal.aborted) { loadedQuery.current = key; setTasks(items); setTotal(count); }
+    }
+    void load().catch(reason => {
+      if (!controller.signal.aborted) { setTasks([]); setTotal(0); setError(reason.message); }
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [page, startDate, endDate, allPages, version]);
 
-  const changeGroupTaskStatus = useCallback(
-    async (taskId: string, nextStatus: TaskStatus) => {
-      const target = allGroupTasks.find((t) => t.id === taskId);
-      const groupId = target?.groupReference?.groupId;
-      if (!groupId) return;
-
-      setAllGroupTasks((prev) =>
-        prev.map((t) => (t.id === taskId ? { ...t, status: nextStatus } : t)),
-      );
-
-      try {
-        await updateGroupTaskStatus(
-          groupId,
-          taskId,
-          mapUiStatusToApi(nextStatus),
-        );
-      } catch {
-        void reload();
-      }
-    },
-    [allGroupTasks, reload],
-  );
-
-  return {
-    allGroupTasks,
-    filteredGroupTasks,
-    groups,
-    loading,
-    error,
-    reload,
-    selectedGroupId,
-    setSelectedGroupId,
-    searchQuery,
-    setSearchQuery,
-    hasActiveFilter,
-    clearFilters,
-    changeGroupTaskStatus,
-  };
+  async function changeGroupTaskStatus(id: string, status: TaskStatus) {
+    const group = tasks.find(task => task.id === id)?.groupReference;
+    if (!group) return;
+    try {
+      await updateGroupTaskStatus(group.groupId, id, toBackendStatus(status));
+      refresh(v => v + 1);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Update failed"); }
+  }
+  return { tasks, total, loading, initialLoading: loading && !loadedQuery.current, error, changeGroupTaskStatus };
 }

@@ -140,9 +140,6 @@ export function LandingPage() {
           <span>PulseFlow</span>
         </Link>
         <div className="site-header__actions">
-          <Link className="sign-in-link" to="/login">
-            Sign in
-          </Link>
           <Link className="button button--small button--primary" to="/login">
             Get started <ArrowIcon />
           </Link>

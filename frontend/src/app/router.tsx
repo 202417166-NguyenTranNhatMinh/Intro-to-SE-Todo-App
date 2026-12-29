@@ -1,6 +1,10 @@
+import { ResetPasswordPage } from "../pages/ResetPasswordPage";
+import { SettingsPage } from "../pages/SettingsPage";
+import { HelpDocsPage } from "../pages/HelpDocsPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CalendarPage } from "../pages/CalendarPage";
 import { ChooseUsernamePage } from "../pages/ChooseUsernamePage";
+import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
 import { InvitationResponsePage } from "../pages/InvitationResponsePage";
 import { LandingPage } from "../pages/LandingPage";
 import { LoginPage } from "../pages/LoginPage";
@@ -10,6 +14,7 @@ import { PersonalPage } from "../pages/PersonalPage";
 import { MyProfilePage } from "../pages/ProfilePage";
 import { GroupTasksPage } from "../pages/GroupTasksPage";
 import { ReferencedGroupTasksPage } from "../pages/ReferencedGroupTasksPage";
+import { RegisterPage } from "../pages/RegisterPage";
 import { ProtectedRoute, useProtectedAuth } from "./ProtectedRoute";
 
 function PersonalRoute() {
@@ -48,6 +53,9 @@ export function AppRouter() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/register" element={<RegisterPage />} />
         <Route
           path="/invitations/:token"
           element={<InvitationResponsePage />}
@@ -58,6 +66,8 @@ export function AppRouter() {
         <Route element={<ProtectedRoute />}>
           <Route path="/personal" element={<PersonalRoute />} />
           <Route path="/calendar" element={<CalendarRoute />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/help" element={<HelpDocsPage />} />
           <Route path="/profile" element={<ProfileRoute />} />
           <Route
             path="/team"

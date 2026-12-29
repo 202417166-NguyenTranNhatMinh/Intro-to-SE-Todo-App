@@ -174,7 +174,7 @@ Thì: popup liệt kê toàn bộ task của ô và cho phép chọn từng task
 
 ### AC-012-5: Chế độ và trạng thái
 Khi: người dùng xem Calendar
-Thì: có các chế độ Day, Week và Month; task Todo, In progress và Done được phân biệt bằng màu cam, xanh biển và xanh lá tương ứng
+Thì: có các chế độ Day, Week và Month; Task quá hạn hiển thị màu đỏ, các task còn lại màu xanh dương theo BR-TASK-07
 
 ### AC-012-6: Thống kê ngày được chọn
 Giả sử: người dùng chọn một ngày trên Calendar
@@ -187,3 +187,9 @@ Và: khi có task, thanh tiến độ thể hiện tỷ lệ Done; khi không c�
 ## UC-013: Sử dụng task định kỳ
 
 **Trạng thái:** Planned. Tiêu chí chi tiết sẽ được bổ sung sau khi chốt các quy tắc lặp tại [OQ-PER-02](open-questions.md).
+
+### AC-012-3-G: Task nhóm trên lịch
+Task được giao có deadline xuất hiện ở đúng ngày, giờ Việt Nam trong Calendar, kể cả task Done. Chi tiết hiển thị nhóm nguồn. Task chưa giao, giao cho người khác hoặc thiếu deadline không xuất hiện.
+
+### AC-012-4-G: Đổi deadline khi lịch đang mở
+Khi Host đổi deadline của task được giao, Calendar cập nhật ô ngày giờ tương ứng và thống kê. Bỏ deadline hoặc giao task cho người khác thì task biến mất khỏi lịch.

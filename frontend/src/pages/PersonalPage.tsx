@@ -1,3 +1,8 @@
+import { DeadlineFields } from "../features/tasks/components/DeadlineFields";
+import { PersonalOverview } from "../features/tasks/components/PersonalOverview";
+import { PersonalViewPicker } from "../features/tasks/components/PersonalViewPicker";
+import { ClockIcon, CornerDownRightIcon } from "../components/icons/TaskMetaIcons";
+import { SubtaskRow } from "../features/tasks/components/SubtaskRow";
 import { CheckIcon, ChevronDownIcon } from "../components/icons/PersonalPageIcons";
 import { FormEvent, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
@@ -5,7 +10,6 @@ import type { AuthUser } from "../features/auth/types";
 import { useSharedTasks } from "../features/tasks/TasksContext";
 import {
   ImportanceGroupKey,
-  PersonalViewMode,
   SubtaskItem,
   TaskFormPayload,
   TaskImportance,
@@ -14,7 +18,6 @@ import {
   TimeGroupKey,
 } from "../features/tasks/types";
 import {
-  formatHeroDateHeading,
   getTodayDateString,
 } from "../features/tasks/api";
 import "./PersonalPage.css";
@@ -51,13 +54,6 @@ const TIME_GROUPS: {
   label: string;
   dotTone: "overdue" | "today";
 }[] = [{ key: "all", label: "Open Tasks", dotTone: "today" }];
-
-const HOURS_24 = Array.from({ length: 24 }, (_, i) =>
-  String(i).padStart(2, "0"),
-);
-const MINUTES_60 = Array.from({ length: 60 }, (_, i) =>
-  String(i).padStart(2, "0"),
-);
 
 export function PersonalPage({
   onSignOut,
@@ -100,11 +96,6 @@ export function PersonalPage({
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
-
-  const todayPercent =
-    stats.todayTotal > 0
-      ? Math.round((stats.todayCompleted / stats.todayTotal) * 100)
-      : 0;
 
   function handleQuickAddSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -154,121 +145,7 @@ export function PersonalPage({
         onSignOut={onSignOut}
       >
         <main className="pf-content">
-          {/* Hero Header */}
-          <section className="pf-hero" aria-labelledby="personal-page-title">
-            <div>
-              <h1 id="personal-page-title" className="pf-hero__title">
-                {formatHeroDateHeading()}
-              </h1>
-              <p className="pf-hero__subtitle">
-                {stats.todayTotal} tasks due today · {stats.overdue} overdue
-                items need attention.
-              </p>
-            </div>
-          </section>
-
-          {/* View Mode */}
-          <div className="pf-toolbar">
-            <div className="pf-toolbar__left">
-              <select
-                className="pf-select-pill"
-                aria-label="Switch personal list view"
-                value={viewMode}
-                onChange={(e) =>
-                  setViewMode(e.target.value as PersonalViewMode)
-                }
-              >
-                <option value="importance">View: Importance</option>
-                <option value="time">View: Time</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Statistics Cards */}
-          <section className="pf-stats-grid" aria-label="Task Statistics">
-            <article className="pf-stat-card">
-              <div className="pf-stat-card__top">
-                <span className="pf-stat-card__label">Due Today Completed</span>
-                <span className="pf-stat-card__icon" aria-hidden="true">
-                  ✓
-                </span>
-              </div>
-              <div className="pf-stat-card__value-row">
-                <span className="pf-stat-card__value">
-                  {stats.todayCompleted}
-                </span>
-                <span className="pf-stat-card__sub">
-                  / {stats.todayTotal} done
-                </span>
-                <span className="pf-stat-card__badge">{todayPercent}%</span>
-              </div>
-              <div className="pf-progress-track">
-                <div
-                  className="pf-progress-fill"
-                  style={{ width: `${todayPercent}%` }}
-                />
-              </div>
-            </article>
-
-            <article className="pf-stat-card">
-              <div className="pf-stat-card__top">
-                <span className="pf-stat-card__label">Total Tasks</span>
-                <span className="pf-stat-card__icon" aria-hidden="true">
-                  ☰
-                </span>
-              </div>
-              <div className="pf-stat-card__value-row">
-                <span className="pf-stat-card__value">{stats.total}</span>
-                <span className="pf-stat-card__sub">in workspace</span>
-              </div>
-              <p className="pf-stat-card__footnote">
-                {stats.completed} completed overall
-              </p>
-            </article>
-
-            <article className="pf-stat-card">
-              <div className="pf-stat-card__top">
-                <span className="pf-stat-card__label">Important Open</span>
-                <span className="pf-stat-card__icon" aria-hidden="true">
-                  ★
-                </span>
-              </div>
-              <div className="pf-stat-card__value-row">
-                <span className="pf-stat-card__value">
-                  {stats.importantOpen}
-                </span>
-                <span className="pf-stat-card__sub">high focus</span>
-              </div>
-              <p className="pf-stat-card__footnote">
-                {stats.inProgress} currently in progress
-              </p>
-            </article>
-
-            <article className="pf-stat-card">
-              <div className="pf-stat-card__top">
-                <span className="pf-stat-card__label">Overdue Attention</span>
-                <span
-                  className="pf-stat-card__icon"
-                  style={{ backgroundColor: "#fee2e2", color: "#dc2626" }}
-                  aria-hidden="true"
-                >
-                  !
-                </span>
-              </div>
-              <div className="pf-stat-card__value-row">
-                <span className="pf-stat-card__value">{stats.overdue}</span>
-                <span
-                  className="pf-stat-card__sub"
-                  style={{ color: "#dc2626" }}
-                >
-                  Critical items
-                </span>
-              </div>
-              <p className="pf-stat-card__footnote">
-                Prioritize overdue tasks first
-              </p>
-            </article>
-          </section>
+          <PersonalOverview viewControl={<PersonalViewPicker value={viewMode} onChange={setViewMode} />} />
 
           {/* Quick Add + Add Task */}
           <div className="pf-quick-add-row">
@@ -599,12 +476,12 @@ function TaskCardRow({
               task.isOverdue ? "pf-meta-item--overdue" : ""
             }`}
           >
-            ◷ {task.dueLabel}
+            <ClockIcon /> {task.dueLabel}
           </span>
 
           {hasSubtasks && (
             <span className="pf-meta-item">
-              ↳ {completedSubtasksCount}/{subtasks.length} subtasks
+              <CornerDownRightIcon /> {completedSubtasksCount}/{subtasks.length} subtasks
             </span>
           )}
         </div>
@@ -613,16 +490,7 @@ function TaskCardRow({
         {hasSubtasks && isSubtasksOpen && (
           <div className="pf-subtask-list">
             {subtasks.map((sub) => (
-              <label key={sub.id} className="pf-subtask-item">
-                <input
-                  type="checkbox"
-                  checked={sub.completed}
-                  onChange={() => onToggleSubtask(task.id, sub.id)}
-                />
-                <span className={sub.completed ? "pf-subtask-item--done" : ""}>
-                  {sub.title}
-                </span>
-              </label>
+              <SubtaskRow key={sub.id} subtask={sub} onToggle={() => onToggleSubtask(task.id, sub.id)} />
             ))}
           </div>
         )}
@@ -691,40 +559,12 @@ export function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalPro
     initialTask ? (initialTask.dueDate ?? "") : getTodayDateString(),
   );
 
-  const initialParts = (initialTask?.dueTime ?? "").split(":");
-  const [dueHour, setDueHour] = useState<string>(
-    initialParts.length === 2 ? initialParts[0] : "",
-  );
-  const [dueMinute, setDueMinute] = useState<string>(
-    initialParts.length === 2 ? initialParts[1] : "",
-  );
+  const [dueTime, setDueTime] = useState(initialTask?.dueTime ?? "");
 
   const [subtasks, setSubtasks] = useState<SubtaskItem[]>(
     initialTask?.subtasks ?? [],
   );
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
-
-  function handleDateChange(nextDate: string) {
-    setDueDate(nextDate);
-    if (!nextDate) {
-      setDueHour("");
-      setDueMinute("");
-    }
-  }
-
-  function handleHourChange(nextHour: string) {
-    setDueHour(nextHour);
-    if (nextHour && !dueMinute) {
-      setDueMinute("00");
-    } else if (!nextHour) {
-      setDueMinute("");
-    }
-  }
-
-  function handleClearTime() {
-    setDueHour("");
-    setDueMinute("");
-  }
 
   function handleAddSubtask() {
     const trimmed = newSubtaskTitle.trim();
@@ -747,8 +587,7 @@ export function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalPro
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!title.trim()) return;
-    const composedDueTime =
-      dueDate && dueHour !== "" ? `${dueHour}:${dueMinute || "00"}` : null;
+
 
     onSave({
       title,
@@ -756,7 +595,7 @@ export function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalPro
       status: taskStatus,
       importance,
       dueDate: dueDate ? dueDate : null,
-      dueTime: composedDueTime,
+      dueTime: dueDate && dueTime ? dueTime : null,
       subtasks,
     });
   }
@@ -768,7 +607,7 @@ export function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalPro
       aria-modal="true"
       aria-labelledby="task-modal-title"
     >
-      <div className="pf-modal">
+      <div className="pf-modal task-editor">
         <header className="pf-modal__header">
           <h2 id="task-modal-title" className="pf-modal__title">
             {initialTask ? "Edit Task" : "Add New Task"}
@@ -852,82 +691,7 @@ export function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalPro
               </div>
             </div>
 
-            <div className="pf-form-row">
-              <div className="pf-form-group">
-                <label htmlFor="task-due-input" className="pf-form-label">
-                  Deadline Date
-                </label>
-                <div style={{ display: "flex", gap: 6 }}>
-                  <input
-                    id="task-due-input"
-                    type="date"
-                    className="pf-form-input"
-                    style={{ flex: 1 }}
-                    value={dueDate}
-                    onChange={(e) => handleDateChange(e.target.value)}
-                  />
-                  {dueDate && (
-                    <button
-                      type="button"
-                      className="pf-btn-secondary"
-                      onClick={() => handleDateChange("")}
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="pf-form-group">
-                <label htmlFor="task-hour-select" className="pf-form-label">
-                  Deadline Time
-                </label>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <select
-                    id="task-hour-select"
-                    aria-label="Deadline hour"
-                    className="pf-form-select"
-                    style={{ flex: 1 }}
-                    disabled={!dueDate}
-                    value={dueHour}
-                    onChange={(e) => handleHourChange(e.target.value)}
-                  >
-                    <option value="">-- HH --</option>
-                    {HOURS_24.map((h) => (
-                      <option key={h} value={h}>
-                        {h}h
-                      </option>
-                    ))}
-                  </select>
-                  <span style={{ fontWeight: 600, color: "#64748b" }}>:</span>
-                  <select
-                    id="task-minute-select"
-                    aria-label="Deadline minute"
-                    className="pf-form-select"
-                    style={{ flex: 1 }}
-                    disabled={!dueDate || dueHour === ""}
-                    value={dueMinute}
-                    onChange={(e) => setDueMinute(e.target.value)}
-                  >
-                    <option value="">-- MM --</option>
-                    {MINUTES_60.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                  {dueDate && dueHour !== "" && (
-                    <button
-                      type="button"
-                      className="pf-btn-secondary"
-                      onClick={handleClearTime}
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
+            <DeadlineFields date={dueDate} time={dueTime} onDate={setDueDate} onTime={setDueTime} />
 
             {/* Subtasks */}
             <div className="pf-form-group">

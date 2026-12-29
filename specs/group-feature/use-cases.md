@@ -56,7 +56,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 **Luồng chính**
 1. Người được mời bấm Chấp nhận trong email và mở ứng dụng.
-2. Nếu chưa đăng nhập, người dùng đăng nhập Google (và chọn username nếu cần); ứng dụng tiếp tục đường dẫn lời mời.
+2. Nếu chưa đăng nhập, người dùng đăng nhập bằng Google hoặc email và mật khẩu của tài khoản được mời (và chọn username nếu cần); ứng dụng tiếp tục đường dẫn lời mời.
 3. Hệ thống kiểm tra đúng tài khoản được mời, lời mời còn hạn và Pending; sau đó chuyển sang Accepted và thêm thành viên.
 4. Nhóm xuất hiện trong danh sách nhóm của người dùng; họ thấy toàn bộ task của nhóm và có thể được Host giao việc.
 
@@ -226,7 +226,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 
 ## UC-026: Xem các task nhóm được giao
 
-**Trạng thái:** Planned
+**Trạng thái:** Đã triển khai
 **Liên quan:** US-31 · BR-GRP-15 đến BR-GRP-17
 **Tác nhân:** Người dùng đã đăng nhập, là Host hoặc Worker của một hay nhiều nhóm.
 **Điểm bắt đầu:** Người dùng mở nơi tổng hợp task nhóm được giao.
@@ -241,3 +241,9 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 - Nếu không có task nhóm nào được giao, hệ thống hiển thị trạng thái danh sách trống.
 
 **Ghi chú:** Đây là nơi tổng hợp task nhóm, không làm thay đổi danh sách task cá nhân. Việc đưa task nhóm vào My Tasks vẫn là [OQ-PER-01](../personal-feature/open-questions.md).
+
+Người dùng chọn Start date hoặc End date (hoặc cả hai) rồi bấm Search. Danh sách áp dụng BR-GRP-19 và quay về trang đầu.
+
+Theo BR-GRP-20, danh sách đang mở tự cập nhật trong phạm vi lọc hiện tại; khi kết nối lại, hệ thống lấy lại dữ liệu.
+
+Trong Group Tasks, người dùng mở rộng thẻ task để xem subtask theo cùng bố cục của trang nhóm. Danh sách đang mở cập nhật tại chỗ khi thành viên thay đổi subtask.

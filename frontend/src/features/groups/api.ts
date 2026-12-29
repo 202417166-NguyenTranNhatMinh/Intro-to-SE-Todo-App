@@ -167,3 +167,10 @@ export function confirmAiDraft(groupId: string, tasks: AiConfirmTaskInput[]) {
     },
   );
 }
+export function fetchAssignedTasks(page: number, startDate: string, endDate: string, signal: AbortSignal) {
+  const query = new URLSearchParams({ page: String(page) });
+  if (startDate) query.set("startDate", startDate);
+  if (endDate) query.set("endDate", endDate);
+  return request<{ items: (GroupTask & { groupName: string })[]; pagination: { total: number } }>(
+    `/api/users/me/group-tasks?${query}`, { signal });
+}

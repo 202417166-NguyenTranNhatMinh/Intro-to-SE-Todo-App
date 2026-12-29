@@ -27,5 +27,7 @@
 | UC-023 | Bình luận trên task nhóm | [Group](group-feature/use-cases.md) |
 | UC-024 | Nhắc việc qua email *(Planned)* | [Group](group-feature/use-cases.md) |
 | UC-025 | Rời nhóm *(Planned)* | [Group](group-feature/use-cases.md) |
-| UC-026 | Xem các task nhóm được giao *(Planned)* | [Group](group-feature/use-cases.md) |
+| UC-026 | Xem các task nhóm được giao | [Group](group-feature/use-cases.md) |
 | UC-027 | Tạo task từ văn bản bằng AI *(Planned)* | [AI](ai-feature/use-cases.md) |
+| UC-028 | Đăng ký và đăng nhập bằng mật khẩu | [Auth](auth-feature/use-cases.md) |
+| UC-029 | Khôi phục mật khẩu | [Auth](auth-feature/use-cases.md) |
