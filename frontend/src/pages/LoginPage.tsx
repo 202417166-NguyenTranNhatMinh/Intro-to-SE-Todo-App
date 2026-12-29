@@ -1,35 +1,45 @@
 import { Navigate } from "react-router-dom";
+import { AuthPageLayout } from "../features/auth/components/AuthPageLayout";
 import { LoginForm } from "../features/auth/components/LoginForm";
 import { useAuth } from "../features/auth/hooks/useAuth";
 
 export function LoginPage() {
   const auth = useAuth();
 
+  if (auth.status === "authenticated") {
+    return <Navigate to="/personal" replace />;
+  }
+
   return (
-    <main className="login-page">
-      {auth.status === "loading" && (
-        <section className="login-card login-card--message" aria-live="polite">
-          <p>Loading your account...</p>
-        </section>
-      )}
-
-      {auth.status === "unauthenticated" && <LoginForm />}
-
-      {auth.status === "error" && (
-        <section className="login-card login-card--message" role="alert">
-          <h1>Could not load your account</h1>
-          <p>{auth.message}</p>
+    <AuthPageLayout
+      title="Welcome back"
+      description="Sign in to pick up where you left off."
+    >
+      {auth.status === "loading" ? (
+        <p className="auth-loading" role="status">
+          <span className="auth-spinner" aria-hidden="true" />
+          Checking your account...
+        </p>
+      ) : auth.status === "error" ? (
+        <div className="auth-form-content">
+          <div className="auth-alert auth-alert--error" role="alert">
+            <span className="auth-alert__icon" aria-hidden="true">!</span>
+            <div>
+              <strong>Could not check your account</strong>
+              <p>{auth.message}</p>
+            </div>
+          </div>
           <button
-            className="google-button"
+            className="auth-button auth-button--primary"
             type="button"
             onClick={() => void auth.refresh()}
           >
             Try again
           </button>
-        </section>
+        </div>
+      ) : (
+        <LoginForm />
       )}
-
-      {auth.status === "authenticated" && <Navigate to="/personal" replace />}
-    </main>
+    </AuthPageLayout>
   );
 }
