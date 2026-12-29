@@ -100,6 +100,73 @@ export async function inviteGroupMember(
   return result.data;
 }
 
+// ===== AI Task Suggestion API =====
+export interface AiDraftSubtask {
+  title: string;
+}
+
+export interface AiDraftTask {
+  title: string;
+  description: string | null;
+  deadline: string | null;
+  subtasks: AiDraftSubtask[];
+}
+
+export interface AiDraftResponse {
+  tasks: AiDraftTask[];
+}
+
+export interface AiConfirmTaskInput {
+  title: string;
+  description?: string | null;
+  deadline?: string | null;
+  assigneeId?: string | null;
+  subtasks: AiDraftSubtask[];
+}
+
+export function createAiTextDraft(groupId: string, text: string) {
+  return request<AiDraftResponse>(
+    `/api/groups/${encodeURIComponent(groupId)}/ai/draft/text`,
+    {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    },
+  );
+}
+
+export async function createAiFileDraft(
+  groupId: string,
+  file: File,
+): Promise<AiDraftResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(
+    `/api/groups/${encodeURIComponent(groupId)}/ai/draft/file`,
+    {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    },
+  );
+
+  if (response.status === 204) return { tasks: [] };
+  const body = (await response.json()) as ApiResponse<AiDraftResponse>;
+  if (!response.ok || body.data == null) {
+    throw new Error(body.message || `HTTP ${response.status}`);
+  }
+  return body.data;
+}
+
+export function confirmAiDraft(groupId: string, tasks: AiConfirmTaskInput[]) {
+  return request<unknown>(
+    `/api/groups/${encodeURIComponent(groupId)}/ai/confirm`,
+    {
+      method: "POST",
+      body: JSON.stringify({ tasks }),
+    },
+  );
+}
 export function fetchAssignedTasks(page: number, startDate: string, endDate: string, signal: AbortSignal) {
   const query = new URLSearchParams({ page: String(page) });
   if (startDate) query.set("startDate", startDate);
