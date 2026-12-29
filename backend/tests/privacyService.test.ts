@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { redactSensitiveInfo } from "../src/services/privacyService";
+import { redactSensitiveInfo } from "../src/services/ai/privacyService";
 
 // ==================================================
 // 1. EMAIL REDACTION

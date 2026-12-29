@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 
 import { pool } from "../src/config/db";
 import { AppError } from "../src/utils/AppError";
-import { confirmAiDraftForUser } from "../src/services/aiConfirmService";
+import { confirmAiDraftForUser } from "../src/services/ai/aiConfirmService";
 import { insertConfirmedAiDraft } from "../src/repo/aiConfirmRepo";
 
 // 1. TEST DATA

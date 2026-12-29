@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-import { AppError } from "../utils/AppError";
+import { AppError } from "../../utils/AppError";
 import { prepareAiSourceText } from "./inputValidationService";
 
 // ==================================================
@@ -34,7 +34,7 @@ const AI_TIMEOUT_MS = 30_000;
 // ==================================================
 
 function getAiConfig(): AiConfig {
-  const provider = process.env.AI_PROVIDER;
+  const provider = process.env.AI_PROVIDER?.trim() || "gemini";
   const apiKey = process.env.AI_API_KEY?.trim();
   const model = process.env.AI_MODEL?.trim();
 
@@ -315,10 +315,12 @@ async function requestLlm(
  */
 export async function generateRawAiDraft(
   sourceText: string,
+  beforeRequest?: () => void,
 ): Promise<unknown> {
   const safeDocument = prepareAiSourceText(sourceText);
 
   const config = getAiConfig();
 
+  beforeRequest?.();
   return requestLlm(safeDocument, config);
 }

@@ -19,7 +19,7 @@ GET /api/auth/me đọc session. POST /api/auth/logout xóa cookie. Xem [SDD](de
 - [OpenAPI](openapi/openapi.yaml) · [ERD](design/erd.md).
 
 ## UC-029
-- POST /api/auth/forgot-password nhận email, trả 202 data.accepted=true cho email hợp lệ khi dịch vụ hoạt động. Tài khoản mật khẩu nhận link reset, tài khoản Google nhận hướng dẫn đăng nhập, email chưa đăng ký không nhận thư. Lỗi dịch vụ 503.
+- POST /api/auth/forgot-password nhận email hợp lệ trong hạn mức, trả 202 data.accepted=true trước khi tra cứu và gửi thư. Lỗi gửi thư được ghi nhận ở server. Phản hồi chỉ xác nhận tiếp nhận yêu cầu. Email sai định dạng trả 400, vượt hạn mức trả 429.
 - POST /api/auth/reset-password nhận token (64 ký tự hex thường) và password theo BR-AUTH-01. Trả 400 nếu sai hoặc hết hạn, 200 data.reset=true nếu thành công. Link dùng một lần trong 15 phút.
 
 **UC-029:** Màn hình xác nhận dùng chung. Email Google nhận hướng dẫn về /login và chọn Continue with Google, không có token. Tài khoản mật khẩu nhận nút Reset password. Email chưa đăng ký không nhận thư.

@@ -85,7 +85,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 **Luồng thay thế**
 - 2a. Host chọn chính mình: hợp lệ.
-- 1a. *(Planned)* Host tạo nhiều task cùng lúc từ biên bản hoặc văn bản phân việc: xem UC-027.
+- 1a. Host tạo nhiều task cùng lúc từ biên bản hoặc văn bản phân việc: xem UC-027.
 
 **Ngoại lệ**
 - E1. Người không phải Host tạo task: từ chối (BR-GRP-02, BR-GRP-04).

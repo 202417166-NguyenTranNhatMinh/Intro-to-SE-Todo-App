@@ -2,8 +2,8 @@ import { Response } from "express";
 import jwt from "jsonwebtoken";
 import { groupIdParamsSchema } from "../contracts/groupTask";
 import { AuthenticatedRequest } from "../middlewares/requireAuth";
-import { subscribeToAssignedTasks, subscribeToGroup } from "../services/groupEventService";
-import { requireGroupAccess } from "../services/groupTaskService";
+import { subscribeToAssignedTasks, subscribeToGroup } from "../services/groups/groupEventService";
+import { requireGroupAccess } from "../services/groups/groupTaskService";
 import { validate } from "../utils/validate";
 
 export async function streamGroupEvents(req: AuthenticatedRequest, res: Response) {

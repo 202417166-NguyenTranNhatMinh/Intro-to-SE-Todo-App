@@ -98,9 +98,9 @@ Người dùng bấm "Đăng xuất"; hệ thống xóa cookie phiên trên thi�
 
 ## UC-029: Khôi phục mật khẩu
 
-**Liên quan:** US-38 · BR-AUTH-07, BR-AUTH-04
+**Liên quan:** US-38 · BR-AUTH-08, BR-AUTH-07, BR-AUTH-04
 
-1. Người dùng chọn Forgot password và nhập email. Chỉ tài khoản mật khẩu nhận email có nút Reset password.
+1. Người dùng chọn Forgot password và nhập email. Hệ thống xác nhận tiếp nhận trước khi tra cứu tài khoản và xử lý gửi thư ở nền. Chỉ tài khoản mật khẩu nhận email có nút Reset password.
 2. Nút mở /reset-password?token=... với hai trường mật khẩu mới và xác nhận. Cancel quay về /login, giữ nguyên mật khẩu.
 3. Khi xác nhận khớp và token hợp lệ, hệ thống đổi mật khẩu, vô hiệu hóa link và chuyển về /login để đăng nhập lại. Link sai, hết hạn hoặc đã dùng bị từ chối.
 

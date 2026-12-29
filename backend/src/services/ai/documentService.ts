@@ -2,7 +2,7 @@ import path from "node:path";
 import * as mammoth from "mammoth";
 import TurndownService from "turndown";
 
-import { AppError } from "../utils/AppError";
+import { AppError } from "../../utils/AppError";
 
 // ==================================================
 // 1. TYPES

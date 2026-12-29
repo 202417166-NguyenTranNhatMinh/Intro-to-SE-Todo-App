@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent, FormEvent } from "react";
 import {
+  DraftLimitError,
   confirmAiDraft,
   createAiFileDraft,
   createAiTextDraft,
@@ -84,7 +85,7 @@ function validateFile(file: File): string | null {
   const lower = file.name.toLowerCase();
   const validExt = ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext));
   if (!validExt) return "Only PDF (.pdf) and Word (.docx) files are supported.";
-  if (file.size > MAX_UPLOAD_BYTES) return "File size must not exceed 20 MB.";
+  if (file.size > MAX_UPLOAD_BYTES) return "File size must not exceed 20 MiB.";
   return null;
 }
 
@@ -102,6 +103,14 @@ export function AiTaskSuggestionModal({
   const [promptText, setPromptText] = useState("");
 
   const [draftTasks, setDraftTasks] = useState<EditableAiTask[]>([]);
+  const [retryUntil, setRetryUntil] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  const secondsLeft = Math.max(0, Math.ceil((retryUntil - now) / 1000));
+  useEffect(() => {
+    if (!secondsLeft) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), 1000);
+    return () => window.clearTimeout(timer);
+  }, [secondsLeft, retryUntil]);
   const [generating, setGenerating] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
@@ -124,12 +133,15 @@ export function AiTaskSuggestionModal({
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    handlePickedFile(event.target.files?.[0] ?? null);
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    handlePickedFile(file);
     event.target.value = "";
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
+    if (generating) return;
     setIsDragging(false);
     handlePickedFile(event.dataTransfer.files?.[0] ?? null);
   }
@@ -147,6 +159,8 @@ export function AiTaskSuggestionModal({
       return;
     }
 
+    if (draftTasks.length && !window.confirm("Replace the current draft and its edits?")) return;
+    if (secondsLeft || generating) return;
     setGenerating(true);
     try {
       const response =
@@ -162,6 +176,12 @@ export function AiTaskSuggestionModal({
       setDraftTasks(mapDraftToEditable(response.tasks));
       setStep("review");
     } catch (reason) {
+      if (reason instanceof DraftLimitError) {
+        const start = Date.now();
+        setNow(start);
+        setRetryUntil(start + reason.seconds * 1000);
+        return;
+      }
       setError(reason instanceof Error ? reason.message : "Could not generate AI task suggestions.");
     } finally {
       setGenerating(false);
@@ -272,14 +292,23 @@ export function AiTaskSuggestionModal({
   }
 
   const busy = generating || confirming;
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current!;
+    node.showModal();
+    return () => node.close();
+  }, []);
 
   return (
-    <div className="pf-modal-backdrop">
+    <dialog aria-labelledby="ai-task-modal-title" className="pf-ai-dialog" ref={dialog} onCancel={event => {
+      // React also propagates the file input’s cancel event to the dialog.
+      if (event.target !== event.currentTarget) return;
+      event.preventDefault();
+      if (!busy) onClose();
+    }}>
       <div
         className={`pf-modal pf-ai-modal ${step === "review" ? "pf-ai-modal--wide" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ai-task-modal-title"
+
       >
         <header className="pf-modal__header">
           <div>
@@ -304,6 +333,7 @@ export function AiTaskSuggestionModal({
             <div className="pf-ai-tabs" role="tablist" aria-label="AI input mode">
               <button
                 type="button"
+                disabled={generating}
                 role="tab"
                 aria-selected={mode === "file"}
                 className={`pf-ai-tab ${mode === "file" ? "is-active" : ""}`}
@@ -316,6 +346,7 @@ export function AiTaskSuggestionModal({
               </button>
               <button
                 type="button"
+                disabled={generating}
                 role="tab"
                 aria-selected={mode === "text"}
                 className={`pf-ai-tab ${mode === "text" ? "is-active" : ""}`}
@@ -370,7 +401,7 @@ export function AiTaskSuggestionModal({
                     >
                       Choose PDF / DOCX file
                     </button>
-                    <small>Max file size: 20 MB · Supported: .pdf, .docx</small>
+                    <small>Max file size: 20 MiB · Supported: .pdf, .docx</small>
                   </div>
                 )}
               </div>
@@ -381,6 +412,7 @@ export function AiTaskSuggestionModal({
                   className="pf-form-input pf-ai-textarea"
                   rows={6}
                   placeholder="Example: Build the authentication module with login, registration, forgot password, and JWT refresh tokens by next Friday..."
+                  disabled={generating}
                   value={promptText}
                   onChange={(e) => setPromptText(e.target.value)}
                 />
@@ -393,17 +425,22 @@ export function AiTaskSuggestionModal({
               </p>
             )}
 
+            {secondsLeft > 0 && (
+              <p className="pf-ai-retry" role="timer">Try again in {secondsLeft} {secondsLeft === 1 ? "second" : "seconds"}.</p>
+            )}
             <footer className="group-task-form__footer">
+              {draftTasks.length > 0 && <button type="button" className="pf-btn-secondary" disabled={generating}
+                onClick={() => { setStep("review"); setError(""); }}>Resume draft</button>}
               <button type="button" className="pf-btn-secondary" onClick={onClose} disabled={generating}>
                 Cancel
               </button>
-              <button type="submit" className="pf-btn-primary" disabled={generating}>
+              <button type="submit" className="pf-btn-primary" disabled={generating || secondsLeft > 0}>
                 {generating ? "Analyzing with AI..." : "Generate Suggestions"}
               </button>
             </footer>
           </form>
         ) : (
-          <div className="pf-ai-modal__body">
+          <div className="pf-ai-modal__body" aria-busy={confirming}>
             <div className="pf-ai-review-toolbar">
               <p>
                 Review, edit, assign team members, or remove tasks before saving{" "}
@@ -414,7 +451,7 @@ export function AiTaskSuggestionModal({
               </button>
             </div>
 
-            <div className="pf-ai-task-list">
+            <div className="pf-ai-task-list" inert={confirming}>
               {draftTasks.length === 0 ? (
                 <div className="pf-ai-empty">
                   All draft tasks were removed. Click <strong>+ Add Task</strong> or go back to regenerate.
@@ -566,6 +603,6 @@ export function AiTaskSuggestionModal({
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

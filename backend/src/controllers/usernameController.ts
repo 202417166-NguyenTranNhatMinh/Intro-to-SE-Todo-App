@@ -4,7 +4,7 @@ import {
   chooseUsernameResponseSchema,
 } from "../contracts/auth";
 import { AuthenticatedRequest } from "../middlewares/requireAuth";
-import { checkUsername, chooseUsername, changeUsername } from "../services/usernameService";
+import { checkUsername, chooseUsername, changeUsername } from "../services/auth/usernameService";
 import { sendSuccess } from "../utils/response";
 
 export async function getUsernameAvailability(

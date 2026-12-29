@@ -6,7 +6,7 @@ import test from "node:test";
 import {
   prepareAiSourceText,
   validateAiInputText,
-} from "../src/services/inputValidationService";
+} from "../src/services/ai/inputValidationService";
 
 // ==================================================
 // 1. MISSING INPUT

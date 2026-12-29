@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { generateAiDraft } from "../src/services/aiDraftService";
+import { generateAiDraft } from "../src/services/ai/aiDraftService";
 
 // 1. MOCK HELPERS
 

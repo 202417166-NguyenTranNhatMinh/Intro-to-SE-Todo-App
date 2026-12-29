@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { resolveAiDeadline } from "../src/services/deadlineService";
+import { resolveAiDeadline } from "../src/services/ai/deadlineService";
 
 // 1. EXPLICIT DATES
 

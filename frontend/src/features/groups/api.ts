@@ -28,6 +28,7 @@ export interface GroupComment {
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { credentials: "include", ...options,
     headers: { "Content-Type": "application/json", ...options?.headers } });
+  checkDraftLimit(response);
   if (response.status === 204) return undefined as T;
   const body = await response.json() as ApiResponse<T>;
   if (!response.ok || body.data == null) throw new Error(body.message || `HTTP ${response.status}`);
@@ -150,6 +151,7 @@ export async function createAiFileDraft(
     },
   );
 
+  checkDraftLimit(response);
   if (response.status === 204) return { tasks: [] };
   const body = (await response.json()) as ApiResponse<AiDraftResponse>;
   if (!response.ok || body.data == null) {
@@ -173,4 +175,15 @@ export function fetchAssignedTasks(page: number, startDate: string, endDate: str
   if (endDate) query.set("endDate", endDate);
   return request<{ items: (GroupTask & { groupName: string })[]; pagination: { total: number } }>(
     `/api/users/me/group-tasks?${query}`, { signal });
+}
+
+export class DraftLimitError extends Error {
+  constructor(readonly seconds: number) {
+    super("Too many AI draft requests.");
+  }
+}
+
+function checkDraftLimit(response: Response) {
+  const seconds = Number(response.headers.get("Retry-After"));
+  if (response.status === 429 && seconds > 0) throw new DraftLimitError(seconds);
 }

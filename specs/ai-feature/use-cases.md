@@ -11,7 +11,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-027: Tạo task từ văn bản bằng AI
-**Trạng thái:** Planned
+**Trạng thái:** Đã triển khai
 **Liên quan:** US-32, US-33, US-34, US-35, US-36 · BR-AI-01 đến BR-AI-05, BR-AI-06, BR-AI-07, BR-AI-08, BR-GRP-02, BR-GRP-03, BR-GRP-05, BR-GRP-09, BR-TASK-07
 
 **Tác nhân:** Host
@@ -19,16 +19,16 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 **Điều kiện tiên quyết:** Người dùng đã đăng nhập và là Host của nhóm.
 
 **Luồng chính**
-1. Host bấm "Tạo task từ văn bản"; hệ thống mở khung nhập.
+1. Host bấm **AI Task Suggestion**; hệ thống mở khung nhập.
 2. Host dán văn bản (ví dụ biên bản họp) vào khung, hoặc chọn một tệp PDF hoặc DOCX. Mỗi lần dùng một nguồn.
-3. Host bấm "Tạo bản nháp".
+3. Host bấm **Generate Suggestions**.
 4. Hệ thống kiểm tra người dùng là Host của nhóm (BR-AI-01).
 5. Nếu là tệp: hệ thống kiểm tra định dạng rồi lấy nội dung văn bản.
 6. Hệ thống kiểm tra văn bản không rỗng.
 7. Hệ thống bảo vệ thông tin trong văn bản theo BR-AI-06 và tạo bản nháp từ nội dung đã xử lý.
 8. Bản nháp gồm tiêu đề, mô tả, deadline và subtask; AI không gợi ý người được giao.
 9. Hệ thống loại các mục không hợp lệ và xác định deadline theo BR-AI-05.
-10. Hệ thống mở popup chỉnh sửa hiển thị các task và subtask. Bản nháp chưa trở thành task đã lưu (BR-AI-07).
+10. Popup chuyển sang Review để hiển thị các task và subtask. Bản nháp chưa trở thành task đã lưu (BR-AI-07).
 11. Host chỉnh sửa tùy ý: sửa tiêu đề, mô tả, deadline; thêm hoặc xóa task và subtask; có thể chọn người được giao từ danh sách thành viên đã chấp nhận lời mời (BR-GRP-09).
 12. Host bấm "Chốt".
 13. Hệ thống kiểm tra lại quyền và các thông tin trong bản nháp theo BR-AI-08.
@@ -44,7 +44,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 - E2. Tệp không phải PDF hoặc DOCX: từ chối.
 - E3. Không lấy được văn bản (PDF dạng ảnh scan, tệp rỗng, hỏng hoặc có mật khẩu): báo lỗi rõ ràng.
 - E4. Văn bản rỗng: từ chối.
-- E5. AI lỗi hoặc trả kết quả không đọc được: báo lỗi, không mở popup, không lưu gì.
+- E5. AI lỗi hoặc trả kết quả không đọc được: báo lỗi, giữ popup ở bước nhập, không chuyển sang Review và không lưu gì.
 - E6. Lúc chốt có task tiêu đề rỗng, người được giao không thuộc nhóm, hoặc người gọi không phải Host: từ chối toàn bộ, không tạo task nào.
 - E7. Lỗi hệ thống khi tạo: không có task nào được tạo.
 

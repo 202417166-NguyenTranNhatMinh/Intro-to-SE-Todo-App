@@ -1,3 +1,4 @@
+import { TeamTaskFilters } from "../features/groups/components/TeamTaskFilters";
 import { DeadlineFields } from "../features/tasks/components/DeadlineFields";
 import { PencilIcon, TrashIcon } from "../components/icons/SubtaskActionIcons";
 import { ClockIcon, CornerDownRightIcon } from "../components/icons/TaskMetaIcons";
@@ -357,10 +358,10 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
           <article className="pf-stat-card"><div className="pf-stat-card__top"><span className="pf-stat-card__label">Overdue Attention</span><span className="pf-stat-card__icon team-stats-grid__warning">!</span></div><div className="pf-stat-card__value-row"><span className="pf-stat-card__value">{currentGroup.stats.overdue}</span></div><p className="pf-stat-card__footnote">Prioritize overdue tasks first</p></article>
         </section>}
         <div className="team-list-toolbar"><div className="team-tabs"><button type="button" className="active">Tasks</button></div>
-          <div className="team-list-controls">
-            <label>Member: <select value={assignee} onChange={(event) => { setAssignee(event.target.value); setPage(1); }}><option value="all">All members</option><option value="unassigned">Unassigned</option>{members.map((member) => <option value={member.id} key={member.id}>@{member.username}</option>)}</select></label>
-            <label>Status: <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}><option value="all">All statuses</option><option value="TODO">Todo</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select></label>
-          </div></div>
+          <TeamTaskFilters members={members} assignee={assignee} status={status}
+            onMember={value => { setAssignee(value); setPage(1); }}
+            onStatus={value => { setStatus(value); setPage(1); }} />
+        </div>
         {error && <p role="alert">{error}</p>}
         {loading && hasTaskData && <p className="group-task-updating" role="status">Updating tasks...</p>}
         {!hasTaskData ? (loading && <p className="group-task-empty">Loading tasks...</p>) : <fieldset className="group-task-results" disabled={loading} aria-busy={loading}>
@@ -413,7 +414,7 @@ export function GroupTasksPage({ user, onSignOut }: { user?: AuthUser; onSignOut
     )}
     {dialog && <GroupTaskDialog task={dialog === "create" ? null : dialog} members={members} onClose={() => setDialog(null)} onSave={async (input) => { if (dialog === "create") await createGroupTask(teamId, input); else await updateGroupTask(teamId, dialog.id, input); refresh(); }} />}
     {aiModalOpen && host && (
-      <AiTaskSuggestionModal
+      <AiTaskSuggestionModal key={teamId}
         groupId={teamId}
         members={members}
         onClose={() => setAiModalOpen(false)}

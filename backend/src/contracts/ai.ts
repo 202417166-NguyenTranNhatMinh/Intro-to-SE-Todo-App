@@ -102,7 +102,7 @@ export const aiConfirmTaskSchema = z
 
 export const confirmAiDraftSchema = z
   .object({
-    tasks: z.array(aiConfirmTaskSchema),
+    tasks: z.array(aiConfirmTaskSchema).min(1),
   })
   .strict();
 

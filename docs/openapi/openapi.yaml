@@ -7,6 +7,98 @@ info:
 servers:
 - url: http://localhost:4000
 paths:
+  /api/groups/{groupId}/ai/draft/text:
+    post:
+      summary: Host only AI draft/text
+      security: [{sessionCookie: []}]
+      parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [text]
+              properties:
+                text: {type: string, minLength: 1}
+      responses:
+        "200": {description: Draft in data.tasks without persistence}
+        "400": {description: Invalid input}
+        "401": {description: Authentication required}
+        "403": {description: Host and username required}
+        "404": {description: Group not found}
+        '429':
+          description: Host draft bucket empty
+          headers:
+            Retry-After:
+              schema: {type: integer, minimum: 1, maximum: 20}
+              description: Seconds until next token
+        default: {description: Request failed}
+  /api/groups/{groupId}/ai/draft/file:
+    post:
+      summary: Host only AI draft/file
+      security: [{sessionCookie: []}]
+      parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [file]
+              properties:
+                file: {type: string, format: binary, description: PDF or DOCX up to 20 MiB}
+      responses:
+        "200": {description: Draft in data.tasks without persistence}
+        "400": {description: Invalid input}
+        "401": {description: Authentication required}
+        "403": {description: Host and username required}
+        "404": {description: Group not found}
+        '429':
+          description: Host draft bucket empty
+          headers:
+            Retry-After:
+              schema: {type: integer, minimum: 1, maximum: 20}
+              description: Seconds until next token
+        default: {description: Request failed}
+  /api/groups/{groupId}/ai/confirm:
+    post:
+      summary: Host only AI confirm
+      security: [{sessionCookie: []}]
+      parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tasks]
+              properties:
+                tasks:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [title]
+                    properties:
+                      title: {type: string, minLength: 1}
+                      description: {type: string, nullable: true}
+                      deadline: {type: string, format: date-time, nullable: true}
+                      assigneeId: {type: string, format: uuid, nullable: true}
+                      subtasks: {type: array, items: {type: object, required: [title], properties: {title: {type: string, minLength: 1}}}}
+      responses:
+        "201": {description: Committed taskIds and task and subtask counts}
+        "400": {description: Invalid input}
+        "401": {description: Authentication required}
+        "403": {description: Host and username required}
+        "404": {description: Group not found}
+        default: {description: Request failed}
   /api/auth/forgot-password:
     post:
       summary: Request a single-use password reset link
@@ -21,10 +113,9 @@ paths:
               properties:
                 email: {type: string, format: email, maxLength: 254}
       responses:
-        '202': {description: Request accepted. Google accounts receive sign-in guidance. Only password accounts receive reset links.}
+        '202': {description: Accepted for background processing. Delivery is not guaranteed.}
         '400': {description: Invalid email}
         '429': {description: Too many attempts}
-        '503': {description: Email service unavailable}
   /api/auth/reset-password:
     post:
       summary: Consume a single-use reset link within 15 minutes

@@ -2,15 +2,15 @@ import {
   chooseUsernameRequestSchema,
   changeUsernameRequestSchema,
   usernameAvailabilityQuerySchema,
-} from "../contracts/auth";
+} from "../../contracts/auth";
 import {
   findUserById,
   isUsernameAvailable,
   setUsernameOnce,
   updateUsername,
-} from "../repo/userRepo";
-import { AppError } from "../utils/AppError";
-import { validate } from "../utils/validate";
+} from "../../repo/userRepo";
+import { AppError } from "../../utils/AppError";
+import { validate } from "../../utils/validate";
 
 export async function checkUsername(query: unknown) {
   const { username } = validate(usernameAvailabilityQuerySchema, query);

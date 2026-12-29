@@ -5,7 +5,7 @@ import test from "node:test";
 
 import {
   normalizeRawAiDraft,
-} from "../src/services/aiOutputValidationService";
+} from "../src/services/ai/aiOutputValidationService";
 
 // 1. VALID TASK DRAFT
 

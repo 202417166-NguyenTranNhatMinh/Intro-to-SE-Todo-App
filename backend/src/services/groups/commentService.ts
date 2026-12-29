@@ -1,6 +1,6 @@
-import { AppError } from "../utils/AppError";
-import { groupTaskExists } from "../repo/groupSubtaskRepo";
-import * as comments from "../repo/commentRepo";
+import { AppError } from "../../utils/AppError";
+import { groupTaskExists } from "../../repo/groupSubtaskRepo";
+import * as comments from "../../repo/commentRepo";
 import { requireGroupAccess } from "./groupTaskService";
 
 async function requireTaskAccess(userId: string, groupId: string, taskId: string) {
