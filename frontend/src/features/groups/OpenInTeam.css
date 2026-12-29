@@ -1,0 +1,21 @@
+.open-in-team {
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: light-dark(#eff6ff, #253349);
+  color: light-dark(#1d4ed8, #83baff);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.open-in-team:hover {
+  background: light-dark(#dbeafe, #203860);
+}

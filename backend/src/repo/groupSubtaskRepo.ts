@@ -23,7 +23,7 @@ export async function selectSubtask(groupId: string, taskId: string, subtaskId: 
 
 export async function insertSubtask(groupId: string, taskId: string, title: string) {
   const result = await pool.query(
-    `INSERT INTO subtasks (task_id, title) SELECT id, $3 FROM tasks WHERE id = $1 AND group_id = $2 RETURNING id, title, status`,
+    `INSERT INTO subtasks (task_id, title) SELECT id, $3 FROM tasks WHERE id = $1 AND group_id = $2 RETURNING id, title, status, (SELECT assignee_id FROM tasks WHERE id = $1) AS "assigneeId"`,
     [taskId, groupId, title],
   );
   return result.rows[0] ?? null;
@@ -32,7 +32,7 @@ export async function insertSubtask(groupId: string, taskId: string, title: stri
 export async function updateSubtaskRecord(groupId: string, taskId: string, subtaskId: string, data: z.infer<typeof groupSubtaskUpdateSchema>) {
   const result = await pool.query(
     `UPDATE subtasks s SET title = COALESCE($4, s.title), status = COALESCE($5::task_status, s.status), updated_at = NOW()
-     FROM tasks t WHERE s.id = $1 AND s.task_id = $2 AND t.id = s.task_id AND t.group_id = $3 RETURNING s.id, s.title, s.status`,
+     FROM tasks t WHERE s.id = $1 AND s.task_id = $2 AND t.id = s.task_id AND t.group_id = $3 RETURNING s.id, s.title, s.status, t.assignee_id AS "assigneeId"`,
     [subtaskId, taskId, groupId, data.title ?? null, data.status ?? null],
   );
   return result.rows[0] ?? null;
@@ -40,8 +40,8 @@ export async function updateSubtaskRecord(groupId: string, taskId: string, subta
 
 export async function deleteSubtaskRecord(groupId: string, taskId: string, subtaskId: string) {
   const result = await pool.query(
-    `DELETE FROM subtasks s USING tasks t WHERE s.id = $1 AND s.task_id = $2 AND t.id = s.task_id AND t.group_id = $3`,
+    `DELETE FROM subtasks s USING tasks t WHERE s.id = $1 AND s.task_id = $2 AND t.id = s.task_id AND t.group_id = $3 RETURNING t.assignee_id AS "assigneeId"`,
     [subtaskId, taskId, groupId],
   );
-  return !!result.rowCount;
+  return result.rows[0] ?? null;
 }

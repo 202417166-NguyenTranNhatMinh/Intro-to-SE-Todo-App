@@ -19,4 +19,4 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở [use-cases.md](use-cases.m
 - **US-28** Là Host hoặc Worker, tôi muốn bình luận trên bất kỳ task nào của nhóm để trao đổi. *(UC-023)*
 - **US-29** Là Host, tôi muốn gửi email nhắc người được giao về task. *(UC-024; Planned)*
 - **US-30** Là thành viên, tôi muốn rời nhóm. *(UC-025; Planned)*
-- **US-31** Là thành viên nhóm, tôi muốn xem tại một nơi các task nhóm được giao cho mình và đi tới nhóm chứa từng task, để theo dõi công việc ở nhiều nhóm. *(UC-026; Planned)*
+- **US-31** Là thành viên nhóm, tôi muốn xem tại một nơi các task nhóm được giao cho mình và đi tới nhóm chứa từng task, để theo dõi công việc ở nhiều nhóm. *(UC-026)*

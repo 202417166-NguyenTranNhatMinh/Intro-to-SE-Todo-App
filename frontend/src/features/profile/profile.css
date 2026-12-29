@@ -1,7 +1,7 @@
 .pf-profile-page {
   min-height: 100vh;
-  background: #eef2f7;
-  color: #111827;
+  background: light-dark(#eef2f7, #0f172a);
+  color: light-dark(#111827, #f1f5f9);
   padding: 28px 24px 56px;
 }
 
@@ -26,7 +26,7 @@
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: #111827;
+  color: light-dark(#111827, #f1f5f9);
   font-weight: 700;
   font-size: 18px;
   letter-spacing: -0.3px;
@@ -36,8 +36,8 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #e8efff;
-  color: #2563eb;
+  background: light-dark(#e8efff, #203860);
+  color: light-dark(#2563eb, #83baff);
   display: grid;
   place-items: center;
 }
@@ -48,9 +48,9 @@
   gap: 6px;
   padding: 8px 14px;
   border-radius: 10px;
-  border: 1px solid #dde3ea;
-  background: #ffffff;
-  color: #334155;
+  border: 1px solid light-dark(#dde3ea, #394963);
+  background: light-dark(#ffffff, #182337);
+  color: light-dark(#334155, #cbd5e1);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -58,8 +58,8 @@
 }
 
 .pf-profile-back-link:hover {
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: light-dark(#cbd5e1, #394963);
+  background: light-dark(#f8fafc, #0f172a);
 }
 
 /* Page header */
@@ -77,7 +77,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #2563eb;
+  color: light-dark(#2563eb, #83baff);
 }
 
 .pf-profile-header h1 {
@@ -86,13 +86,13 @@
   line-height: 1.2;
   letter-spacing: -0.7px;
   font-weight: 700;
-  color: #0f172a;
+  color: light-dark(#0f172a, #f1f5f9);
 }
 
 .pf-profile-subtitle {
   margin: 0;
   font-size: 15px;
-  color: #64748b;
+  color: light-dark(#64748b, #cbd5e1);
 }
 
 .pf-profile-mode-pill {
@@ -101,9 +101,9 @@
   gap: 8px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  color: #c2410c;
+  background: light-dark(#fff7ed, #42341f);
+  border: 1px solid light-dark(#fed7aa, #475c80);
+  color: light-dark(#c2410c, #fca5a5);
   font-size: 12px;
   font-weight: 600;
 }
@@ -117,8 +117,8 @@
 
 /* Cards */
 .pf-profile-card {
-  background: #ffffff;
-  border: 1px solid #e5e9ef;
+  background: light-dark(#ffffff, #182337);
+  border: 1px solid light-dark(#e5e9ef, #394963);
   border-radius: 18px;
   padding: 28px;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
@@ -128,13 +128,13 @@
   margin: 0 0 4px;
   font-size: 18px;
   font-weight: 600;
-  color: #0f172a;
+  color: light-dark(#0f172a, #f1f5f9);
 }
 
 .pf-profile-card-desc {
   margin: 0 0 22px;
   font-size: 14px;
-  color: #64748b;
+  color: light-dark(#64748b, #cbd5e1);
 }
 
 /* Summary card */
@@ -157,15 +157,15 @@
   height: 84px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #e8efff;
-  background: #f8fafc;
+  border: 3px solid light-dark(#e8efff, #394963);
+  background: light-dark(#f8fafc, #0f172a);
 }
 
 .pf-profile-avatar--fallback {
   display: grid;
   place-items: center;
-  background: #e8efff;
-  color: #2563eb;
+  background: light-dark(#e8efff, #203860);
+  color: light-dark(#2563eb, #83baff);
   font-size: 32px;
   font-weight: 700;
 }
@@ -178,7 +178,7 @@
   height: 16px;
   border-radius: 50%;
   background: #10b981;
-  border: 3px solid #ffffff;
+  border: 3px solid light-dark(#ffffff, #394963);
 }
 
 .pf-profile-summary-info {
@@ -190,13 +190,13 @@
   margin: 0 0 4px;
   font-size: 22px;
   font-weight: 700;
-  color: #0f172a;
+  color: light-dark(#0f172a, #f1f5f9);
 }
 
 .pf-profile-summary-email {
   margin: 0 0 10px;
   font-size: 14px;
-  color: #64748b;
+  color: light-dark(#64748b, #cbd5e1);
   overflow-wrap: anywhere;
 }
 
@@ -215,13 +215,13 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: light-dark(#eff6ff, #253349);
+  color: light-dark(#1d4ed8, #83baff);
 }
 
 .pf-profile-badge--muted {
-  background: #f1f5f9;
-  color: #475569;
+  background: light-dark(#f1f5f9, #253349);
+  color: light-dark(#475569, #cbd5e1);
 }
 
 /* Alerts */
@@ -237,15 +237,15 @@
 }
 
 .pf-profile-alert--success {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
+  background: light-dark(#ecfdf5, #253349);
+  border: 1px solid light-dark(#a7f3d0, #475c80);
+  color: light-dark(#065f46, #6ee7b7);
 }
 
 .pf-profile-alert--error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
+  background: light-dark(#fef2f2, #253349);
+  border: 1px solid light-dark(#fecaca, #475c80);
+  color: light-dark(#b91c1c, #fca5a5);
 }
 
 /* Form */
@@ -277,13 +277,13 @@
   justify-content: space-between;
   font-size: 14px;
   font-weight: 600;
-  color: #334155;
+  color: light-dark(#334155, #cbd5e1);
 }
 
 .pf-profile-label-tag {
   font-size: 12px;
   font-weight: 500;
-  color: #94a3b8;
+  color: light-dark(#94a3b8, #a0aec0);
 }
 
 .pf-profile-input-row {
@@ -296,10 +296,10 @@
   width: 100%;
   height: 44px;
   padding: 0 14px;
-  border: 1px solid #d5dde7;
+  border: 1px solid light-dark(#d5dde7, #394963);
   border-radius: 12px;
-  background: #ffffff;
-  color: #0f172a;
+  background: light-dark(#ffffff, #182337);
+  color: light-dark(#0f172a, #f1f5f9);
   font-size: 14px;
   font-family: inherit;
   transition: border-color 150ms ease, box-shadow 150ms ease;
@@ -313,8 +313,8 @@
 
 .pf-profile-input:disabled,
 .pf-profile-input[readonly] {
-  background: #f8fafc;
-  color: #64748b;
+  background: light-dark(#f8fafc, #0f172a);
+  color: light-dark(#64748b, #cbd5e1);
   cursor: not-allowed;
 }
 
@@ -325,14 +325,14 @@
 .pf-profile-hint {
   margin: 0;
   font-size: 12.5px;
-  color: #64748b;
+  color: light-dark(#64748b, #cbd5e1);
 }
 
 .pf-profile-error {
   margin: 0;
   font-size: 12.5px;
   font-weight: 500;
-  color: #dc2626;
+  color: light-dark(#dc2626, #fca5a5);
 }
 
 /* Buttons */
@@ -342,7 +342,7 @@
   justify-content: flex-end;
   gap: 12px;
   padding-top: 8px;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid light-dark(#eef2f6, #394963);
 }
 
 .pf-profile-btn {
@@ -375,25 +375,25 @@
 }
 
 .pf-profile-btn--secondary {
-  background: #ffffff;
-  border-color: #d5dde7;
-  color: #334155;
+  background: light-dark(#ffffff, #182337);
+  border-color: light-dark(#d5dde7, #394963);
+  color: light-dark(#334155, #cbd5e1);
 }
 
 .pf-profile-btn--secondary:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: light-dark(#f8fafc, #0f172a);
+  border-color: light-dark(#cbd5e1, #394963);
 }
 
 .pf-profile-btn--danger {
-  background: #ffffff;
-  border-color: #fecaca;
-  color: #dc2626;
+  background: light-dark(#ffffff, #182337);
+  border-color: light-dark(#fecaca, #475c80);
+  color: light-dark(#dc2626, #fca5a5);
 }
 
 .pf-profile-btn--danger:hover:not(:disabled) {
-  background: #fef2f2;
-  border-color: #fca5a5;
+  background: light-dark(#fef2f2, #253349);
+  border-color: light-dark(#fca5a5, #475c80);
 }
 
 /* Session card */
@@ -409,21 +409,21 @@
   margin: 0 0 4px;
   font-size: 17px;
   font-weight: 600;
-  color: #0f172a;
+  color: light-dark(#0f172a, #f1f5f9);
 }
 
 .pf-profile-session-info p {
   margin: 0;
   font-size: 14px;
-  color: #64748b;
+  color: light-dark(#64748b, #cbd5e1);
 }
 
 /* Loading & Empty states */
 .pf-profile-state-card {
   width: min(540px, 100%);
   margin: 64px auto 0;
-  background: #ffffff;
-  border: 1px solid #e5e9ef;
+  background: light-dark(#ffffff, #182337);
+  border: 1px solid light-dark(#e5e9ef, #394963);
   border-radius: 20px;
   padding: 40px 32px;
   text-align: center;
@@ -433,14 +433,14 @@
 .pf-profile-state-card h1 {
   margin: 0 0 10px;
   font-size: 24px;
-  color: #0f172a;
+  color: light-dark(#0f172a, #f1f5f9);
 }
 
 .pf-profile-state-card p {
   margin: 0 0 24px;
   font-size: 14.5px;
   line-height: 1.55;
-  color: #64748b;
+  color: light-dark(#64748b, #cbd5e1);
 }
 
 .pf-profile-state-actions {
@@ -454,7 +454,7 @@
 .pf-profile-skeleton {
   height: 18px;
   border-radius: 8px;
-  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 50%, #eef2f7 75%);
+  background: linear-gradient(90deg, light-dark(#eef2f7, #0f172a) 25%, light-dark(#e2e8f0, #253349) 50%, light-dark(#eef2f7, #0f172a) 75%);
   background-size: 200% 100%;
   animation: pf-shimmer 1.3s infinite linear;
 }

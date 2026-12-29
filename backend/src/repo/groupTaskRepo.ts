@@ -366,8 +366,11 @@ export async function updateGroupTaskFields(
   groupId: string,
   taskId: string,
   data: UpdateGroupTaskRequest,
-): Promise<GroupTaskResponse | null> {
+) {
   return transaction(async (client) => {
+    const before = await client.query<{ assignee_id: string | null }>(
+      "SELECT assignee_id FROM tasks WHERE id = $1 AND group_id = $2 FOR UPDATE", [taskId, groupId]);
+    if (!before.rowCount) return null;
     const fields: string[] = [];
     const values: unknown[] = [];
 
@@ -409,7 +412,7 @@ export async function updateGroupTaskFields(
       return null;
     }
 
-    return getTask(client, groupId, taskId);
+    return { task: await getTask(client, groupId, taskId), previousAssignee: before.rows[0].assignee_id };
   });
 }
 
@@ -453,15 +456,34 @@ export async function updateGroupTaskStatus(
 export async function removeGroupTask(
   groupId: string,
   taskId: string,
-): Promise<boolean> {
-  const result = await pool.query(
+) {
+  const result = await pool.query<{ assignee_id: string | null }>(
     `
     DELETE FROM tasks
     WHERE id = $1
-      AND group_id = $2
+      AND group_id = $2 RETURNING assignee_id
     `,
     [taskId, groupId],
   );
 
-  return !!result.rowCount;
+  return result.rows[0];
+}
+
+export async function selectAssignedTasks(userId: string, query: import("../contracts/groupTask").AssignedQuery) {
+  const filter = `JOIN groups g ON g.id = t.group_id
+    WHERE t.assignee_id = $1 AND (g.host_id = $1 OR EXISTS (
+      SELECT 1 FROM group_members m WHERE m.group_id = g.id AND m.user_id = $1))
+    AND ($2::date IS NULL OR t.due_at >= ($2::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
+    AND ($3::date IS NULL OR t.due_at < (($3::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))`;
+  const args = [userId, query.startDate ?? null, query.endDate ?? null];
+  const count = await pool.query(`SELECT count(*)::int AS total FROM tasks t ${filter}`, args);
+  const rows = await pool.query<DbGroupTask & { groupName: string }>(
+    `SELECT assigned.*, g.name AS "groupName" FROM (
+       ${selection} ${filter}
+       ORDER BY t.due_at NULLS LAST, t.created_at, t.id LIMIT 20 OFFSET $4
+     ) assigned JOIN groups g ON g.id = assigned."groupId"
+     ORDER BY assigned.deadline NULLS LAST, assigned."createdAt", assigned.id`,
+    [...args, (query.page - 1) * 20]);
+  return { items: rows.rows.map(row => ({ ...mapTask(row), groupName: row.groupName })),
+    pagination: { page: query.page, limit: 20, total: count.rows[0].total as number } };
 }

@@ -192,20 +192,13 @@ export function AppShell({
             <p className="pf-nav-label">General</p>
             <ul className="pf-nav-list">
               <li>
-                <button
-                  type="button"
-                  className="pf-nav-item"
-                  onClick={() =>
-                    setShellNotice(
-                      "Workspace preferences are saved automatically per view.",
-                    )
-                  }
-                >
+                <NavLink to="/settings" className={({ isActive }) =>
+                  `pf-nav-item ${isActive ? "pf-nav-item--active" : ""}`}>
                   <span className="pf-nav-item__left">
                     <SettingsIcon />
                     <span className="pf-nav-item__text">Settings</span>
                   </span>
-                </button>
+                </NavLink>
               </li>
               <li>
                 <button

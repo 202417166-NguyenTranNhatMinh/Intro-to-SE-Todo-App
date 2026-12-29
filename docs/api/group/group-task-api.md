@@ -60,3 +60,13 @@ Bình luận dùng cùng stream, xem [comment-api.md](comment-api.md). Việc gh
 ## Migration
 
 Chạy `npm run db:migrate` trong `backend/`. Migration `009_group_task_importance.sql` chuyển `importance` của task nhóm hiện có về `NULL`, bảo toàn giá trị của task cá nhân và thêm constraint cho hai phạm vi. Không sửa các migration đã áp dụng.
+
+## Task nhóm được giao cho tôi
+
+`GET /api/users/me/group-tasks` lấy task gốc của các nhóm người dùng hiện tại còn tham gia và được giao, kể cả Done. Yêu cầu session và username. Query tùy chọn: `page` (mặc định 1), `startDate`, `endDate` (YYYY-MM-DD, tính cả hai ngày theo UTC+7). Khoảng ngược hoặc ngày sai trả 400. Response data gồm `items` (task nhóm kèm `groupName`) và `pagination: {page, limit, total}`. Mỗi trang 20 task, xếp theo deadline, thời điểm tạo, rồi ID. Task không deadline ở cuối khi không lọc ngày.
+
+`GET /api/users/me/group-tasks/events` mở SSE theo tài khoản trong session, yêu cầu username. Sự kiện `assigned-tasks.changed` chứa `{}`. Sau khi ghi task thành công, backend thông báo người được giao liên quan, gồm cả hai tài khoản khi giao lại. Client tải lại trang và khoảng ngày hiện tại ở nền khi nhận tín hiệu hoặc mở lại kết nối. Stream dùng chung quy tắc heartbeat, hết hạn và giới hạn một backend instance như stream nhóm.
+
+POST, PATCH và DELETE subtask thành công cũng phát `assigned-tasks.changed` tới người được giao task cha (nếu có). Group Tasks tải lại trang hiện tại ở nền, giữ các thẻ đang mở rộng.
+
+Group Tasks tự tính lại hạn tại deadline gần nhất theo [đồng hồ deadline](../../design/deadline-clock.md), giữ bộ lọc và trang hiện tại.

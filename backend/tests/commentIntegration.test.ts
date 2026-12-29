@@ -59,6 +59,19 @@ test("group comments enforce membership and persist in chronological order", {
     });
     const eventsUrl = `http://127.0.0.1:${address.port}/api/groups/${group}/events`;
     const cookie = (id: string) => `session=${jwt.sign({}, env.jwtSecret, { subject: id, expiresIn: "1h" })}`;
+    const assignedUrl = `http://127.0.0.1:${address.port}/api/users/me/group-tasks`;
+    const assigned = (user: string, query: string) => fetch(assignedUrl + query, { headers: { Cookie: cookie(user) } });
+    await client.query(`INSERT INTO tasks (group_id, assignee_id, title, importance, due_at)
+      SELECT $1, $2, 'Assigned ' || i, NULL, '2026-12-01 23:40+07'::timestamptz + i * interval '1 minute'
+      FROM generate_series(0,20) i`, [group, worker]);
+    const day = "?startDate=2026-12-01&endDate=2026-12-01";
+    const firstDay = (await (await assigned(worker, day)).json()).data;
+    assert.equal(firstDay.pagination.total, 20);
+    assert.equal(firstDay.items[0].title, "Assigned 0");
+    assert.equal(firstDay.items[19].title, "Assigned 19");
+    assert.equal((await (await assigned(worker, "?page=2")).json()).data.items[0].title, "Assigned 20");
+    assert.equal((await (await assigned(host, "")).json()).data.pagination.total, 0);
+    assert.equal((await assigned(worker, "?startDate=2026-12-02&endDate=2026-12-01")).status, 400);
     assert.equal((await fetch(eventsUrl)).status, 401);
     assert.equal((await fetch(eventsUrl, { headers: { Cookie: cookie(outsider) } })).status, 404);
     const events = await fetch(eventsUrl, { headers: { Cookie: cookie(worker) }, signal: abort.signal });
@@ -98,6 +111,50 @@ test("group comments enforce membership and persist in chronological order", {
     });
     assert.equal(subtaskResponse.status, 201);
     await nextEvent("task.changed");
+    const personalUrl = assignedUrl + "/events";
+    assert.equal((await fetch(personalUrl)).status, 401);
+    async function listen(user: string) {
+      const response = await fetch(personalUrl, { headers: { Cookie: cookie(user) }, signal: abort.signal });
+      assert.equal(response.status, 200);
+      const reader = response.body!.getReader();
+      return async () => {
+        let text = "";
+        while (!text.includes("event: assigned-tasks.changed")) {
+          const next = await reader.read();
+          assert.ok(!next.done);
+          text += new TextDecoder().decode(next.value);
+        }
+      };
+    }
+    const workerEvent = await listen(worker);
+    const hostEvent = await listen(host);
+    const patch = (body: object) => fetch(url.replace(/\/comments$/, ""), {
+      method: "PATCH", headers: { Cookie: cookie(host), "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    assert.equal((await patch({ assigneeId: worker })).status, 200);
+    await workerEvent();
+    assert.equal((await patch({ deadline: "2027-02-01T09:00:00+07:00" })).status, 200);
+    await workerEvent();
+    assert.equal((await patch({ assigneeId: host })).status, 200);
+    await Promise.all([workerEvent(), hostEvent()]);
+    const subtasksUrl = url.replace(/\/comments$/, "/subtasks");
+    async function changeSubtask(method: string, path: string, data?: object) {
+      const response = await fetch(subtasksUrl + path, {
+        method, headers: { Cookie: cookie(worker), "Content-Type": "application/json" },
+        body: data && JSON.stringify(data),
+      });
+      assert.equal(response.status, method === "POST" ? 201 : method === "DELETE" ? 204 : 200);
+      await hostEvent();
+      return response;
+    }
+    const added = await changeSubtask("POST", "", { title: "Draft" });
+    const subtaskPath = "/" + (await added.json()).data.id;
+    await changeSubtask("PATCH", subtaskPath, { title: "Review" });
+    await changeSubtask("PATCH", subtaskPath, { status: "DONE" });
+    const parent = (await (await assigned(host, "")).json()).data.items.find((item: { id: string }) => item.id === task);
+    assert.ok(parent.subtasks.some((item: { title: string; status: string }) => item.title === "Review" && item.status === "DONE"));
+    await changeSubtask("DELETE", subtaskPath);
     abort.abort();
     const listed = await request(worker);
     assert.equal(listed.status, 200);

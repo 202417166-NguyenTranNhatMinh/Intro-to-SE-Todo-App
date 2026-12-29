@@ -1,3 +1,4 @@
+import { useTheme } from "../features/settings/theme";
 import { Navigate, Outlet, useOutletContext } from "react-router-dom";
 import type { AuthUser } from "../features/auth/types";
 import { useAuth } from "../features/auth/hooks/useAuth";
@@ -6,6 +7,7 @@ import { TasksProvider } from "../features/tasks/TasksContext";
 
 export interface ProtectedOutletContext {
   user: AuthUser;
+  appearance: ReturnType<typeof useTheme>;
   onSignOut: () => void;
   onUserUpdated: (user: AuthUser) => void;
 }
@@ -16,6 +18,7 @@ export function useProtectedAuth() {
 
 export function ProtectedRoute() {
   const auth = useAuth();
+  const appearance = useTheme(auth.status === "authenticated" ? auth.user.id : undefined);
 
   if (auth.status === "loading") return <p>Loading your account...</p>;
 
@@ -40,6 +43,7 @@ export function ProtectedRoute() {
     <TasksProvider key={auth.user.id}>
       <Outlet
         context={{
+          appearance,
           user: auth.user,
           onSignOut: () => void auth.signOut(),
           onUserUpdated: auth.updateUser,

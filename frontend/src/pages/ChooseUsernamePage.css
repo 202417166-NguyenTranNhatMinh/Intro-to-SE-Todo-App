@@ -3,15 +3,15 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #eef1f6;
+  background: light-dark(#eef1f6, #253349);
 }
 
 .username-card {
   width: min(100%, 480px);
   padding: 30px 28px 28px;
-  border: 1px solid #e7eaf0;
+  border: 1px solid light-dark(#e7eaf0, #394963);
   border-radius: 16px;
-  background: #fff;
+  background: light-dark(#fff, #182337);
   box-shadow:
     0 22px 60px rgba(30, 41, 59, 0.12),
     0 3px 12px rgba(30, 41, 59, 0.04);
@@ -24,15 +24,15 @@
   place-items: center;
   margin-bottom: 20px;
   border-radius: 13px;
-  background: #e4e9ff;
-  color: #3566df;
+  background: light-dark(#e4e9ff, #203860);
+  color: light-dark(#3566df, #83baff);
   font-size: 24px;
   font-weight: 700;
 }
 
 .username-card__header h1 {
   margin: 0 0 9px;
-  color: #172033;
+  color: light-dark(#172033, #f1f5f9);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.6px;
@@ -42,7 +42,7 @@
 .username-card__header p {
   max-width: 390px;
   margin: 0 0 27px;
-  color: #606775;
+  color: light-dark(#606775, #cbd5e1);
   font-size: 14px;
   line-height: 1.65;
 }
@@ -50,7 +50,7 @@
 .username-field__label {
   display: block;
   margin-bottom: 8px;
-  color: #253044;
+  color: light-dark(#253044, #f1f5f9);
   font-size: 14px;
   font-weight: 600;
 }
@@ -60,9 +60,9 @@
   align-items: center;
   min-height: 46px;
   padding: 0 13px;
-  border: 1px solid #ced5e1;
+  border: 1px solid light-dark(#ced5e1, #394963);
   border-radius: 9px;
-  background: #fff;
+  background: light-dark(#fff, #182337);
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
@@ -77,7 +77,7 @@
   border-color: #d95858;
 }
 .username-field__prefix {
-  color: #737e8d;
+  color: light-dark(#737e8d, #a0aec0);
   font-size: 15px;
 }
 .username-field input {
@@ -87,12 +87,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #172033;
+  color: light-dark(#172033, #f1f5f9);
   font: inherit;
   font-size: 15px;
 }
 .username-field input::placeholder {
-  color: #a0a8b5;
+  color: light-dark(#a0a8b5, #a0aec0);
 }
 .username-field__check {
   width: 18px;
@@ -109,20 +109,20 @@
 .username-status {
   min-height: 18px;
   margin: 8px 0 2px;
-  color: #677386;
+  color: light-dark(#677386, #cbd5e1);
   font-size: 13px;
   line-height: 1.4;
 }
 .username-status--success {
-  color: #15984c;
+  color: light-dark(#15984c, #6ee7b7);
   font-weight: 600;
 }
 .username-status--error {
-  color: #c23b3b;
+  color: light-dark(#c23b3b, #fca5a5);
 }
 .username-hint {
   margin: 0;
-  color: #697282;
+  color: light-dark(#697282, #cbd5e1);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -131,7 +131,7 @@
   align-items: baseline;
   gap: 10px;
   margin-top: 19px;
-  color: #697282;
+  color: light-dark(#697282, #cbd5e1);
   font-size: 13px;
 }
 .username-suggestions > span {
@@ -148,17 +148,17 @@
   max-width: 100%;
   overflow: hidden;
   padding: 5px 10px;
-  border: 1px solid #dbe1ee;
+  border: 1px solid light-dark(#dbe1ee, #394963);
   border-radius: 20px;
-  background: #f5f7fc;
-  color: #515d71;
+  background: light-dark(#f5f7fc, #253349);
+  color: light-dark(#515d71, #cbd5e1);
   cursor: pointer;
   font-size: 12px;
   text-overflow: ellipsis;
 }
 .username-suggestions button:hover {
-  border-color: #9bb1ed;
-  color: #315fcf;
+  border-color: light-dark(#9bb1ed, #475c80);
+  color: light-dark(#315fcf, #83baff);
 }
 .username-actions {
   display: flex;
@@ -166,7 +166,7 @@
   gap: 10px;
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid light-dark(#edf0f4, #394963);
 }
 .username-actions button {
   min-height: 38px;
@@ -177,9 +177,9 @@
   font-weight: 600;
 }
 .username-actions__secondary {
-  border: 1px solid #d4dae4;
-  background: #fff;
-  color: #354156;
+  border: 1px solid light-dark(#d4dae4, #394963);
+  background: light-dark(#fff, #182337);
+  color: light-dark(#354156, #cbd5e1);
 }
 .username-actions__primary {
   border: 1px solid #285ee5;
