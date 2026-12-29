@@ -1,5 +1,6 @@
 import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { SettingsPage } from "../pages/SettingsPage";
+import { HelpDocsPage } from "../pages/HelpDocsPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CalendarPage } from "../pages/CalendarPage";
 import { ChooseUsernamePage } from "../pages/ChooseUsernamePage";
@@ -66,6 +67,7 @@ export function AppRouter() {
           <Route path="/personal" element={<PersonalRoute />} />
           <Route path="/calendar" element={<CalendarRoute />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/help" element={<HelpDocsPage />} />
           <Route path="/profile" element={<ProfileRoute />} />
           <Route
             path="/team"

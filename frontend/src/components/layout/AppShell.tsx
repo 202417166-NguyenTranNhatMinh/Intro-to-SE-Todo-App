@@ -32,7 +32,6 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const location = useLocation();
-  const [shellNotice, setShellNotice] = useState<string>("");
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState<number | null>(null);
@@ -73,12 +72,6 @@ export function AppShell({
   useEffect(() => {
     setAvatarFailed(false);
   }, [user?.avatarUrl]);
-
-  useEffect(() => {
-    if (!shellNotice) return;
-    const timer = window.setTimeout(() => setShellNotice(""), 3500);
-    return () => window.clearTimeout(timer);
-  }, [shellNotice]);
 
   return (
     <div className="personal-layout">
@@ -201,20 +194,17 @@ export function AppShell({
                 </NavLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  className="pf-nav-item"
-                  onClick={() =>
-                    setShellNotice(
-                      "Tip: Click any hour slot to add a block, or drag tasks onto the Calendar timeline.",
-                    )
+                <NavLink
+                  to="/help"
+                  className={({ isActive }) =>
+                    `pf-nav-item ${isActive ? "pf-nav-item--active" : ""}`
                   }
                 >
                   <span className="pf-nav-item__left">
                     <HelpIcon />
                     <span className="pf-nav-item__text">Help &amp; Docs</span>
                   </span>
-                </button>
+                </NavLink>
               </li>
             </ul>
           </nav>
@@ -270,20 +260,6 @@ export function AppShell({
             </div>
           </div>
         </header>
-
-        {shellNotice && (
-          <div className="pf-shell-notice" role="status">
-            <span>{shellNotice}</span>
-            <button
-              type="button"
-              className="pf-shell-notice__close"
-              aria-label="Dismiss notice"
-              onClick={() => setShellNotice("")}
-            >
-              ×
-            </button>
-          </div>
-        )}
 
         {children}
       </div>
