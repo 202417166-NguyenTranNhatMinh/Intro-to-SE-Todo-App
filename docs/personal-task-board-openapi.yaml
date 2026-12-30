@@ -1,0 +1,1729 @@
+openapi: 3.0.3
+info:
+  title: Personal Task Board API
+  version: 2.0.0
+  description: >-
+    Proposed Personal Mode API. This contract is not implemented in the
+    repository. Group task operations are excluded.
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+tags:
+  - name: Tasks
+  - name: Subtasks
+  - name: Tags
+  - name: Recurrence
+  - name: AI Sort
+  - name: Personal References
+paths:
+  /personal/tasks:
+    get:
+      tags: [Tasks]
+      operationId: listPersonalTasks
+      summary: List, filter, search, sort, and paginate top-level personal tasks
+      parameters:
+        - $ref: '#/components/parameters/StatusFilter'
+        - $ref: '#/components/parameters/TagId'
+        - $ref: '#/components/parameters/DueFrom'
+        - $ref: '#/components/parameters/DueTo'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [position, dueDate, createdAt, updatedAt, title]
+            default: position
+        - name: direction
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        '200':
+          description: Paginated tasks and current board revision.
+          headers:
+            ETag:
+              $ref: '#/components/headers/BoardETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Tasks]
+      operationId: createPersonalTask
+      summary: Create a top-level task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+            example:
+              title: Prepare project demo
+              status: TODO
+              dueDate: '2026-12-01'
+              tagIds: []
+              llmNote: Complete after @{5dd99e39-2fd8-4529-bc0d-b185796a18f1}.
+      responses:
+        '201':
+          description: Task created and appended to its status column.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            ETag:
+              $ref: '#/components/headers/TaskETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskWriteResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tasks/board:
+    get:
+      tags: [Tasks]
+      operationId: getPersonalTaskBoard
+      summary: Get the complete board grouped by status
+      responses:
+        '200':
+          description: All top-level tasks grouped and ordered within each column.
+          headers:
+            ETag:
+              $ref: '#/components/headers/BoardETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tasks/order:
+    put:
+      tags: [Tasks]
+      operationId: reorderPersonalTasks
+      summary: Replace the complete ordering of one status column
+      parameters:
+        - $ref: '#/components/parameters/IfMatchBoard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+            example:
+              status: TODO
+              taskIds:
+                - 09fa4231-1b4b-4dd5-b985-a0f813662606
+                - 58a59948-d6b0-4c3b-922a-a4e8f69dbeb0
+      responses:
+        '200':
+          description: Reorder committed transactionally.
+          headers:
+            ETag:
+              $ref: '#/components/headers/BoardETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReorderResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tasks/ai-sort/suggestions:
+    post:
+      tags: [AI Sort]
+      operationId: createTaskSortSuggestion
+      summary: Generate a temporary AI sort suggestion without changing task order
+      parameters:
+        - $ref: '#/components/parameters/IfMatchBoard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '200':
+          description: A validated temporary proposal and its exact board snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SortSuggestion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tasks/ai-sort/suggestions/{suggestionId}/accept:
+    post:
+      tags: [AI Sort]
+      operationId: acceptTaskSortSuggestion
+      summary: Validate and atomically accept an AI or user-adjusted order
+      parameters:
+        - $ref: '#/components/parameters/SuggestionId'
+        - $ref: '#/components/parameters/IfMatchBoard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SortAcceptRequest'
+      responses:
+        '200':
+          description: Suggestion consumed and ordering committed.
+          headers:
+            ETag:
+              $ref: '#/components/headers/BoardETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SortAcceptResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tasks/{taskId}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Tasks]
+      operationId: getPersonalTask
+      summary: Get one top-level personal task
+      responses:
+        '200':
+          description: Task and its current version.
+          headers:
+            ETag:
+              $ref: '#/components/headers/TaskETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [Tasks]
+      operationId: updatePersonalTask
+      summary: Partially update a task or move it between status columns
+      parameters:
+        - $ref: '#/components/parameters/IfMatchTask'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+            example:
+              status: IN_PROGRESS
+              dueDate: null
+              tagIds: []
+      responses:
+        '200':
+          description: Updated task.
+          headers:
+            ETag:
+              $ref: '#/components/headers/TaskETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskWriteResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Tasks]
+      operationId: deletePersonalTask
+      summary: Delete a task that is not a prerequisite for another task
+      parameters:
+        - $ref: '#/components/parameters/IfMatchTask'
+      responses:
+        '204':
+          description: Task deleted and affected positions compacted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tasks/{taskId}/subtasks:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Subtasks]
+      operationId: listPersonalSubtasks
+      summary: List subtasks of an owned top-level task
+      responses:
+        '200':
+          description: Subtasks ordered by position and ID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubtaskList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Subtasks]
+      operationId: createPersonalSubtask
+      summary: Create a subtask under an owned top-level task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubtaskCreate'
+      responses:
+        '201':
+          description: Subtask created at the end of its parent list.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            ETag:
+              $ref: '#/components/headers/SubtaskETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subtask'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tasks/{taskId}/subtasks/{subtaskId}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+      - name: subtaskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Subtasks]
+      operationId: updatePersonalSubtask
+      summary: Update an owned subtask
+      parameters:
+        - $ref: '#/components/parameters/IfMatchSubtask'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubtaskUpdate'
+      responses:
+        '200':
+          description: Updated subtask.
+          headers:
+            ETag:
+              $ref: '#/components/headers/SubtaskETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subtask'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Subtasks]
+      operationId: deletePersonalSubtask
+      summary: Delete an owned subtask
+      parameters:
+        - $ref: '#/components/parameters/IfMatchSubtask'
+      responses:
+        '204':
+          description: Subtask deleted and sibling positions compacted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tags:
+    get:
+      tags: [Tags]
+      operationId: listPersonalTags
+      summary: List predefined and current-user custom tags
+      responses:
+        '200':
+          description: Both tag sources, distinguished by source.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Tags]
+      operationId: createPersonalTag
+      summary: Create a custom tag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagCreate'
+      responses:
+        '201':
+          description: Custom tag created.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            ETag:
+              $ref: '#/components/headers/TagETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/tags/{tagId}:
+    parameters:
+      - name: tagId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Tags]
+      operationId: renamePersonalTag
+      summary: Rename an owned custom tag
+      parameters:
+        - $ref: '#/components/parameters/IfMatchTag'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagUpdate'
+      responses:
+        '200':
+          description: Custom tag renamed.
+          headers:
+            ETag:
+              $ref: '#/components/headers/TagETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Tags]
+      operationId: deletePersonalTag
+      summary: Delete an owned custom tag and detach its task associations
+      parameters:
+        - $ref: '#/components/parameters/IfMatchTag'
+      responses:
+        '204':
+          description: Tag deleted and detached; tasks remain.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/recurrences:
+    get:
+      tags: [Recurrence]
+      operationId: listPersonalRecurrences
+      summary: List recurrence series
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Paginated current-scope recurrence series.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurrencePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Recurrence]
+      operationId: createPersonalRecurrence
+      summary: Create a recurrence series and task template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurrenceCreate'
+      responses:
+        '201':
+          description: Series created; first task will be generated on startsOn.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            ETag:
+              $ref: '#/components/headers/RecurrenceETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recurrence'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/recurrences/{recurrenceId}:
+    parameters:
+      - name: recurrenceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Recurrence]
+      operationId: getPersonalRecurrence
+      summary: Get one recurrence series
+      responses:
+        '200':
+          description: Series configuration and template.
+          headers:
+            ETag:
+              $ref: '#/components/headers/RecurrenceETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recurrence'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [Recurrence]
+      operationId: updatePersonalRecurrence
+      summary: Update a recurrence rule or future-instance template
+      parameters:
+        - $ref: '#/components/parameters/IfMatchRecurrence'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurrenceUpdate'
+      responses:
+        '200':
+          description: Series updated; already generated tasks are unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/RecurrenceETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recurrence'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Recurrence]
+      operationId: deactivatePersonalRecurrence
+      summary: Deactivate a series without deleting generated tasks
+      parameters:
+        - $ref: '#/components/parameters/IfMatchRecurrence'
+      responses:
+        '204':
+          description: Series deactivated.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/task-references:
+    get:
+      tags: [Personal References]
+      operationId: listPersonalTaskReferences
+      summary: List links from Personal Mode to visible Group tasks
+      responses:
+        '200':
+          description: Links only; Group task summaries are returned only when authorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskReferenceList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Personal References]
+      operationId: createPersonalTaskReference
+      summary: Link a visible Group task without copying it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskReferenceCreate'
+      responses:
+        '201':
+          description: Personal link created; Group task remains authoritative.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskReference'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /personal/task-references/{referenceId}:
+    parameters:
+      - name: referenceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags: [Personal References]
+      operationId: deletePersonalTaskReference
+      summary: Remove the Personal link only
+      responses:
+        '204':
+          description: Link removed; Group task is unchanged.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  headers:
+    Location:
+      description: URI of the created resource.
+      schema:
+        type: string
+    TaskETag:
+      description: Strong ETag encoding the current task version.
+      schema:
+        type: string
+        example: '"task:1"'
+    SubtaskETag:
+      description: Strong ETag encoding the current subtask version.
+      schema:
+        type: string
+        example: '"subtask:1"'
+    TagETag:
+      description: Strong ETag encoding the current custom tag version.
+      schema:
+        type: string
+        example: '"tag:2"'
+    RecurrenceETag:
+      description: Strong ETag encoding the current recurrence version.
+      schema:
+        type: string
+        example: '"recurrence:1"'
+    BoardETag:
+      description: Strong ETag encoding the current Personal board revision.
+      schema:
+        type: string
+        example: '"board:17"'
+  parameters:
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SuggestionId:
+      name: suggestionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    StatusFilter:
+      name: status
+      in: query
+      description: Comma-separated status values; all values must be valid.
+      schema:
+        type: string
+        pattern: '^(TODO|IN_PROGRESS|DONE)(,(TODO|IN_PROGRESS|DONE))*$'
+        example: TODO,IN_PROGRESS
+    TagId:
+      name: tagId
+      in: query
+      schema:
+        type: string
+        format: uuid
+    DueFrom:
+      name: dueFrom
+      in: query
+      description: Inclusive due-date lower bound.
+      schema:
+        type: string
+        format: date
+    DueTo:
+      name: dueTo
+      in: query
+      description: Inclusive due-date upper bound.
+      schema:
+        type: string
+        format: date
+    Search:
+      name: q
+      in: query
+      schema:
+        type: string
+        maxLength: 200
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    IfMatchTask:
+      name: If-Match
+      in: header
+      required: true
+      description: Current task ETag, for example "task:4".
+      schema:
+        type: string
+        pattern: '^"task:[1-9][0-9]*"$'
+    IfMatchSubtask:
+      name: If-Match
+      in: header
+      required: true
+      description: Current subtask ETag, for example "subtask:4".
+      schema:
+        type: string
+        pattern: '^"subtask:[1-9][0-9]*"$'
+    IfMatchTag:
+      name: If-Match
+      in: header
+      required: true
+      description: Current custom tag ETag, for example "tag:4".
+      schema:
+        type: string
+        pattern: '^"tag:[1-9][0-9]*"$'
+    IfMatchRecurrence:
+      name: If-Match
+      in: header
+      required: true
+      description: Current recurrence ETag, for example "recurrence:4".
+      schema:
+        type: string
+        pattern: '^"recurrence:[1-9][0-9]*"$'
+    IfMatchBoard:
+      name: If-Match
+      in: header
+      required: true
+      description: Current board ETag, for example "board:17".
+      schema:
+        type: string
+        pattern: '^"board:[1-9][0-9]*"$'
+  responses:
+    BadRequest:
+      description: Malformed JSON, invalid UUID, or invalid request field/query.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: Missing, expired, or invalid bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: A visible predefined tag is read-only.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Resource absent, not owned by caller, or suggestion expired.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Stale version, duplicate, or dependency-in-use conflict.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    UnsupportedMediaType:
+      description: A JSON request body was required.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    UnprocessableEntity:
+      description: Semantic validation failed, such as unresolved or cyclic dependencies.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    PreconditionRequired:
+      description: Required If-Match header is absent.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    RateLimited:
+      description: A configured AI usage limit was exceeded.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    BadGateway:
+      description: AI provider failure or invalid upstream output.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unavailable:
+      description: AI provider or future Group authorization service is unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    ServerError:
+      description: Unexpected server failure; internal details are not exposed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: STALE_VERSION
+            message:
+              type: string
+            details:
+              $ref: '#/components/schemas/ApiErrorDetails'
+            requestId:
+              type: string
+    ApiErrorDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        currentVersion:
+          type: integer
+          format: int64
+          minimum: 1
+        currentETag:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskReferenceCandidate'
+        dependencyIssues:
+          type: array
+          items:
+            $ref: '#/components/schemas/DependencyIssue'
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [field, code, message]
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+    TaskReferenceCandidate:
+      type: object
+      additionalProperties: false
+      required: [taskId, title, status]
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/Status'
+    DependencyIssue:
+      type: object
+      additionalProperties: false
+      required: [code, taskId]
+      properties:
+        code:
+          type: string
+          enum:
+            - TASK_REFERENCE_NOT_FOUND
+            - TASK_REFERENCE_AMBIGUOUS
+            - SELF_DEPENDENCY
+            - DEPENDENCY_CYCLE
+            - DEPENDENCY_ORDER_CONFLICT
+        taskId:
+          type: string
+          format: uuid
+        dependsOnTaskId:
+          type: string
+          format: uuid
+    Status:
+      type: string
+      enum: [TODO, IN_PROGRESS, DONE]
+    TagSource:
+      type: string
+      enum: [PREDEFINED, CUSTOM]
+    Frequency:
+      type: string
+      enum: [DAILY, WEEKLY, MONTHLY]
+    TagRef:
+      type: object
+      additionalProperties: false
+      required: [id, name, source]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        source:
+          $ref: '#/components/schemas/TagSource'
+    TaskDependency:
+      type: object
+      additionalProperties: false
+      required: [taskId, title, status]
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/Status'
+    Task:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - parentTaskId
+        - title
+        - description
+        - status
+        - dueDate
+        - tags
+        - llmNote
+        - dependencies
+        - position
+        - version
+        - recurrenceSeriesId
+        - occurrenceDate
+        - subtaskCount
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        parentTaskId:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+          default: null
+        status:
+          $ref: '#/components/schemas/Status'
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagRef'
+        llmNote:
+          type: string
+          nullable: true
+          maxLength: 5000
+        dependencies:
+          type: array
+          description: Prerequisite tasks; each must be completed before this task.
+          items:
+            $ref: '#/components/schemas/TaskDependency'
+        position:
+          type: integer
+          minimum: 0
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+        recurrenceSeriesId:
+          type: string
+          format: uuid
+          nullable: true
+        occurrenceDate:
+          type: string
+          format: date
+          nullable: true
+        subtaskCount:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TaskCreate:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+          default: null
+        status:
+          $ref: '#/components/schemas/Status'
+          default: TODO
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          default: null
+        tagIds:
+          type: array
+          uniqueItems: true
+          default: []
+          items:
+            type: string
+            format: uuid
+        llmNote:
+          type: string
+          nullable: true
+          maxLength: 5000
+          default: null
+    TaskUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+        status:
+          $ref: '#/components/schemas/Status'
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+        tagIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        llmNote:
+          type: string
+          nullable: true
+          maxLength: 5000
+    TaskWriteResult:
+      type: object
+      additionalProperties: false
+      required: [task, boardVersion]
+      properties:
+        task:
+          $ref: '#/components/schemas/Task'
+        boardVersion:
+          type: integer
+          format: int64
+          minimum: 1
+    Pagination:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    TaskPage:
+      type: object
+      additionalProperties: false
+      required: [data, pagination, boardVersion]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        boardVersion:
+          type: integer
+          format: int64
+          minimum: 1
+    Board:
+      type: object
+      additionalProperties: false
+      required: [boardVersion, columns]
+      properties:
+        boardVersion:
+          type: integer
+          format: int64
+          minimum: 1
+        columns:
+          type: object
+          additionalProperties: false
+          required: [TODO, IN_PROGRESS, DONE]
+          properties:
+            TODO:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+            IN_PROGRESS:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+            DONE:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+    ReorderRequest:
+      type: object
+      additionalProperties: false
+      required: [status, taskIds]
+      properties:
+        status:
+          type: string
+          enum: [TODO, IN_PROGRESS, DONE]
+        taskIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+    ReorderResult:
+      type: object
+      additionalProperties: false
+      required: [status, taskIds, boardVersion]
+      properties:
+        status:
+          $ref: '#/components/schemas/Status'
+        taskIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        boardVersion:
+          type: integer
+          format: int64
+          minimum: 1
+    Subtask:
+      type: object
+      additionalProperties: false
+      required: [id, parentTaskId, title, description, status, position, version, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        parentTaskId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+        status:
+          $ref: '#/components/schemas/Status'
+        position:
+          type: integer
+          minimum: 0
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    SubtaskCreate:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+        status:
+          $ref: '#/components/schemas/Status'
+    SubtaskUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+        status:
+          $ref: '#/components/schemas/Status'
+    SubtaskList:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subtask'
+    Tag:
+      type: object
+      additionalProperties: false
+      required: [id, name, source, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        source:
+          $ref: '#/components/schemas/TagSource'
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+    TagList:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+    TagCreate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+    TagUpdate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+    RecurrenceCreate:
+      type: object
+      additionalProperties: false
+      required: [title, frequency, interval, startsOn]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+          default: null
+        tagIds:
+          type: array
+          uniqueItems: true
+          default: []
+          items:
+            type: string
+            format: uuid
+        llmNote:
+          type: string
+          nullable: true
+          maxLength: 5000
+          default: null
+        frequency:
+          $ref: '#/components/schemas/Frequency'
+        interval:
+          type: integer
+          minimum: 1
+          maximum: 365
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+          nullable: true
+          default: null
+    RecurrenceUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+        tagIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        llmNote:
+          type: string
+          nullable: true
+          maxLength: 5000
+        frequency:
+          $ref: '#/components/schemas/Frequency'
+        interval:
+          type: integer
+          minimum: 1
+          maximum: 365
+        endsOn:
+          type: string
+          format: date
+          nullable: true
+        active:
+          type: boolean
+    Recurrence:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - description
+        - tagIds
+        - llmNote
+        - frequency
+        - interval
+        - startsOn
+        - endsOn
+        - timezone
+        - nextOccurrenceOn
+        - active
+        - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        llmNote:
+          type: string
+          nullable: true
+        frequency:
+          $ref: '#/components/schemas/Frequency'
+        interval:
+          type: integer
+          minimum: 1
+          maximum: 365
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+          nullable: true
+        timezone:
+          type: string
+          enum: [UTC]
+        nextOccurrenceOn:
+          type: string
+          format: date
+          nullable: true
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+    RecurrencePage:
+      type: object
+      additionalProperties: false
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recurrence'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    SortOrders:
+      type: object
+      additionalProperties: false
+      required: [TODO, IN_PROGRESS]
+      properties:
+        TODO:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        IN_PROGRESS:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+    SortSuggestion:
+      type: object
+      additionalProperties: false
+      required: [suggestionId, expiresAt, snapshotBoardVersion, orders]
+      properties:
+        suggestionId:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        snapshotBoardVersion:
+          type: integer
+          format: int64
+          minimum: 1
+        orders:
+          $ref: '#/components/schemas/SortOrders'
+    SortAcceptRequest:
+      type: object
+      additionalProperties: false
+      required: [orders]
+      properties:
+        orders:
+          $ref: '#/components/schemas/SortOrders'
+    SortAcceptResult:
+      type: object
+      additionalProperties: false
+      required: [accepted, orders, boardVersion]
+      properties:
+        accepted:
+          type: boolean
+          enum: [true]
+        orders:
+          $ref: '#/components/schemas/SortOrders'
+        boardVersion:
+          type: integer
+          format: int64
+          minimum: 1
+    TaskReferenceCreate:
+      type: object
+      additionalProperties: false
+      required: [groupTaskId]
+      properties:
+        groupTaskId:
+          type: string
+          format: uuid
+    TaskReference:
+      type: object
+      additionalProperties: false
+      required: [referenceId, groupTaskId, availability, groupTask, createdAt]
+      properties:
+        referenceId:
+          type: string
+          format: uuid
+        groupTaskId:
+          type: string
+          format: uuid
+        availability:
+          type: string
+          enum: [AVAILABLE, ACCESS_REVOKED]
+        groupTask:
+          type: object
+          nullable: true
+          readOnly: true
+          additionalProperties: false
+          required: [id, title, status, dueDate]
+          properties:
+            id:
+              type: string
+              format: uuid
+            title:
+              type: string
+            status:
+              $ref: '#/components/schemas/Status'
+            dueDate:
+              type: string
+              format: date
+              nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    TaskReferenceList:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskReference'

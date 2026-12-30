@@ -4,6 +4,9 @@
   "description": "",
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
+    "test:unit": "tsx --test tests/backendUnit.test.ts",
+    "test:integration": "tsx --test tests/backendHttpIntegration.test.ts",
+    "test:e2e": "tsx --test tests/backendAuthE2e.test.ts",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",

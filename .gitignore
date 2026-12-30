@@ -10,3 +10,6 @@ dist/
 !/backend/tests/invitationIntegration.test.ts
 !/backend/tests/commentIntegration.test.ts
 !/backend/tests/passwordIntegration.test.ts
+!/backend/tests/backendUnit.test.ts
+!/backend/tests/backendHttpIntegration.test.ts
+!/backend/tests/backendAuthE2e.test.ts
