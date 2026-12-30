@@ -2,7 +2,7 @@
 
 Các quy tắc dưới đây giữ nguyên mã BR. Chức năng dự kiến chưa nhất thiết đã được triển khai; xem [REQ-001](../REQ-001-pulseflow-v1.md).
 
-Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không làm nằm trong [Out of Scope](out-of-scope.md).
+Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không thuộc V1 nằm trong [Out of Scope](out-of-scope.md).
 
 ## Xác thực và tài khoản
 
@@ -18,3 +18,5 @@ Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-question
 - BR-AUTH-08: Yêu cầu khôi phục hợp lệ trong hạn mức nhận cùng phản hồi 202 trước khi tra tài khoản và gửi email. Lỗi gửi được xử lý phía server. Đăng ký trùng email vẫn báo lỗi 409.
 
 - BR-AUTH-09: Đăng ký mật khẩu mới phải xác minh email qua link dùng một lần, hạn 30 phút. Khi chưa xác minh, chỉ có bản ghi đăng ký chờ, chưa tạo user hoặc phiên. Token lưu dạng SHA-256. Không gửi lại link; sau hạn người dùng đăng ký lại, token và thông tin chờ cũ bị thay thế. Google xác minh email qua OAuth; tài khoản cũ không bị khóa bởi migration.
+
+- BR-AUTH-10: Backend giới hạn yêu cầu theo từng endpoint và IP trong cửa sổ 60 giây: forgot-password tối đa 3, register/verify-email/login/reset-password tối đa 10 cho từng endpoint. Vượt hạn mức trả HTTP 429. Bộ đếm nằm trong RAM của backend; đây không phải hạn mức theo tài khoản.

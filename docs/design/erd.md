@@ -1,6 +1,6 @@
 # ERD và trạng thái triển khai
 
-[Mã Mermaid của ERD](erd.mmd) chỉ phản ánh schema đã triển khai sau khi chạy migrations 001–015. Tính năng nhắc việc chưa triển khai vẫn được theo dõi trong [trạng thái chức năng](../../specs/status.md).
+[Mã Mermaid của ERD](erd.mmd) chỉ phản ánh schema đã triển khai sau khi chạy migrations 001–015. Tính năng nhắc việc chưa triển khai vẫn được theo dõi trong [Future Development của REQ-001](../../specs/REQ-001-pulseflow-v1.md#future-development--ngoài-phạm-vi-v1).
 
 Một số ràng buộc PostgreSQL không thể diễn tả đầy đủ bằng ký hiệu ERD:
 

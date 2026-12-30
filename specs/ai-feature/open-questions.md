@@ -30,7 +30,7 @@ Các quyết định dưới đây còn chờ chốt. Hành vi hiện có đư�
 
 ### OQ-AI-09: Ẩn thông tin trong văn bản gửi AI như thế nào?
 
-Đã chốt ẩn email và ID. [Bộ lọc hiện tại](../../docs/api/ai.md) thay email và mã nhận diện theo mẫu bằng `[EMAIL]` và `[ID]`. Họ tên và số điện thoại chưa có bộ lọc riêng. Cần xác định những dạng ID được nhận diện, cách ẩn mà vẫn giữ nội dung cần thiết và có ẩn tên thành viên vốn có trong văn bản hay không.
+Mục tiêu là ẩn email và ID; V1 chỉ nhận diện các mẫu được hỗ trợ, không bảo đảm che mọi dữ liệu cá nhân. [Bộ lọc hiện tại](../../docs/api/ai.md) thay email và mã nhận diện theo mẫu bằng `[EMAIL]` và `[ID]`. Họ tên và số điện thoại chưa có bộ lọc riêng. Cần xác định những dạng ID được nhận diện, cách ẩn mà vẫn giữ nội dung cần thiết và có ẩn tên thành viên vốn có trong văn bản hay không.
 
 ### OQ-AI-10: Có hỏi xác nhận trước khi đóng bản nháp đã chỉnh sửa không?
 

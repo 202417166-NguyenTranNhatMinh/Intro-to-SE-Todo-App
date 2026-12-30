@@ -13,4 +13,6 @@ Mỗi story ngắn, một dòng. Chi tiết nằm ở [use-cases.md](use-cases.m
 - **US-12** Là người dùng cá nhân, tôi muốn task đã hoàn thành nằm ở phần riêng phía sau để danh sách việc đang làm gọn. *(UC-010)*
 - **US-13** Là chủ task cá nhân, tôi muốn đổi trạng thái theo mọi hướng; khi mở lại task Done, task trở lại vị trí theo cách xem đã chọn. *(UC-011)*
 - **US-14** Là người dùng, tôi muốn xem các task cá nhân có deadline trên Calendar và mở chi tiết chỉ đọc, để theo dõi thời hạn theo ngày, tuần hoặc tháng. *(UC-012)*
-- **US-15** Là người dùng cá nhân, tôi muốn thiết lập task định kỳ để theo dõi những việc cần lặp lại. *(UC-013; Planned)*
+- **US-15** Là người dùng cá nhân, tôi muốn thiết lập task định kỳ để theo dõi những việc cần lặp lại. *(UC-013; Future — ngoài V1)*
+
+- **US-42** Là người dùng, tôi muốn Quick Add một task đến hạn cuối ngày hôm nay chỉ bằng tiêu đề. *(UC-006)*

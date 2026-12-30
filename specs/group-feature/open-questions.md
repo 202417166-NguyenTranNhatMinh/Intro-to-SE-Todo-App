@@ -26,9 +26,9 @@ Hiện chỉ có xem và gửi bình luận theo task. [API hiện tại](../../
 
 ## Câu hỏi về feature đã chốt
 
-### OQ-GRP-05: Có cho phép mời người đã là thành viên không?
+### OQ-GRP-05 — Đã giải quyết trong V1
 
-Hiện API từ chối; quyết định sản phẩm chưa chốt.
+Backend từ chối mời người đã là thành viên (409), ghi thành BR-GRP-08 và AC-015-10.
 
 ### OQ-GRP-06: Xử lý nhắc việc cho task chưa được giao như thế nào?
 
@@ -36,4 +36,4 @@ Hiện API từ chối; quyết định sản phẩm chưa chốt.
 
 ### OQ-GRP-07: Lời mời đã thu hồi được thể hiện như thế nào?
 
-Chức năng thu hồi đã được xác định sẽ làm; chưa chốt trạng thái và cách hiển thị lời mời sau khi thu hồi.
+Thu hồi lời mời là backlog ngoài V1; chưa chốt trạng thái và cách hiển thị lời mời sau khi thu hồi.

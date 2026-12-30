@@ -24,7 +24,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-015: Mời thành viên vào nhóm
-**Trạng thái:** Đã triển khai gửi lời mời. Xem trạng thái từng lời mời đã gửi và thu hồi là Planned. Đếm lời mời đến còn hiệu lực đã triển khai.
+**Trạng thái:** Đã triển khai gửi lời mời. Xem trạng thái từng lời mời đã gửi và thu hồi là Future — ngoài V1. Đếm lời mời đến còn hiệu lực đã triển khai.
 **Liên quan:** US-17, US-18, US-19 · BR-GRP-06, BR-GRP-08
 **Tác nhân:** Host
 **Điều kiện tiên quyết:** Nhóm đã được tạo.
@@ -39,11 +39,12 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 
 **Luồng thay thế**
 - Username không tồn tại: hệ thống không tạo lời mời và thông báo cho Host.
+- Người dùng đã là thành viên: từ chối, không gửi email mới (409).
 - Đã có lời mời Pending chưa hết hạn: từ chối gửi lại và thông báo đang chờ phản hồi. Nếu lời mời đã hết hạn, Host có thể mời lại.
-- *(Planned)* Host thu hồi một lời mời Pending: lời mời bị thu hồi.
+- *(Future — ngoài V1)* Host thu hồi một lời mời Pending: lời mời bị thu hồi.
 
 **Ngoại lệ**
-- E1. *(Planned)* Thu hồi lời mời đã Accepted hoặc Rejected: từ chối.
+- E1. *(Future — ngoài V1)* Thu hồi lời mời đã Accepted hoặc Rejected: từ chối.
 - E2. Người không phải Host mời thành viên: từ chối.
 
 ---
@@ -66,7 +67,7 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 - Người được mời mở biểu tượng thông báo: hệ thống hiển thị số lời mời Pending còn hạn và hướng dẫn kiểm tra email để phản hồi.
 
 **Ngoại lệ**
-- E1. Lời mời hết hạn: thông báo lời mời không còn hiệu lực. Trường hợp lời mời đã bị thu hồi cũng bị từ chối khi chức năng thu hồi được triển khai *(Planned)*.
+- E1. Lời mời hết hạn: thông báo lời mời không còn hiệu lực. Trường hợp lời mời đã bị thu hồi cũng bị từ chối khi chức năng thu hồi được triển khai *(Future — ngoài V1)*.
 - E2. Đăng nhập sai tài khoản: từ chối, không thay đổi lời mời hoặc thành viên; người dùng có thể đăng xuất và đăng nhập đúng tài khoản.
 
 ---
@@ -78,7 +79,7 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 **Điểm bắt đầu:** Bấm "Thêm task" trong nhóm.
 
 **Luồng chính (tạo và giao)**
-1. Host nhập tiêu đề, mô tả và deadline; task nhóm không có mức quan trọng.
+1. Host nhập tiêu đề, mô tả và deadline; task nhóm không có mức quan trọng. Chỉ chọn ngày thì mặc định 23:59 (BR-TASK-15).
 2. Dropdown hiển thị username thành viên hiện tại, gồm Host, và lựa chọn None; không cần nhập chữ.
 3. Host chọn một thành viên hoặc None, rồi xác nhận tạo task.
 4. Hệ thống kiểm tra người được giao, nếu có, thuộc nhóm và tạo task Todo.
@@ -114,7 +115,7 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 **Luồng chính**
 1. Host chọn xóa task của nhóm.
 2. Hệ thống kiểm tra quyền, xóa task cùng subtask và bình luận.
-3. Task không còn xuất hiện trong danh sách nhóm. Lịch sử nhắc việc cũng sẽ bị xóa khi chức năng nhắc việc được triển khai *(Planned)*.
+3. Task không còn xuất hiện trong danh sách nhóm. Lịch sử nhắc việc cũng sẽ bị xóa khi chức năng nhắc việc được triển khai *(Future — ngoài V1)*.
 
 **Ngoại lệ:** Người không phải Host bị từ chối.
 
@@ -194,7 +195,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 ---
 
 ## UC-024: Nhắc việc qua email
-**Trạng thái:** Planned
+**Trạng thái:** Future — ngoài V1
 **Liên quan:** US-29 · BR-REM-01, BR-REM-02
 
 **Tác nhân:** Host
@@ -214,7 +215,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 ---
 
 ## UC-025: Rời nhóm
-**Trạng thái:** Planned
+**Trạng thái:** Future — ngoài V1
 **Liên quan:** US-30 · BR-GRP-07
 
 **Tác nhân:** Thành viên (Worker)
@@ -251,3 +252,16 @@ Người dùng chọn Start date hoặc End date (hoặc cả hai) rồi bấm S
 Theo BR-GRP-20, danh sách đang mở tự cập nhật trong phạm vi lọc hiện tại; khi kết nối lại, hệ thống lấy lại dữ liệu.
 
 Trong Group Tasks, người dùng mở rộng thẻ task để xem subtask theo cùng bố cục của trang nhóm. Danh sách đang mở cập nhật tại chỗ khi thành viên thay đổi subtask.
+
+## UC-032: Xem và tìm kiếm My Teams
+
+**Liên quan:** US-41 · BR-GRP-23
+**Tác nhân:** Người dùng đã đăng nhập, đã chọn username.
+
+1. Người dùng mở Team trong sidebar để vào My Teams, mặc định Managed Teams.
+2. Hệ thống tải nhóm người dùng là thành viên và chia Managed Teams (Host) / Joined Teams (Worker), hiển thị tổng số từng tab.
+3. Người dùng chọn tab và tìm theo tên hoặc mô tả nhóm; số kết quả và danh sách thay đổi tương ứng.
+4. Thẻ nhóm hiển thị vai trò, mô tả, thành viên, task đang mở, ngày tham gia; Open team mở danh sách task của nhóm.
+5. Host có thể tạo nhóm và mời thành viên (UC-014/015); Worker chỉ mở nhóm theo quyền hiện tại.
+
+Nếu không có kết quả, hiển thị trạng thái trống. Không hỗ trợ rời/xóa nhóm trong V1.

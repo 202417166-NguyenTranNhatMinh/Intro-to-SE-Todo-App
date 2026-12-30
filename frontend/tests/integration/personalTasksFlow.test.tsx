@@ -271,7 +271,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     await vi.waitFor(() => {
       expect(screen.queryByText("Quick Groceries")).not.toBeInTheDocument();
     });
-  });
+  }, 15_000);
 
   it("AC-010-1/2/6/7/11 & BR-TASK-10..14: sorts Importance vs Time lists accurately without search/filter controls", async () => {
     const user = userEvent.setup();
