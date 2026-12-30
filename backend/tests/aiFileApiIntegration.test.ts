@@ -89,6 +89,9 @@ function createFileForm(
 test("AI File API: upload integration", async (t) => {
   const pdfBytes = await readFixture("ai-test.pdf");
   const docxBytes = await readFixture("ai-test.docx");
+  const scanOnlyPdf = await readFixture("ai-scan-only.pdf");
+  const encryptedPdf = await readFixture("ai-password-protected.pdf");
+  const emptyDocx = await readFixture("ai-empty.docx");
 
   const originalQuery = pool.query;
   const originalFetch = globalThis.fetch;
@@ -261,7 +264,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 7. AUTHENTICATION
 
-    await t.test("Reject unauthenticated upload", async () => {
+    await t.test("AC-027-6: reject unauthenticated upload before processing", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -275,7 +278,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 8. WORKER PERMISSIONS
 
-    await t.test("Reject Worker before processing file", async () => {
+    await t.test("AC-027-6: reject Worker before processing file", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -289,7 +292,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 9. OUTSIDER PERMISSIONS
 
-    await t.test("Reject outsider upload", async () => {
+    await t.test("AC-027-6: reject outsider before processing file", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -301,9 +304,29 @@ test("AI File API: upload integration", async (t) => {
       assert.equal(aiCalls, before);
     });
 
+    await t.test("AC-027-6: reject Worker before validating malformed PDF", async () => {
+      const before = aiCalls;
+      const response = await sendUpload(
+        workerId,
+        createFileForm("corrupted.pdf", new TextEncoder().encode("not a real PDF")),
+      );
+      assert.equal(response.status, 403);
+      assert.equal(aiCalls, before);
+    });
+
+    await t.test("AC-027-6: reject outsider before validating malformed PDF", async () => {
+      const before = aiCalls;
+      const response = await sendUpload(
+        outsiderId,
+        createFileForm("corrupted.pdf", new TextEncoder().encode("not a real PDF")),
+      );
+      assert.equal(response.status, 404);
+      assert.equal(aiCalls, before);
+    });
+
     // 10. MISSING FILE
 
-    await t.test("Reject upload without file", async () => {
+    await t.test("AC-027-2: reject upload without file", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -317,7 +340,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 11. UNSUPPORTED EXTENSION
 
-    await t.test("Reject XLSX files", async () => {
+    await t.test("AC-027-3: reject XLSX without calling LLM", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -331,10 +354,84 @@ test("AI File API: upload integration", async (t) => {
       assert.equal(response.status, 400);
       assert.equal(aiCalls, before);
     });
+    await t.test("AC-027-3: reject files over 20 MiB without calling LLM", async () => {
+      const before = aiCalls;
+      const oversizedFile = Buffer.alloc(20 * 1024 * 1024 + 1);
+
+      const response = await sendUpload(
+        hostId,
+        createFileForm("oversized.pdf", oversizedFile),
+  );
+
+  assert.equal(response.status, 413);
+  assert.equal(aiCalls, before);
+
+  const body = (await response.json()) as { message: string };
+  assert.match(body.message, /too large/i);
+});
+    await t.test("AC-027-4: reject zero-byte PDF without calling LLM", async () => {
+      const before = aiCalls;
+      const response = await sendUpload(
+        hostId,
+        createFileForm("empty.pdf", Buffer.alloc(0)),
+      );
+      assert.equal(response.status, 400);
+      assert.equal(aiCalls, before);
+      const body = (await response.json()) as { message: string };
+      assert.match(body.message, /empty|readable text/i);
+    });
+
+    await t.test("AC-027-4: reject zero-byte DOCX without calling LLM", async () => {
+      const before = aiCalls;
+      const response = await sendUpload(
+        hostId,
+        createFileForm("empty.docx", Buffer.alloc(0)),
+      );
+      assert.equal(response.status, 400);
+      assert.equal(aiCalls, before);
+      const body = (await response.json()) as { message: string };
+      assert.match(body.message, /empty|readable text/i);
+    });
+
+    await t.test("AC-027-4: reject image-only scanned PDF without calling LLM", async () => {
+      const before = aiCalls;
+      const response = await sendUpload(
+        hostId,
+        createFileForm("ai-scan-only.pdf", scanOnlyPdf),
+      );
+      assert.equal(response.status, 400);
+      assert.equal(aiCalls, before);
+      const body = (await response.json()) as { message: string };
+      assert.match(body.message, /readable text|scanned|cannot read/i);
+    });
+
+    await t.test("AC-027-4: reject password-protected PDF without calling LLM", async () => {
+      const before = aiCalls;
+      const response = await sendUpload(
+        hostId,
+        createFileForm("ai-password-protected.pdf", encryptedPdf),
+      );
+      assert.equal(response.status, 400);
+      assert.equal(aiCalls, before);
+      const body = (await response.json()) as { message: string };
+      assert.match(body.message, /password|cannot read/i);
+    });
+
+    await t.test("AC-027-4: reject DOCX with no readable text without calling LLM", async () => {
+      const before = aiCalls;
+      const response = await sendUpload(
+        hostId,
+        createFileForm("ai-empty.docx", emptyDocx),
+      );
+      assert.equal(response.status, 400);
+      assert.equal(aiCalls, before);
+      const body = (await response.json()) as { message: string };
+      assert.match(body.message, /empty|readable text/i);
+    });
 
     // 12. INVALID PDF
 
-    await t.test("Reject corrupted PDF", async () => {
+    await t.test("AC-027-4: reject corrupted PDF without calling LLM", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -351,7 +448,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 13. INVALID DOCX
 
-    await t.test("Reject corrupted DOCX", async () => {
+    await t.test("AC-027-4: reject corrupted DOCX without calling LLM", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -368,7 +465,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 14. INVALID FORM FIELD
 
-    await t.test("Reject incorrect upload field", async () => {
+    await t.test("AC-027-2: reject unexpected upload field", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -386,7 +483,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 15. MULTIPLE FILES
 
-    await t.test("Reject multiple files", async () => {
+    await t.test("AC-027-2: reject multiple uploaded files", async () => {
       const before = aiCalls;
 
       const form = createFileForm(
@@ -408,7 +505,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 16. VALID PDF
 
-    await t.test("Host can generate draft from PDF", async () => {
+    await t.test("AC-027-2: Host generates text-only draft from PDF", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
@@ -429,6 +526,7 @@ test("AI File API: upload integration", async (t) => {
       };
 
       assert.equal(body.data.tasks.length, 1);
+      assert.equal(body.data.tasks[0].title, "Hoàn thành báo cáo");
 
       assert.equal(
         body.data.tasks[0].deadline,
@@ -448,7 +546,7 @@ test("AI File API: upload integration", async (t) => {
 
     // 17. VALID DOCX
 
-    await t.test("Host can generate draft from DOCX", async () => {
+    await t.test("AC-027-2: Host generates text-only draft from DOCX", async () => {
       const before = aiCalls;
 
       const response = await sendUpload(
