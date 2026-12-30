@@ -6,62 +6,121 @@ import app from "../src/app";
 import { pool } from "../src/config/db";
 import { env } from "../src/config/env";
 
-test("backend E2E: password registration, login, session and logout", async () => {
+test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
   const originalQuery = pool.query;
   const originalFetch = globalThis.fetch;
-  const savedMail = { resendApiKey: env.resendApiKey, resendFrom: env.resendFrom };
-  let pending: { passwordHash: string; digest: string } | null = null;
-  let verificationToken = "";
-  let server: ReturnType<typeof app.listen> | undefined;
+
+  const savedMail = {
+    resendApiKey: env.resendApiKey,
+    resendFrom: env.resendFrom,
+  };
+
   const userId = crypto.randomUUID();
+  const email = "e2e@example.test";
+
+  let pending: {
+    passwordHash: string;
+    digest: string;
+  } | null = null;
+
   let account: {
     id: string;
     passwordHash: string;
   } | null = null;
 
+  let verificationToken = "";
+  let sessionCookie = "";
+  let server: ReturnType<typeof app.listen> | undefined;
+
+  // 1. DATABASE MOCK
+
   (pool as unknown as { query: unknown }).query = async (
     query: unknown,
     values: unknown[] = [],
   ) => {
-    const sql = String(query).replace(/\s+/g, " ").toLowerCase();
+    const sql = String(query)
+      .replace(/\s+/g, " ")
+      .toLowerCase();
 
     if (sql.startsWith("insert into pending_registrations")) {
-      if (pending || account) return { rows: [], rowCount: 0 };
-      pending = { passwordHash: String(values[2]), digest: String(values[3]) };
-      return { rows: [{ email: values[0] }], rowCount: 1 };
+      if (pending || account) {
+        return { rows: [], rowCount: 0 };
+      }
+
+      pending = {
+        passwordHash: String(values[2]),
+        digest: String(values[3]),
+      };
+
+      return {
+        rows: [{ email: values[0] }],
+        rowCount: 1,
+      };
     }
 
     if (sql.startsWith("with pending as")) {
-      if (!pending || values[0] !== pending.digest) return { rows: [], rowCount: 0 };
-      account = { id: userId, passwordHash: pending.passwordHash };
+      if (!pending || values[0] !== pending.digest) {
+        return { rows: [], rowCount: 0 };
+      }
+
+      account = {
+        id: userId,
+        passwordHash: pending.passwordHash,
+      };
+
       pending = null;
-      return { rows: [{ id: userId }], rowCount: 1 };
+
+      return {
+        rows: [{ id: userId }],
+        rowCount: 1,
+      };
     }
 
     if (sql.includes("select password_hash from pending_registrations")) {
-      return { rows: pending ? [{ password_hash: pending.passwordHash }] : [] };
+      return {
+        rows: pending
+          ? [{ password_hash: pending.passwordHash }]
+          : [],
+        rowCount: pending ? 1 : 0,
+      };
     }
 
     if (sql.includes("select id, password_hash from users")) {
       return {
         rows: account
-          ? [{ id: account.id, password_hash: account.passwordHash }]
+          ? [
+              {
+                id: account.id,
+                password_hash: account.passwordHash,
+              },
+            ]
           : [],
         rowCount: account ? 1 : 0,
       };
     }
 
-    if (sql.includes("from users") && sql.includes("where id = $1")) {
-      if (!account) return { rows: [], rowCount: 0 };
+    if (
+      sql.includes("from users") &&
+      sql.includes("where id = $1")
+    ) {
+      if (!account) {
+        return {
+          rows: [],
+          rowCount: 0,
+        };
+      }
+
       return {
-        rows: [{
-          id: userId,
-          email: "e2e@example.test",
-          displayName: "E2E User",
-          avatarUrl: null,
-          username: null,
-          personalView: "TIME",
-        }],
+        rows: [
+          {
+            id: userId,
+            email,
+            displayName: "E2E User",
+            avatarUrl: null,
+            username: null,
+            personalView: "TIME",
+          },
+        ],
         rowCount: 1,
       };
     }
@@ -70,84 +129,250 @@ test("backend E2E: password registration, login, session and logout", async () =
   };
 
   try {
+    // 2. EMAIL AND HTTP SERVER MOCK
+
     env.resendApiKey = "test";
     env.resendFrom = "test@example.test";
+
     globalThis.fetch = async (url, options) => {
-      if (String(url) !== "https://api.resend.com/emails") return originalFetch(url, options);
+      if (String(url) !== "https://api.resend.com/emails") {
+        return originalFetch(url, options);
+      }
+
       const mail = JSON.parse(String(options?.body));
-      const link = new URL(mail.html.match(/href="([^"]+)"/)[1]);
+      const match = mail.html.match(/href="([^"]+)"/);
+
+      assert.ok(match);
+
+      const link = new URL(match[1]);
+
       assert.equal(link.pathname, "/verify-email");
-      verificationToken = new URLSearchParams(link.hash.slice(1)).get("token")!;
-      return new Response("{}");
+
+      verificationToken =
+        new URLSearchParams(link.hash.slice(1)).get("token") ?? "";
+
+      return new Response("{}", { status: 200 });
     };
-    server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
-      const listener = app.listen(0, "127.0.0.1", () =>
-        resolve(listener),
-      );
-    });
+
+    server = await new Promise<ReturnType<typeof app.listen>>(
+      (resolve, reject) => {
+        const listener = app.listen(
+          0,
+          "127.0.0.1",
+          () => resolve(listener),
+        );
+
+        listener.once("error", reject);
+      },
+    );
+
     const address = server.address();
+
     if (!address || typeof address === "string") {
       throw new Error("No server address");
     }
+
     const base = `http://127.0.0.1:${address.port}/api/auth`;
 
-    const register = await fetch(`${base}/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: "e2e@example.test",
-        fullName: "E2E User",
-        password: "Strong!123",
-      }),
-    });
-    assert.equal(register.status, 201);
-    assert.equal(((await register.json()) as { data: { registered: boolean } }).data.registered, true);
+    const post = (route: string, body: object) =>
+      fetch(`${base}/${route}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
 
-    const post = (route: string, body: object) => fetch(`${base}/${route}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    });
-    assert.match(verificationToken, /^[a-f0-9]{64}$/);
-    assert.equal((await post("login", { email: "e2e@example.test", password: "Strong!123" })).status, 403);
-    assert.equal((await post("verify-email", { token: "a".repeat(64) })).status, 400);
-    const verify = await post("verify-email", { token: verificationToken });
-    assert.equal(verify.status, 200);
-    assert.equal(verify.headers.get("set-cookie"), null);
-    assert.deepEqual((await verify.json()).data, { verified: true });
-    assert.equal((await post("verify-email", { token: verificationToken })).status, 400);
+    // 3. AC-028-1
 
-    const login = await fetch(`${base}/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: "e2e@example.test",
-        password: "Strong!123",
-      }),
-    });
-    assert.equal(login.status, 200);
-    const setCookie = login.headers.get("set-cookie");
-    assert.ok(setCookie);
-    assert.match(setCookie, /HttpOnly/);
-    const sessionCookie = setCookie.split(";")[0];
+    await t.test(
+      "AC-028-1: register, verify email, login, reject wrong password and issue 7-day session",
+      async () => {
+        const register = await post("register", {
+          email,
+          fullName: "E2E User",
+          password: "Strong!123",
+        });
 
-    const me = await fetch(`${base}/me`, {
-      headers: { Cookie: sessionCookie },
-    });
-    assert.equal(me.status, 200);
-    assert.equal(((await me.json()) as { data: { user: { email: string } } }).data.user.email, "e2e@example.test");
+        assert.equal(register.status, 201);
 
-    const logout = await fetch(`${base}/logout`, {
-      method: "POST",
-      headers: { Cookie: sessionCookie },
-    });
-    assert.equal(logout.status, 204);
+        const registerBody = (await register.json()) as {
+          data: {
+            registered: boolean;
+            authenticated: boolean;
+          };
+        };
+
+        assert.equal(registerBody.data.registered, true);
+        assert.equal(registerBody.data.authenticated, false);
+        assert.equal(register.headers.get("set-cookie"), null);
+
+        assert.match(verificationToken, /^[a-f0-9]{64}$/);
+
+        const unverifiedLogin = await post("login", {
+          email,
+          password: "Strong!123",
+        });
+
+        assert.equal(unverifiedLogin.status, 403);
+        assert.equal(
+          unverifiedLogin.headers.get("set-cookie"),
+          null,
+        );
+
+        const invalidVerification = await post("verify-email", {
+          token: "a".repeat(64),
+        });
+
+        assert.equal(invalidVerification.status, 400);
+
+        const verify = await post("verify-email", {
+          token: verificationToken,
+        });
+
+        assert.equal(verify.status, 200);
+        assert.equal(verify.headers.get("set-cookie"), null);
+
+        const verifyBody = (await verify.json()) as {
+          data: {
+            verified: boolean;
+          };
+        };
+
+        assert.equal(verifyBody.data.verified, true);
+
+        const reusedVerification = await post("verify-email", {
+          token: verificationToken,
+        });
+
+        assert.equal(reusedVerification.status, 400);
+
+        const wrongPassword = await post("login", {
+          email,
+          password: "WrongPassword!123",
+        });
+
+        assert.equal(wrongPassword.status, 401);
+        assert.equal(
+          wrongPassword.headers.get("set-cookie"),
+          null,
+        );
+
+        const login = await post("login", {
+          email,
+          password: "Strong!123",
+        });
+
+        assert.equal(login.status, 200);
+
+        const setCookie = login.headers.get("set-cookie");
+
+        assert.ok(setCookie);
+        assert.match(setCookie, /^session=/i);
+        assert.match(setCookie, /HttpOnly/i);
+        assert.match(setCookie, /Max-Age=604800/i);
+        assert.match(setCookie, /SameSite=Lax/i);
+
+        sessionCookie = setCookie.split(";")[0];
+
+        assert.ok(sessionCookie.startsWith("session="));
+
+        const me = await fetch(`${base}/me`, {
+          headers: {
+            Cookie: sessionCookie,
+          },
+        });
+
+        assert.equal(me.status, 200);
+
+        const meBody = (await me.json()) as {
+          data: {
+            user: {
+              id: string;
+              email: string;
+              username: string | null;
+            };
+          };
+        };
+
+        assert.equal(meBody.data.user.id, userId);
+        assert.equal(meBody.data.user.email, email);
+        assert.equal(meBody.data.user.username, null);
+      },
+    );
+
+    // 4. AC-005-1
+
+    await t.test(
+      "AC-005-1: logout clears cookie without revoking copied token",
+      async () => {
+        assert.ok(sessionCookie);
+
+        const logout = await fetch(`${base}/logout`, {
+          method: "POST",
+          headers: {
+            Cookie: sessionCookie,
+          },
+        });
+
+        assert.equal(logout.status, 204);
+
+        const clearedCookie = logout.headers.get("set-cookie");
+
+        assert.ok(clearedCookie);
+        assert.match(clearedCookie, /session=;/i);
+        assert.match(
+          clearedCookie,
+          /Expires=[^;]*1970|Max-Age=0/i,
+        );
+
+        const withoutCookie = await fetch(`${base}/me`);
+
+        assert.equal(withoutCookie.status, 401);
+
+        const copiedToken = await fetch(`${base}/me`, {
+          headers: {
+            Cookie: sessionCookie,
+          },
+        });
+
+        assert.equal(copiedToken.status, 200);
+
+        const copiedTokenBody = (await copiedToken.json()) as {
+          data: {
+            user: {
+              id: string;
+              email: string;
+            };
+          };
+        };
+
+        assert.equal(copiedTokenBody.data.user.id, userId);
+        assert.equal(copiedTokenBody.data.user.email, email);
+      },
+    );
   } finally {
-    (pool as unknown as { query: unknown }).query = originalQuery;
+    // 5. CLEANUP
+
+    (pool as unknown as { query: unknown }).query =
+      originalQuery;
+
     globalThis.fetch = originalFetch;
+
     Object.assign(env, savedMail);
-    if (server) {
-      await new Promise<void>((resolve, reject) =>
-        server!.close((error) => (error ? reject(error) : resolve())),
-      );
+
+    const listenerToClose = server;
+
+    if (listenerToClose) {
+      await new Promise<void>((resolve, reject) => {
+        listenerToClose.close((error) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve();
+          }
+        });
+      });
     }
   }
 });

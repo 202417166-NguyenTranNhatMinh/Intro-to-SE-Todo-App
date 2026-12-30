@@ -170,7 +170,7 @@ test("Group Task: route IDs must be UUIDs", () => {
 test(
   "Group Task: CRUD, permissions, filters and PostgreSQL",
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
-  async () => {
+  async (t) => {
     const schema =
       `test_group_${crypto.randomBytes(8).toString("hex")}`;
 
@@ -299,7 +299,7 @@ test(
       (pool as any).connect = async () =>
         new Proxy(client, {
           get(target, key) {
-            if (key === "release") return () => {};
+            if (key === "release") return () => { };
 
             const value = Reflect.get(
               target,
@@ -375,6 +375,49 @@ test(
       assert.equal(createWithUsername.status, 201);
       const usernameTask = ((await createWithUsername.json()) as any).data;
       assert.equal(usernameTask.assignee.username, "gt_worker");
+      await t.test(
+        "AC-004-4: changing username preserves group task assignment",
+        async () => {
+          const changed = await request(
+            "/api/users/me/username/change",
+            workerId,
+            "PATCH",
+            { username: "gt_worker_new" },
+          );
+
+          assert.equal(changed.status, 200);
+
+          const response = await request(
+            `${groupUrl}/${usernameTask.id}`,
+            hostId,
+          );
+
+          assert.equal(response.status, 200);
+
+          const task = ((await response.json()) as any).data;
+
+          assert.equal(task.assignee.id, workerId);
+          assert.equal(task.assignee.username, "gt_worker_new");
+
+          const stored = await client.query<{
+            assignee_id: string;
+          }>(
+            "SELECT assignee_id FROM tasks WHERE id = $1",
+            [usernameTask.id],
+          );
+
+          assert.equal(stored.rows[0].assignee_id, workerId);
+
+          const restored = await request(
+            "/api/users/me/username/change",
+            workerId,
+            "PATCH",
+            { username: "gt_worker" },
+          );
+
+          assert.equal(restored.status, 200);
+        },
+      );
       assert.equal((await request(`${groupUrl}/${usernameTask.id}`, hostId, "DELETE")).status, 204);
       assert.equal((await request(groupUrl, hostId, "POST", {
         title: "Invalid assignee", assigneeUsername: "gt_outsider",
@@ -504,8 +547,8 @@ test(
 
       const filteredResponse = await request(
         groupUrl +
-          `?status=TODO&assigneeId=${workerId}` +
-          "&page=1&limit=1",
+        `?status=TODO&assigneeId=${workerId}` +
+        "&page=1&limit=1",
         hostId,
       );
 

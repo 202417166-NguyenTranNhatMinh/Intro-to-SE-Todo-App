@@ -1,3 +1,4 @@
+
 /// <reference types="node" />
 
 import assert from "node:assert/strict";
@@ -37,9 +38,14 @@ const validDraft = {
       description: null,
       deadline: null,
       assigneeId: null,
-      subtasks: [
-        { title: "Thiết kế slide" },
-      ],
+      subtasks: [{ title: "Thiết kế slide" }],
+    },
+    {
+      title: "Soạn slide",
+      description: null,
+      deadline: null,
+      assigneeId: null,
+      subtasks: [],
     },
   ],
 };
@@ -57,6 +63,28 @@ async function countGroupTasks(): Promise<number> {
   );
 
   return result.rows[0].count;
+}
+
+async function countGroupSubtasks(): Promise<number> {
+  const result = await pool.query<{ count: number }>(
+    `
+    SELECT COUNT(*)::int AS count
+    FROM subtasks s
+    JOIN tasks t ON t.id = s.task_id
+    WHERE t.group_id = $1
+    `,
+    [groupId],
+  );
+
+  return result.rows[0].count;
+}
+
+async function assertGroupCountsUnchanged(
+  tasksBefore: number,
+  subtasksBefore: number,
+): Promise<void> {
+  assert.equal(await countGroupTasks(), tasksBefore);
+  assert.equal(await countGroupSubtasks(), subtasksBefore);
 }
 
 async function createFixtures(): Promise<void> {
@@ -145,7 +173,7 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
       // 4. SUCCESSFUL TRANSACTION
 
       await t.test(
-        "Commit all tasks and subtasks",
+        "AC-027-15 AC-027-16: save three tasks, three subtasks and edited titles",
         async () => {
           const result = await confirmAiDraftForUser(
             hostId,
@@ -153,9 +181,10 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
             validDraft,
           );
 
-          assert.equal(result.createdTasks, 2);
+          assert.equal(result.createdTasks, 3);
           assert.equal(result.createdSubtasks, 3);
-          assert.equal(result.taskIds.length, 2);
+          assert.equal(result.taskIds.length, 3);
+          assert.equal(new Set(result.taskIds).size, 3);
 
           const tasks = await pool.query<{
             id: string;
@@ -177,7 +206,7 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
             [result.taskIds],
           );
 
-          assert.equal(tasks.rows.length, 2);
+          assert.equal(tasks.rows.length, 3);
 
           for (const task of tasks.rows) {
             assert.equal(task.status, "TODO");
@@ -193,16 +222,32 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
             (task) => task.title === "AI Test - Slide",
           );
 
+          const editedSlide = tasks.rows.find(
+            (task) => task.title === "Soạn slide",
+          );
+
           assert.ok(report);
           assert.ok(slide);
+          assert.ok(editedSlide);
+
+          assert.equal(
+            tasks.rows.some(
+              (task) => task.title === "Soan slide",
+            ),
+            false,
+          );
 
           assert.equal(report.assignee_id, memberId);
           assert.equal(slide.assignee_id, null);
+          assert.equal(editedSlide.assignee_id, null);
 
           assert.equal(
             report.due_at?.toISOString(),
             "2026-12-15T16:59:00.000Z",
           );
+
+          assert.equal(slide.due_at, null);
+          assert.equal(editedSlide.due_at, null);
 
           const subtasks = await pool.query<{
             title: string;
@@ -219,18 +264,28 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
 
           assert.equal(subtasks.rows.length, 3);
 
+          assert.deepEqual(
+            subtasks.rows.map((subtask) => subtask.title),
+            [
+              "Thiết kế slide",
+              "Tổng hợp số liệu",
+              "Viết nội dung",
+            ].sort((a, b) => a.localeCompare(b, "en")),
+          );
+
           for (const subtask of subtasks.rows) {
             assert.equal(subtask.status, "TODO");
           }
         },
       );
 
-      // 5. AUTHORIZATION AND VALIDATION
+      // 5. AUTHORIZATION
 
       await t.test(
-        "Worker cannot confirm",
+        "AC-027-19: Worker cannot confirm or create tasks",
         async () => {
-          const before = await countGroupTasks();
+          const tasksBefore = await countGroupTasks();
+          const subtasksBefore = await countGroupSubtasks();
 
           await assert.rejects(
             () =>
@@ -244,17 +299,45 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
               error.status === 403,
           );
 
-          assert.equal(
-            await countGroupTasks(),
-            before,
+          await assertGroupCountsUnchanged(
+            tasksBefore,
+            subtasksBefore,
           );
         },
       );
 
       await t.test(
-        "Reject non-member assignee",
+        "AC-027-19: outsider cannot confirm or create tasks",
         async () => {
-          const before = await countGroupTasks();
+          const tasksBefore = await countGroupTasks();
+          const subtasksBefore = await countGroupSubtasks();
+
+          await assert.rejects(
+            () =>
+              confirmAiDraftForUser(
+                outsiderId,
+                groupId,
+                validDraft,
+              ),
+            (error: unknown) =>
+              error instanceof AppError &&
+              error.status === 404,
+          );
+
+          await assertGroupCountsUnchanged(
+            tasksBefore,
+            subtasksBefore,
+          );
+        },
+      );
+
+      // 6. VALIDATION
+
+      await t.test(
+        "AC-027-18: reject non-member assignee",
+        async () => {
+          const tasksBefore = await countGroupTasks();
+          const subtasksBefore = await countGroupSubtasks();
 
           await assert.rejects(
             () =>
@@ -275,17 +358,18 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
               error.status === 400,
           );
 
-          assert.equal(
-            await countGroupTasks(),
-            before,
+          await assertGroupCountsUnchanged(
+            tasksBefore,
+            subtasksBefore,
           );
         },
       );
 
       await t.test(
-        "Reject invalid task title",
+        "AC-027-17: reject invalid task title",
         async () => {
-          const before = await countGroupTasks();
+          const tasksBefore = await countGroupTasks();
+          const subtasksBefore = await countGroupSubtasks();
 
           await assert.rejects(
             () =>
@@ -306,31 +390,104 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
               error.status === 400,
           );
 
-          assert.equal(
-            await countGroupTasks(),
-            before,
+          await assertGroupCountsUnchanged(
+            tasksBefore,
+            subtasksBefore,
           );
         },
       );
 
-      // 6. REAL ROLLBACK
+      await t.test(
+        "AC-027-17: mixed valid and invalid tasks create nothing",
+        async () => {
+          const tasksBefore = await countGroupTasks();
+          const subtasksBefore = await countGroupSubtasks();
+
+          await assert.rejects(
+            () =>
+              confirmAiDraftForUser(
+                hostId,
+                groupId,
+                {
+                  tasks: [
+                    validDraft.tasks[0],
+                    {
+                      ...validDraft.tasks[1],
+                      title: "   ",
+                    },
+                    validDraft.tasks[2],
+                  ],
+                },
+              ),
+            (error: unknown) =>
+              error instanceof AppError &&
+              error.status === 400,
+          );
+
+          await assertGroupCountsUnchanged(
+            tasksBefore,
+            subtasksBefore,
+          );
+        },
+      );
 
       await t.test(
-        "Database constraint failure rolls back all inserts",
+        "AC-027-28: empty confirm draft creates nothing",
         async () => {
-          const before = await countGroupTasks();
+          const tasksBefore = await countGroupTasks();
+          const subtasksBefore = await countGroupSubtasks();
+
+          await assert.rejects(
+            () =>
+              confirmAiDraftForUser(
+                hostId,
+                groupId,
+                { tasks: [] },
+              ),
+            (error: unknown) =>
+              error instanceof AppError &&
+              error.status === 400,
+          );
+
+          await assertGroupCountsUnchanged(
+            tasksBefore,
+            subtasksBefore,
+          );
+        },
+      );
+
+      // 7. REAL TRANSACTION ROLLBACK
+
+      await t.test(
+        "AC-027-20: fourth task INSERT failure rolls back all five tasks",
+        async () => {
+          const tasksBefore = await countGroupTasks();
+          const subtasksBefore = await countGroupSubtasks();
 
           const invalidDraft = {
             tasks: [
-              {
-                title: "AI_ROLLBACK_PROBE",
+              ...Array.from({ length: 3 }, (_, index) => ({
+                title: `AI_ROLLBACK_PROBE_${index + 1}`,
                 description: null,
                 deadline: null,
                 assigneeId: memberId,
                 subtasks: [
-                  { title: "Valid subtask" },
-                  { title: null },
+                  { title: `Valid subtask ${index + 1}` },
                 ],
+              })),
+              {
+                title: null,
+                description: null,
+                deadline: null,
+                assigneeId: memberId,
+                subtasks: [],
+              },
+              {
+                title: "AI_ROLLBACK_PROBE_5",
+                description: null,
+                deadline: null,
+                assigneeId: null,
+                subtasks: [],
               },
             ],
           } as unknown as Parameters<
@@ -351,24 +508,39 @@ test("AI Confirm: real PostgreSQL transaction", async (t) => {
               error.code === "23502",
           );
 
-          assert.equal(
-            await countGroupTasks(),
-            before,
+          await assertGroupCountsUnchanged(
+            tasksBefore,
+            subtasksBefore,
           );
 
-          const remaining = await pool.query<{
+          const remainingTasks = await pool.query<{
             count: number;
           }>(
             `
             SELECT COUNT(*)::int AS count
             FROM tasks
             WHERE group_id = $1
-              AND title = 'AI_ROLLBACK_PROBE'
+              AND title LIKE 'AI_ROLLBACK_PROBE_%'
             `,
             [groupId],
           );
 
-          assert.equal(remaining.rows[0].count, 0);
+          assert.equal(remainingTasks.rows[0].count, 0);
+
+          const remainingSubtasks = await pool.query<{
+            count: number;
+          }>(
+            `
+            SELECT COUNT(*)::int AS count
+            FROM subtasks s
+            JOIN tasks t ON t.id = s.task_id
+            WHERE t.group_id = $1
+              AND s.title LIKE 'Valid subtask %'
+            `,
+            [groupId],
+          );
+
+          assert.equal(remainingSubtasks.rows[0].count, 0);
         },
       );
     } finally {
