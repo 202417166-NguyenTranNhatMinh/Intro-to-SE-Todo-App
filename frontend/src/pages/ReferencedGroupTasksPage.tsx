@@ -1,3 +1,4 @@
+import { DateField } from "../features/tasks/components/DeadlineFields";
 import { useEffect, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
@@ -50,8 +51,8 @@ export function ReferencedGroupTasksPage({
           filters={<form className="assigned-date-filter" onSubmit={event => {
             event.preventDefault(); setRange({ start, end }); setPage(1);
           }}>
-            <label>Start date<input type="date" value={start} max={end || undefined} onChange={event => setStart(event.target.value)} /></label>
-            <label>End date<input type="date" value={end} min={start || undefined} onChange={event => setEnd(event.target.value)} /></label>
+            <DateField label="Start date" date={start} max={end} onDate={setStart} />
+            <DateField label="End date" date={end} min={start} onDate={setEnd} />
             <button className="pf-btn-primary" type="submit">Search</button>
           </form>}
         />
