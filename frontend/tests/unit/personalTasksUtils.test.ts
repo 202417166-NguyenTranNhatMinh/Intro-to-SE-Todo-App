@@ -206,3 +206,34 @@ describe("personal task utilities & API mapper (Unit)", () => {
     unmount();
   });
 });
+
+it("[AC-021-3][Unit] task status mapping covers all frontend statuses", () => {
+  // Given
+  const mappings = [
+    ["todo", "TODO"],
+    ["in_progress", "IN_PROGRESS"],
+    ["completed", "DONE"],
+  ] as const;
+
+  // When
+  const results = mappings.map(([status]) => toBackendStatus(status));
+
+  // Then
+  expect(results).toEqual(mappings.map(([, status]) => status));
+});
+
+it("[BR-TASK-07][AC-020-8][Unit] deadline helper distinguishes overdue, completed, and missing deadlines", () => {
+  // Given
+  const pastDate = "2000-01-01";
+
+  // When
+  const overdue = evaluateTaskTiming(pastDate, null, "todo");
+  const completed = evaluateTaskTiming(pastDate, null, "completed");
+  const noDeadline = evaluateTaskTiming(null, null, "todo");
+
+  // Then
+  expect(overdue.isOverdue).toBe(true);
+  expect(completed.isOverdue).toBe(false);
+  expect(noDeadline.isOverdue).toBe(false);
+  expect(noDeadline.dueLabel).toBe("No deadline");
+});

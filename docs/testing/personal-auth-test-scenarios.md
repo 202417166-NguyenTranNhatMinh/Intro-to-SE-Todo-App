@@ -4,7 +4,7 @@
 **Reference Branch:** `develop` (`fb82201`) · **Test Branch:** `test/frontend-personal-auth`  
 **Testing Stack:**
 - **Unit & Integration Tests:** Vitest + React Testing Library + jsdom (`frontend/tests/unit/`, `frontend/tests/integration/`)
-- **End-to-End (E2E) Tests:** Playwright on Chromium (`frontend/e2e/auth.spec.ts`, `frontend/e2e/personal-tasks.spec.ts`, `frontend/e2e/calendar.spec.ts`) with `attachRuntimeGuards` (`0 pageerror`, `0 console.error` outside intentional HTTP error negative tests) and deterministic API mocking via `page.route` (running alongside `frontend/e2e/email-verification.spec.ts` from `develop` PR #48).
+- **End-to-End (E2E) Tests:** Playwright on Chromium (`frontend/tests/e2e/auth.spec.ts`, `frontend/tests/e2e/personal-tasks.spec.ts`, `frontend/tests/e2e/calendar.spec.ts`) with `attachRuntimeGuards` (`0 pageerror`, `0 console.error` outside intentional HTTP error negative tests) and deterministic API mocking via `page.route` (running alongside `frontend/tests/e2e/email-verification.spec.ts` from `develop` PR #48).
 
 ---
 
@@ -23,12 +23,12 @@
 
 The following items appeared in older outlines but are **excluded rather than mocked as fake tests** because they are not implemented on `develop` (`fb82201`) or conflict with the current specification:
 
-1. **Personal AI Sort (`useAiSort` & `frontend/e2e/ai-sort.spec.ts`):** All files in `frontend/src/features/ai-sort/` (`api.ts`, `types.ts`, `hooks/useAiSort.ts`) are currently empty `0-byte` placeholders. Per `README.md` and [specs/ai-feature/use-cases.md](../../specs/ai-feature/use-cases.md), the AI feature implemented on `develop` is `UC-027` (AI Task Suggestion for Group Host via `AiTaskSuggestionModal`), not Personal Mode AI Sort.
+1. **Personal AI Sort (`useAiSort` & `frontend/tests/e2e/ai-sort.spec.ts`):** All files in `frontend/src/features/ai-sort/` (`api.ts`, `types.ts`, `hooks/useAiSort.ts`) are currently empty `0-byte` placeholders. Per `README.md` and [specs/ai-feature/use-cases.md](../../specs/ai-feature/use-cases.md), the AI feature implemented on `develop` is `UC-027` (AI Task Suggestion for Group Host via `AiTaskSuggestionModal`), not Personal Mode AI Sort.
 2. **Manual Task Reordering (`useReorderTasks`) & Personal Search/Filtering:** `frontend/src/features/tasks/hooks/useReorderTasks.ts` is currently an empty `0-byte` file. Additionally, [BR-TASK-14](../../specs/personal-feature/business-rules.md) and [AC-010-11](../../specs/personal-feature/acceptance-criteria.md#ac-010-11-danh-sách-cá-nhân-không-có-lọc-và-tìm-kiếm) explicitly state that the Personal Tasks list has no filter or search bar—only view mode switching between `View: Importance` and `View: Time` (`PersonalViewPicker`).
 3. **Direct Completion Toggle on `CalendarPage` Grid (`Day/Week/Month`):** Per [AC-012-3](../../specs/personal-feature/acceptance-criteria.md#ac-012-3-xem-chi-tiết-chỉ-đọc), items rendered on `CalendarPage` open a read-only `Task details` dialog (`To make changes, open My Tasks.`). Accordingly, status synchronization from `My Tasks` to `Calendar` is tested end-to-end per [AC-012-2](../../specs/personal-feature/acceptance-criteria.md#ac-012-2-đồng-bộ-với-my-tasks), while `TimeBlockGrid` (`viewMode="schedule"`), `TimeBlockModal`, and `UnscheduledTasksCard` (not yet wired into `CalendarPage`) are covered separately at the Integration tier.
 
 > **Pre-existing UI Defect Noted in Responsive Mobile Testing (`390×844`):**  
-> `/login` and `/calendar` render without horizontal overflow at `390×844`, and `/personal` passes cleanly at Tablet `768×1024`; however, `/personal` overflows horizontally at `390×844` (`scrollWidth = 449 > clientWidth = 390` on the latest run) because production CSS (`PersonalPage.css`) does not yet constrain `.pf-quick-add-row` / `.pf-stats-grid` on narrow viewports. Test case #13 in `frontend/e2e/personal-tasks.spec.ts` (`1/13` E2E tests) retains `test.fail()` (without modifying production CSS) to track this defect; **once the team fixes `PersonalPage.css`, remove `test.fail()` so this test becomes a normal regression guard.**
+> `/login` and `/calendar` render without horizontal overflow at `390×844`, and `/personal` passes cleanly at Tablet `768×1024`; however, `/personal` overflows horizontally at `390×844` (`scrollWidth = 449 > clientWidth = 390` on the latest run) because production CSS (`PersonalPage.css`) does not yet constrain `.pf-quick-add-row` / `.pf-stats-grid` on narrow viewports. Test case #13 in `frontend/tests/e2e/personal-tasks.spec.ts` (`1/13` E2E tests) retains `test.fail()` (without modifying production CSS) to track this defect; **once the team fixes `PersonalPage.css`, remove `test.fail()` so this test becomes a normal regression guard.**
 
 ---
 
@@ -70,7 +70,7 @@ The following items appeared in older outlines but are **excluded rather than mo
 
 ---
 
-## 5. E2E Test Scenarios with Playwright (`frontend/e2e/`)
+## 5. E2E Test Scenarios with Playwright (`frontend/tests/e2e/`)
 
 | TC ID | Spec Ref (UC/AC/BR) | File | Chromium Test Flow | Expected Result & Runtime Guards |
 |---|---|---|---|---|

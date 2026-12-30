@@ -324,10 +324,9 @@ test("[AC-004-3] A mocked username conflict during save keeps the current profil
   expect(state.usernameChangeRequests).toEqual([{ username: "new_owner" }]);
 });
 
-test("[FE-SMOKE][Pending AC] Settings defaults to Light, switches to Dark, and persists after reload", async ({
+test("[AC-030-1][AC-030-2] Settings defaults to Light, switches to Dark, and persists after reload", async ({
   page,
 }) => {
-  // Pending AC: multi-tab behavior, server-side per-user sync, and reset on logout/account switch.
   // Given
   await mockAuthenticatedShell(page);
 
@@ -358,7 +357,7 @@ test("[FE-SMOKE][Pending AC] Settings defaults to Light, switches to Dark, and p
   await expect(page.getByRole("radio", { name: /Dark/ })).toBeChecked();
 });
 
-test("[FE-SMOKE] Settings reports localStorage write failure but applies the selected theme", async ({
+test("[AC-030-3] Settings reports localStorage write failure but applies the selected theme", async ({
   page,
 }) => {
   // Given
@@ -382,7 +381,7 @@ test("[FE-SMOKE] Settings reports localStorage write failure but applies the sel
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("[FE-SMOKE] HelpDocsPage renders guides and topic/search/FAQ interactions", async ({
+test("[AC-031-1][AC-031-2][AC-031-3] HelpDocsPage renders guides and topic/search/FAQ interactions", async ({
   page,
 }) => {
   // Given

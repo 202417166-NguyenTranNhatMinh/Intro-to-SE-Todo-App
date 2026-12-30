@@ -721,6 +721,7 @@ test("[AC-017-1][AC-018-1][AC-018-2][AC-019-1][AC-022-1][Integration] task and s
   await card.getByRole("button", { name: "Confirm" }).click();
 
   // Then
+  await expect(card.getByText("Confirm rollout", { exact: true })).toBeVisible();
   const subtaskUpdates = state.requests.filter(
     (request) =>
       request.method === "PATCH" &&
@@ -730,19 +731,20 @@ test("[AC-017-1][AC-018-1][AC-018-2][AC-019-1][AC-022-1][Integration] task and s
     { status: "DONE" },
     { title: "Confirm rollout", titleVersion: 1 },
   ]);
-  await expect(card.getByText("Confirm rollout", { exact: true })).toBeVisible();
 
   // When
   await card.getByRole("button", { name: "Edit", exact: true }).click();
   const editDialog = page.getByRole("dialog", { name: "Edit Task" });
   await editDialog.getByLabel("Task Title").fill("Edited integration release");
   await editDialog.getByRole("button", { name: "Save Changes" }).click();
-  await card.getByRole("combobox").selectOption("DONE");
+  const editedHeading = page.getByRole("heading", { name: "Edited integration release", exact: true });
+  await expect(editedHeading).toBeVisible();
+  const editedCard = editedHeading.locator("xpath=ancestor::article");
+  const statusSelect = editedCard.getByRole("combobox");
+  await statusSelect.selectOption("DONE");
 
   // Then
-  await expect(
-    page.getByRole("heading", { name: "Edited integration release" }),
-  ).toBeVisible();
+  await expect(statusSelect).toHaveValue("DONE");
   expect(
     state.requests.some(
       (request) =>
@@ -763,11 +765,7 @@ test("[AC-017-1][AC-018-1][AC-018-2][AC-019-1][AC-022-1][Integration] task and s
 
   // When
   page.once("dialog", (dialog) => dialog.accept());
-  await page
-    .locator("article")
-    .filter({ has: page.getByRole("heading", { name: "Edited integration release" }) })
-    .getByRole("button", { name: "Delete", exact: true })
-    .click();
+  await editedCard.getByRole("button", { name: "Delete", exact: true }).click();
 
   // Then
   await expect(
@@ -1172,10 +1170,9 @@ test("[AC-004-3][Integration] username conflict rolls back account state and kee
   expect(state.user.username).toBe("host_user");
 });
 
-test("[FE-SMOKE][Pending AC][Integration] theme UI, DOM, storage, and reload stay consistent", async ({
+test("[AC-030-1][AC-030-2][Integration] theme UI, DOM, storage, and reload stay consistent", async ({
   page,
 }) => {
-  // Pending AC: multi-tab sync, server-side preference, and reset on logout/account switch.
   // Given
   await installShell(page);
 
@@ -1203,7 +1200,7 @@ test("[FE-SMOKE][Pending AC][Integration] theme UI, DOM, storage, and reload sta
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("[FE-SMOKE][Integration] theme storage exception reports fallback while updating the document", async ({
+test("[AC-030-3][Integration] theme storage exception reports fallback while updating the document", async ({
   page,
 }) => {
   // Given

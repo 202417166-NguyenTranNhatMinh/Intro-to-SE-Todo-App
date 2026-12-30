@@ -179,13 +179,10 @@ function makeComment(
   };
 }
 
-async function mockAuthenticatedShell(page: Page) {
+async function mockAuthenticatedShell(page: Page, role: GroupMockState["role"] = "HOST") {
   const user = {
-    id: HOST_ID,
-    email: "host@example.test",
-    displayName: "Host User",
-    avatarUrl: null,
-    username: "host_user",
+    ...(role === "HOST" ? hostMember : workerMember),
+    email: role === "HOST" ? "host@example.test" : "worker@example.test",
     createdAt: "2026-01-01T00:00:00.000Z",
     personalView: "TIME",
   };
@@ -208,7 +205,7 @@ async function setupGroupPage(
     nextId: 1,
   };
 
-  await mockAuthenticatedShell(page);
+  await mockAuthenticatedShell(page, state.role);
 
   await page.route("**/api/groups", async (route) => {
     recordRequest(route, state);
@@ -741,13 +738,14 @@ test("[AC-017-7][AC-018-4][AC-019-2][AC-021-2] Worker cannot create, edit, or de
   // When
   await page.goto(groupTasksUrl());
 
-  // Then
+  // Then: wait for the authenticated worker page before checking permissions.
+  const card = taskCard(page, "Worker-visible task");
+  await expect(card).toBeVisible();
   await expect(
     page.getByRole("button", { name: "New Task" }),
   ).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Open AI Task Suggestion" }))
     .toHaveCount(0);
-  const card = taskCard(page, "Worker-visible task");
   await expect(card.getByRole("button", { name: "Edit" })).toHaveCount(0);
   await expect(card.getByRole("button", { name: "Delete" })).toHaveCount(0);
   await expect(card.getByRole("combobox")).toBeEnabled();

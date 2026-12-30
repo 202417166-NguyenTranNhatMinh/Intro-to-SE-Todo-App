@@ -157,7 +157,13 @@ async function setupAiPage(
   const confirmStatus = options.confirmStatus ?? 200;
 
   await page.route("**/api/auth/me", (route) =>
-    fulfillJson(route, { user: hostUser }),
+    fulfillJson(route, {
+      user: state.role === "HOST" ? hostUser : {
+        ...hostUser,
+        ...members[1],
+        email: "worker@example.test",
+      },
+    }),
   );
   await page.route("**/api/tasks", (route) => fulfillJson(route, []));
   await page.route("**/api/groups", (route) =>
@@ -269,7 +275,7 @@ test("[AC-027-6] Host sees pf-ai-fab and opens AiTaskSuggestionModal; Worker doe
   page,
 }) => {
   // Given
-  await setupAiPage(page);
+  const state = await setupAiPage(page);
 
   // When
   await page.goto(groupTasksUrl);
@@ -288,39 +294,15 @@ test("[AC-027-6] Host sees pf-ai-fab and opens AiTaskSuggestionModal; Worker doe
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  // Given
-  await page.goto(groupTasksUrl);
-  await page.route("**/api/groups", async (route) => {
-    await fulfillJson(route, [
-      {
-        id: GROUP_ID,
-        name: "AI Test Group",
-        description: "AI suggestions test group",
-        hostId: HOST_ID,
-        role: "WORKER",
-        joinedAt: "2026-01-01T00:00:00.000Z",
-        createdAt: "2026-01-01T00:00:00.000Z",
-        updatedAt: "2026-01-01T00:00:00.000Z",
-        memberCount: members.length,
-        openTaskCount: 0,
-        members,
-        stats: {
-          total: 0,
-          done: 0,
-          inProgress: 0,
-          overdue: 0,
-          nextOverdueDeadline: null,
-          dueToday: 0,
-          doneToday: 0,
-        },
-      },
-    ]);
-  });
+  // Given: switch the mocked session to a different team member.
+  state.role = "WORKER";
 
   // When
   await page.reload();
 
-  // Then
+  // Then: wait for the team and its tasks to load before checking permissions.
+  await expect(page.getByRole("region", { name: "Team task statistics" })).toBeVisible();
+  await expect(page.getByText("No tasks found.")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Open AI Task Suggestion" }),
   ).toHaveCount(0);
