@@ -73,7 +73,7 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
     await page.getByLabel("Email address", { exact: true }).fill("hang@example.com");
     await passwordInput.fill("WrongPass!1");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByText("Invalid email or password.")).toBeVisible();
+    await expect(page.getByText("Incorrect email or password.")).toBeVisible();
 
     await passwordInput.fill("ValidPass!1");
     await page.getByRole("button", { name: "Sign in" }).click();
@@ -88,7 +88,7 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
   test("AC-028-2..4: RegisterPage validates form, prevents duplicate email, and shows Check your email", async ({
     page,
   }) => {
-    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401, 409] });
+    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401, 403, 409] });
     await installPulseFlowApiMock(page, { user: null });
     await page.goto("/register");
 
@@ -116,14 +116,25 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
 
     await page.getByLabel("Confirm password", { exact: true }).fill("StrongPass!1");
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByText("An account with this email already exists.")).toBeVisible();
+    await expect(page.getByText("This email already has an account or a pending registration.")).toBeVisible();
 
-    await page.getByLabel("Email", { exact: true }).fill("hang.new@example.com");
+    await page.getByLabel("Email", { exact: true }).fill("hang.autologin@example.com");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-    await expect(page.getByText("hang.new@example.com", { exact: true })).toBeVisible();
+    await expect(page.getByText("hang.autologin@example.com", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
     await expect(page.getByText(/resend/i)).toHaveCount(0);
+
+    // Registration must not create a session or allow login before verification.
+    await page.getByRole("link", { name: "Back to sign in" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.getByLabel("Email address", { exact: true }).fill("hang.autologin@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("StrongPass!1");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("Verify your email before signing in.")).toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto("/personal");
+    await expect(page).toHaveURL(/\/login$/);
     guards.assertClean();
   });
 

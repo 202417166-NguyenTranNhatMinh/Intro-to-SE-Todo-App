@@ -108,7 +108,7 @@ Nhãn gồm ID, user/group/member/task ID, CCCD, CMND, căn cước (công dân)
 
 **Giới hạn:** Bộ lọc có thể bỏ sót `MSSV 20240001` vì thiếu dấu phân cách, hoặc che nhầm mã đơn hàng 9 chữ số. Họ tên, số điện thoại, địa chỉ, mật khẩu và API key không có quy tắc riêng và có thể được gửi nguyên văn nếu xuất hiện trong tài liệu. Ví dụ, `Minh – minh@example.com – 0912345678` trở thành `Minh – [EMAIL] – 0912345678`.
 
-[Kiểm thử bộ lọc](../../backend/tests/privacyService.test.ts) bao gồm văn bản Markdown, giữ nguyên ngày và nội dung task, và lọc lặp lại.
+[Kiểm thử bộ lọc](../../backend/tests/ai/privacyService.test.ts) bao gồm văn bản Markdown, giữ nguyên ngày và nội dung task, và lọc lặp lại.
 
 ### Kiểm tra đầu ra trước khi hiển thị Review
 
@@ -126,7 +126,7 @@ Kiểm tra cấu trúc không xác minh từng đề xuất có đúng với tà
 
 aiConfirmService kiểm tra Host, validate danh sách không rỗng. aiConfirmRepo kiểm tra lại Host và thành viên, ghi tasks và subtasks trong cùng transaction. Sau COMMIT, phát task.changed theo task cho nhóm và assigned-tasks.changed một lần cho mỗi assignee khác nhau. Client tải lại dữ liệu theo bộ lọc, trang và khoảng ngày. Rollback không phát sự kiện. Các kết nối SSE nằm trong một process.
 
-Kiểm thử: backend/tests/aiApiIntegration.test.ts và aiFileApiIntegration.test.ts dùng LLM giả lập, commentIntegration.test.ts kiểm tra DB và SSE. Xem [API](.).
+Kiểm thử: [AI API](../../backend/tests/ai/aiApiIntegration.test.ts) và [AI File API](../../backend/tests/ai/aiFileApiIntegration.test.ts) dùng LLM giả lập, [comment integration](../../backend/tests/groups/commentIntegration.test.ts) kiểm tra DB và SSE. Xem [API](.).
 
 ### Giới hạn tạo nháp
 

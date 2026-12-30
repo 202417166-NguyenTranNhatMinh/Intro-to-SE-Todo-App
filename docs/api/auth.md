@@ -123,7 +123,7 @@ ForgotPasswordPage → POST /api/auth/forgot-password → issueReset lưu SHA-25
 
 Mở link hoặc Cancel không tiêu thụ token. ResetPasswordPage kiểm tra mật khẩu và xác nhận, gửi token và mật khẩu tới POST /api/auth/reset-password. consumeReset cập nhật hash và xóa digest cùng hạn trong một UPDATE có điều kiện. Thành công xóa cookie session hiện tại và về /login. Cancel về /login. JWT đã sao chép vẫn có hiệu lực theo BR-AUTH-04.
 
-Kiểm thử: backend/tests/passwordIntegration.test.ts dùng PostgreSQL và giả lập Resend.
+Kiểm thử: backend/tests/auth/passwordIntegration.test.ts dùng PostgreSQL và giả lập Resend.
 
 **Password recovery:** Màn hình xác nhận dùng chung. Tài khoản Google nhận hướng dẫn về /login và chọn Continue with Google, không có token. Tài khoản mật khẩu nhận nút Reset password. Email chưa đăng ký không nhận thư.
 

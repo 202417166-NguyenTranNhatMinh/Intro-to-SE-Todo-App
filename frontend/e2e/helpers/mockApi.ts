@@ -109,6 +109,7 @@ export async function installPulseFlowApiMock(page: Page, initialState: Partial<
   };
 
   let seq = 100;
+  const pendingRegistrations = new Map<string, string>();
 
   await page.route("**/api/**", async (route) => {
     const req = route.request();
@@ -130,8 +131,14 @@ export async function installPulseFlowApiMock(page: Page, initialState: Partial<
 
     if (pathname === "/api/auth/login" && method === "POST") {
       const body = req.postDataJSON() as { email: string; password: string };
+      const pendingPassword = pendingRegistrations.get(body.email.trim().toLowerCase());
+      if (pendingPassword !== undefined) {
+        return body.password === pendingPassword
+          ? json(403, null, "Verify your email before signing in.")
+          : json(401, null, "Incorrect email or password.");
+      }
       if (body.password === "WrongPass!1") {
-        return json(401, null, "Invalid email or password.");
+        return json(401, null, "Incorrect email or password.");
       }
       state.user = {
         id: "10000000-0000-4000-8000-000000000001",
@@ -145,27 +152,16 @@ export async function installPulseFlowApiMock(page: Page, initialState: Partial<
     }
 
     if (pathname === "/api/auth/register" && method === "POST") {
-      const body = req.postDataJSON() as { fullName: string; email: string };
-      if (body.email === "existing@example.com") {
-        return json(409, null, "An account with this email already exists.");
+      const body = req.postDataJSON() as { email: string; password: string };
+      const email = body.email.trim().toLowerCase();
+      if (email === "existing@example.com" || pendingRegistrations.has(email) || state.user?.email.toLowerCase() === email) {
+        return json(409, null, "This email already has an account or a pending registration.");
       }
-      const autoLogin = body.email.includes("autologin");
-      if (autoLogin) {
-        state.user = {
-          id: "10000000-0000-4000-8000-000000000099",
-          email: body.email,
-          displayName: body.fullName,
-          avatarUrl: null,
-          username: null,
-          personalView: "IMPORTANCE",
-        };
-      }
+      pendingRegistrations.set(email, body.password);
       return json(
         201,
-        autoLogin
-          ? { registered: true, authenticated: true, user: state.user }
-          : { registered: true, authenticated: false },
-        "Created",
+        { registered: true, authenticated: false },
+        "Verification email sent",
       );
     }
 
