@@ -196,15 +196,18 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     const timePopover = within(dialog).getByLabelText("Choose hours and minutes");
     await user.click(within(timePopover).getByRole("button", { name: "09 hours", hidden: true }));
     await user.click(within(timePopover).getByRole("button", { name: "30 minutes", hidden: true }));
-    await user.click(within(timePopover).getByRole("button", { name: "Xong", hidden: true }));
+    await user.click(within(timePopover).getByRole("button", { name: "Done", hidden: true }));
     expect(within(dialog).getByLabelText("Deadline Time")).toHaveValue("09:30");
 
     // Open DeadlineFields calendar popover and click Clear
-    await user.click(within(dialog).getByLabelText("Deadline Date"));
-    const datePopover = within(dialog).getByLabelText("Choose date");
+    const deadlineDateBtn = within(dialog).getByRole("button", { name: "Deadline Date" });
+    await user.click(deadlineDateBtn);
+    const datePopover = within(dialog).getByLabelText("Deadline Date", {
+      selector: '[role="dialog"]',
+    });
     expect(datePopover).toHaveAttribute("data-popover-open", "true");
     await user.click(within(datePopover).getByRole("button", { name: "Clear", hidden: true }));
-    expect(within(dialog).getByLabelText("Deadline Date")).toHaveTextContent("dd/mm/yyyy");
+    expect(deadlineDateBtn).toHaveTextContent("dd/mm/yyyy");
     expect(within(dialog).getByLabelText("Deadline Time")).toBeDisabled();
 
     // Add a subtask inside modal

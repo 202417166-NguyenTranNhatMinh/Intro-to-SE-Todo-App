@@ -72,16 +72,17 @@ test.describe("Personal Tasks E2E (UC-006..UC-011)", () => {
     await createDialog.getByLabel("Description").fill("Cover Auth, Personal, Calendar");
     await createDialog.getByLabel("Importance").selectOption("important");
 
-    await createDialog.getByLabel("Deadline Date").click();
-    const dateDialog = createDialog.getByRole("dialog", { name: "Choose date" });
+    const deadlineDateBtn = createDialog.getByRole("button", { name: "Deadline Date" });
+    await deadlineDateBtn.click();
+    const dateDialog = createDialog.getByRole("dialog", { name: "Deadline Date" });
     await dateDialog.getByRole("button", { name: "Today" }).click();
-    await expect(createDialog.getByLabel("Deadline Date")).toContainText(today.split("-").reverse().join("/"));
+    await expect(deadlineDateBtn).toContainText(today.split("-").reverse().join("/"));
 
     await createDialog.getByRole("button", { name: "Choose time" }).click();
     const timeDialog = createDialog.getByRole("dialog", { name: "Choose hours and minutes" });
     await timeDialog.getByRole("button", { name: "23 hours" }).click();
     await timeDialog.getByRole("button", { name: "30 minutes" }).click();
-    await timeDialog.getByRole("button", { name: "Xong" }).click();
+    await timeDialog.getByRole("button", { name: "Done" }).click();
     await expect(createDialog.getByLabel("Deadline Time")).toHaveValue("23:30");
 
     const subInput = createDialog.getByLabel(/Subtasks/i);

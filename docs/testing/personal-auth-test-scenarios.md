@@ -1,7 +1,7 @@
 # Frontend Test Scenarios — Authentication, Personal Tasks & Personal Calendar
 
 **Scope:** Authentication & Route Protection, Personal Tasks Management, Personal Calendar.  
-**Reference Branch:** `develop` (`6ca6d64`) · **Test Branch:** `test/frontend-personal-auth`  
+**Reference Branch:** `develop` (`353cd2a`) · **Test Branch:** `test/frontend-personal-auth`  
 **Testing Stack:**
 - **Unit & Integration Tests:** Vitest + React Testing Library + jsdom (`frontend/tests/unit/`, `frontend/tests/integration/`)
 - **End-to-End (E2E) Tests:** Playwright on Chromium (`frontend/e2e/auth.spec.ts`, `frontend/e2e/personal-tasks.spec.ts`, `frontend/e2e/calendar.spec.ts`) with `attachRuntimeGuards` (`0 pageerror`, `0 console.error` outside intentional HTTP error negative tests) and deterministic API mocking via `page.route`.
@@ -21,14 +21,14 @@
 
 ## 2. Intentional Exclusions (Aligned with `develop`)
 
-The following items appeared in older outlines but are **excluded rather than mocked as fake tests** because they are not implemented on `develop` (`6ca6d64`) or conflict with the current specification:
+The following items appeared in older outlines but are **excluded rather than mocked as fake tests** because they are not implemented on `develop` (`353cd2a`) or conflict with the current specification:
 
 1. **Personal AI Sort (`useAiSort` & `frontend/e2e/ai-sort.spec.ts`):** All files in `frontend/src/features/ai-sort/` (`api.ts`, `types.ts`, `hooks/useAiSort.ts`) are currently empty `0-byte` placeholders. Per `README.md` and [specs/ai-feature/use-cases.md](../../specs/ai-feature/use-cases.md), the AI feature implemented on `develop` is `UC-027` (AI Task Suggestion for Group Host via `AiTaskSuggestionModal`), not Personal Mode AI Sort.
 2. **Manual Task Reordering (`useReorderTasks`) & Personal Search/Filtering:** `frontend/src/features/tasks/hooks/useReorderTasks.ts` is currently an empty `0-byte` file. Additionally, [BR-TASK-14](../../specs/personal-feature/business-rules.md#L11) and [AC-010-11](../../specs/personal-feature/acceptance-criteria.md#L125-L127) explicitly state that the Personal Tasks list has no filter or search bar—only view mode switching between `View: Importance` and `View: Time` (`PersonalViewPicker`).
 3. **Direct Completion Toggle on `CalendarPage` Grid (`Day/Week/Month`):** Per [AC-012-3](../../specs/personal-feature/acceptance-criteria.md#L166-L169), items rendered on `CalendarPage` open a read-only `Task details` dialog (`To make changes, open My Tasks.`). Accordingly, status synchronization from `My Tasks` to `Calendar` is tested end-to-end per [AC-012-2](../../specs/personal-feature/acceptance-criteria.md#L162-L164), while `TimeBlockGrid` (`viewMode="schedule"`), `TimeBlockModal`, and `UnscheduledTasksCard` (not yet wired into `CalendarPage`) are covered separately at the Integration tier.
 
 > **Pre-existing UI Defect Noted in Responsive Mobile Testing (`390×844`):**  
-> `/login` and `/calendar` render without horizontal overflow at `390×844`, and `/personal` passes cleanly at Tablet `768×1024`; however, `/personal` overflows horizontally at `390×844` (`scrollWidth = 457 > clientWidth = 390`) because production CSS (`PersonalPage.css`) does not yet constrain `.pf-quick-add-row` / `.pf-stats-grid` on narrow viewports. Test case #13 in `frontend/e2e/personal-tasks.spec.ts` (`1/13` E2E tests) retains `test.fail()` (without modifying production CSS) to track this defect; **once the team fixes `PersonalPage.css`, remove `test.fail()` so this test becomes a normal regression guard.**
+> `/login` and `/calendar` render without horizontal overflow at `390×844`, and `/personal` passes cleanly at Tablet `768×1024`; however, `/personal` overflows horizontally at `390×844` (`scrollWidth = 449 > clientWidth = 390` on the latest run) because production CSS (`PersonalPage.css`) does not yet constrain `.pf-quick-add-row` / `.pf-stats-grid` on narrow viewports. Test case #13 in `frontend/e2e/personal-tasks.spec.ts` (`1/13` E2E tests) retains `test.fail()` (without modifying production CSS) to track this defect; **once the team fixes `PersonalPage.css`, remove `test.fail()` so this test becomes a normal regression guard.**
 
 ---
 
@@ -83,7 +83,7 @@ The following items appeared in older outlines but are **excluded rather than mo
 | E2E-AUTH-07 | Responsive | `auth.spec.ts` | Mobile `390×844` on `/login` | Full form visible, `scrollWidth <= clientWidth`, `0 pageerror` |
 | E2E-PER-01 | `UC-006..UC-011`, `AC-010-4/11` | `personal-tasks.spec.ts` | Quick Add; modal `Cancel`; create task with `DeadlineFields` (`Today` + `Choose time`); toggle `SubtaskRow`; `Done → reopen Overdue`; `View: Time` + reload; edit & delete; assert all 4 `PersonalOverview` stat cards across mutations | No search/filter controls (`AC-010-11`), stats cards stay synchronized, preserves `View: Time` across `page.reload()`, `0 pageerror` |
 | E2E-PER-02 | `UC-010` + Responsive | `personal-tasks.spec.ts` | `/personal` `500` error → `Retry` → `No personal tasks yet.` → Quick Add at `390×844` + Tablet `768×1024` check | Flows succeed on mobile and Tablet `768×1024` passes `scrollWidth <= clientWidth` |
-| E2E-PER-03 | Defect Detector | `personal-tasks.spec.ts` | Horizontal overflow check on `/personal` at `390×844` (`test.fail`) | Tracks pre-existing CSS overflow (`scrollWidth = 457 > 390`) without editing production CSS |
+| E2E-PER-03 | Defect Detector | `personal-tasks.spec.ts` | Horizontal overflow check on `/personal` at `390×844` (`test.fail`) | Tracks pre-existing CSS overflow (`scrollWidth = 449 > 390`) without editing production CSS |
 | E2E-CAL-01 | `UC-012`, `AC-012-1..6`, `AC-012-3-G` | `calendar.spec.ts` | Hides undated items; `Overdue` styling; `Next/Today` controls; empty `MiniMonthCalendar` cell click; `Month/Day` + `Task details`; create/cancel `New Task`; sync `My Tasks → Calendar` | Reflects `1Done` immediately upon returning to `/calendar`, `0 pageerror`, `0 console.error` |
 | E2E-CAL-02 | `AC-012-4` | `calendar.spec.ts` | `View all` (`CalendarDayTasks`) in `Week` (`23:00–23:59`) & `Month` views with 4 tasks in the same slot/day → open `Task details` | Lists `4 tasks due`, opens `Task details`, returns to `CalendarDayTasks` on `Escape`, `0 pageerror` |
 | E2E-CAL-03 | Responsive | `calendar.spec.ts` | Mobile `390×844` on `/calendar` | `Personal Calendar` & `Day at a glance` render cleanly, `scrollWidth <= clientWidth`, `0 pageerror` |
