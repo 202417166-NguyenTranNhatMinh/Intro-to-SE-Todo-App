@@ -30,7 +30,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 - Host nhận được bản nháp task trong thời gian chấp nhận được khi demo (đề xuất dưới 10 giây).
 
 ## In Scope
-- **Tài khoản:** đăng ký bằng email, đăng nhập bằng mật khẩu hoặc Google, đăng xuất, khôi phục mật khẩu qua email, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; Profile hiển thị thông tin cơ bản và cho phép đổi username sau khi kiểm tra duy nhất.
+- **Tài khoản:** đăng ký bằng email và xác minh qua link dùng một lần, đăng nhập bằng mật khẩu hoặc Google, đăng xuất, khôi phục mật khẩu qua email, phiên 7 ngày. Người chưa có username phải chọn username duy nhất trước khi sử dụng; Profile hiển thị thông tin cơ bản và cho phép đổi username sau khi kiểm tra duy nhất.
 - **Task (cả hai chế độ):** tiêu đề, mô tả, deadline (ngày, giờ và phút), trạng thái, subtask, sắp xếp tự động. Task cá nhân Done ở phần riêng; task nhóm giữ vị trí theo deadline dù trạng thái thay đổi. Bộ lọc thành viên và trạng thái chỉ có ở danh sách nhóm.
 - **Personal Mode:** task cá nhân với mức quan trọng, hai cách xem và Calendar; task định kỳ thuộc v1 nhưng chưa triển khai *(Planned)*. Xem chi tiết tại [Personal Use Cases](personal-feature/use-cases.md) và [OQ-PER-02](personal-feature/open-questions.md). Không có lọc và tìm kiếm task hoặc AI trong v1.
 - **Group Mode:**

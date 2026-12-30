@@ -100,13 +100,16 @@ Và: trình duyệt không gửi cookie phiên sau đăng xuất thì bị từ 
 Và: token đã sao chép trước đó không bị thu hồi và vẫn có hiệu lực đến khi hết hạn
 
 ### AC-028-1
-Đăng ký bằng Gmail hoặc email khác thành công. Đăng nhập đúng tạo phiên 7 ngày, sai mật khẩu trả 401. Tài khoản mới cần chọn username.
+Đăng ký bằng Gmail hoặc email khác gửi link xác minh thành công, chưa tạo user. Mở link hợp lệ tạo tài khoản; đăng nhập đúng tạo phiên 7 ngày, sai mật khẩu trả 401. Đăng nhập đúng mật khẩu trước khi xác minh trả 403. Tài khoản mới cần chọn username.
 
 ### AC-028-2
 Email trùng kể cả khác hoa thường bị từ chối khi đăng ký. Google có cùng email với tài khoản mật khẩu không được tạo tài khoản hoặc đăng nhập vào tài khoản đó.
 
 ### AC-028-3: Mật khẩu mới
 Khi đăng ký, form và API chấp nhận `Abcde!`, từ chối `Abc!1`, `abcdef!`, `Abc123` và `Abc12 `. API trả 400 khi sai quy tắc.
+
+### AC-028-4: Link xác minh
+Token sai, hết hạn hoặc đã dùng trả 400. Đăng ký lại sau 30 phút tạo token và thông tin chờ mới; token cũ mất hiệu lực. Không có chức năng gửi lại link. Lỗi gửi email cho phép đăng ký lại; không tạo user trước xác minh.
 
 ## UC-029: Khôi phục mật khẩu
 

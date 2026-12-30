@@ -45,3 +45,4 @@ export const loginRequest = emailRequest.extend({ password: loginPassword });
 export const registerRequest = emailRequest.extend({ password, fullName: z.string().trim().min(1).max(100) });
 
 export const resetRequest = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/), password }).strict();
+export const verifyEmailRequest = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).strict();

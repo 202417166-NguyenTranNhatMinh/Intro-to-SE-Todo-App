@@ -6,6 +6,7 @@ import "./auth.css";
 
 type AuthPageLayoutProps = {
   alignBrandLeft?: boolean;
+  icon?: ReactNode;
   title: string;
   description: string;
   children: ReactNode;
@@ -13,6 +14,7 @@ type AuthPageLayoutProps = {
 
 export function AuthPageLayout({
   alignBrandLeft,
+  icon,
   title,
   description,
   children,
@@ -27,6 +29,7 @@ export function AuthPageLayout({
           <span>PulseFlow</span>
         </Link>
         <header className="auth-card__header">
+          {icon}
           <h1 id="auth-title">{title}</h1>
           <p>{description}</p>
         </header>

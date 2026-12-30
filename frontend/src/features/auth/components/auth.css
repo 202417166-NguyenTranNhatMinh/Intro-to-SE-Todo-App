@@ -469,3 +469,28 @@
     transition: none;
   }
 }
+
+.auth-verification-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.auth-verification-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.auth-verification-icon--mail { background: #eff6ff; color: #2563eb; }
+.auth-verification-icon--success { background: #dcfce7; color: #16a34a; }
+.auth-verification-icon--expired { background: #fff7ed; color: #ea580c; }
+.auth-verification-icon--error { background: #fee2e2; color: #dc2626; }
+
+.auth-verification-content { text-align: center; gap: 16px; }
+.auth-verification-address { overflow-wrap: anywhere; font-size: 14px; }
+.auth-verification-hint { margin: 0; color: #64748b; font-size: 14px; line-height: 1.6; }
+.auth-verification-content .auth-back-link { align-self: center; }
+.auth-verification-spinner { align-self: center; color: #2563eb; }
