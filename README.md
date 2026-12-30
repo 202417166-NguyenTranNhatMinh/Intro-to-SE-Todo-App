@@ -40,7 +40,7 @@ Other files:
 
 ### 1. Install the tools
 
-- Node.js 20+ (check with `node -v`)
+- Node.js 22 LTS (22.22.2+ in the 22.x release line) or Node.js 24 LTS (24.15.0+ in the 24.x release line; check with `node -v`). The frontend test dependencies require a supported Node.js version.
 - Git
 - PostgreSQL 15+ (remember the password of the `postgres` user and keep port `5432`)
 
@@ -110,11 +110,26 @@ Open the URL it prints (usually `http://localhost:5173`). Requests to `/api` are
 
 ## Backend scripts
 
+Backend tests are grouped by feature under `backend/tests/`:
+
+- `ai/` — AI suggestions, document extraction, validation and confirmation (including fixtures).
+- `auth/` — email/password, Google sign-in, sessions and username concurrency.
+- `personal/` — personal tasks, subtasks and validation.
+- `groups/` — teams, group tasks, comments and SSE.
+- `invitations/` — group invitation flows.
+- `common/` — shared API contracts, HTTP and utility tests.
+
+The test commands still select tests by testing level, independently of the feature folders.
+
 | Command | What it does |
 |---|---|
 | `npm run dev` | Run the server with auto-restart (tsx watch) |
 | `npm run db:migrate` | Apply pending SQL migrations to the database in `DATABASE_URL` |
-| `npm test` | Run backend tests |
+| `npm test` | Run all `.test.ts` files recursively; database tests are opt-in |
+| `npm run test:unit` | Run the configured unit tests |
+| `npm run test:integration` | Run the configured integration tests |
+| `npm run test:e2e` | Run the configured backend E2E tests |
+| `npm run test:all` | Run all `.test.ts` files and the AI PostgreSQL integration suite |
 | `npm run typecheck` | Check types without building |
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm start` | Run the compiled build from `dist/` |

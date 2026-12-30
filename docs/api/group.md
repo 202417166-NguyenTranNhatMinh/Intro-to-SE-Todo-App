@@ -218,4 +218,4 @@ Khi triển khai, chỉ Host có thể thu hồi lời mời còn Pending. Cách
 
 Host chưa có màn hình hoặc API xem trạng thái các lời mời đã gửi; chức năng này sẽ được bổ sung sau. Hiện lời mời quá hạn được coi là hết hiệu lực khi kiểm tra thời hạn và không còn được tính vào số lời mời chờ, nhưng bản ghi `PENDING` chỉ được chuyển sang `EXPIRED` khi Host mời lại cùng người vào cùng nhóm. Khi thiết kế chức năng theo dõi trạng thái, cần xử lý sự khác biệt này để lời mời quá hạn được hiển thị chính xác.
 
-Kiểm thử hiện có: [phân quyền, người nhận, hết hạn và rollback khi gửi thư lỗi](../../backend/tests/invitationIntegration.test.ts). Cần mở rộng kiểm thử khi có API thu hồi.
+Kiểm thử hiện có: [phân quyền, người nhận, hết hạn và rollback khi gửi thư lỗi](../../backend/tests/invitations/invitationIntegration.test.ts). Cần mở rộng kiểm thử khi có API thu hồi.
