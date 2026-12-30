@@ -1,0 +1,226 @@
+import { expect, test } from "@playwright/test";
+import { attachRuntimeGuards, installPulseFlowApiMock } from "./helpers/mockApi";
+
+test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-029)", () => {
+  test("LandingPage navigates cleanly to LoginPage via Get started without runtime errors", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401] });
+    await installPulseFlowApiMock(page, { user: null });
+
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /Make space for the work/i })).toBeVisible();
+    await page.getByRole("link", { name: "Get started" }).click();
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    guards.assertClean();
+  });
+
+  test("AC-002-1 & UC-005: ProtectedRoute guards unauthenticated, missing-username, and pending-invitation users", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401] });
+    await installPulseFlowApiMock(page, { user: null });
+
+    await page.goto("/personal");
+    await expect(page).toHaveURL(/\/login$/);
+
+    await installPulseFlowApiMock(page, {
+      user: {
+        id: "u-no-handle",
+        email: "hang@example.com",
+        displayName: "Hang Le",
+        avatarUrl: null,
+        username: null,
+        personalView: "IMPORTANCE",
+      },
+    });
+    await page.goto("/personal");
+    await expect(page).toHaveURL(/\/choose-username$/);
+    await expect(page.getByRole("heading", { name: "Choose a username" })).toBeVisible();
+
+    const inviteToken = "c".repeat(64);
+    await installPulseFlowApiMock(page);
+    await page.addInitScript((token) => {
+      sessionStorage.setItem("pulseflow_pending_invitation", `/invitations/${token}?action=accept`);
+    }, inviteToken);
+    await page.goto("/personal");
+    await expect(page).toHaveURL(new RegExp(`/invitations/${inviteToken}\\?action=accept$`));
+    guards.assertClean();
+  });
+
+  test("AC-028-1 & AC-005-1: LoginPage validates inputs, handles wrong password, toggles password, signs in & out", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401] });
+    await installPulseFlowApiMock(page, { user: null });
+    await page.goto("/login?authError=password");
+
+    await expect(
+      page.getByText("This email already uses a password. Sign in with your email and password."),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("Enter your email address.")).toBeVisible();
+    await expect(page.getByText("Use at least 6 characters.")).toBeVisible();
+
+    const passwordInput = page.getByLabel("Password", { exact: true });
+    await expect(passwordInput).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Show password", exact: true }).click();
+    await expect(passwordInput).toHaveAttribute("type", "text");
+
+    await page.getByLabel("Email address", { exact: true }).fill("hang@example.com");
+    await passwordInput.fill("WrongPass!1");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("Invalid email or password.")).toBeVisible();
+
+    await passwordInput.fill("ValidPass!1");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/personal$/);
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    guards.assertClean();
+  });
+
+  test("AC-028-2 & AC-028-3: RegisterPage validates form, prevents duplicate email, and confirms account creation", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401, 409] });
+    await installPulseFlowApiMock(page, { user: null });
+    await page.goto("/register");
+
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Enter your full name.")).toBeVisible();
+
+    await page.getByLabel("Full name", { exact: true }).fill("Hang Le");
+    await page.getByLabel("Email", { exact: true }).fill("existing@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("StrongPass!1");
+    await page.getByLabel("Confirm password", { exact: true }).fill("Mismatch!1");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Passwords do not match.")).toBeVisible();
+
+    await page.getByLabel("Confirm password", { exact: true }).fill("StrongPass!1");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("An account with this email already exists.")).toBeVisible();
+
+    await page.getByLabel("Email", { exact: true }).fill("hang.new@example.com");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("heading", { name: "Account created" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Continue to login" })).toBeVisible();
+    guards.assertClean();
+  });
+
+  test("UC-029 & AC-029-0..2: ForgotPasswordPage handles server error & retry; ResetPasswordPage guards missing/expired tokens & Cancel", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [400, 401, 500] });
+    await installPulseFlowApiMock(page, { user: null, failForgotPasswordOnce: true });
+
+    await page.goto("/forgot-password");
+    await page.getByLabel("Email address", { exact: true }).fill("hang@example.com");
+    await page.getByRole("button", { name: "Send reset link" }).click();
+    await expect(page.getByText("Mail service temporarily down.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Send reset link" }).click();
+    await expect(page.getByText("Request accepted")).toBeVisible();
+
+    await page.goto("/reset-password");
+    await expect(page.getByText("This reset link is incomplete")).toBeVisible();
+
+    // Expired token -> HTTP 400 + Cancel returns to /login (AC-029-0, AC-029-1)
+    await page.goto("/reset-password?token=expired-token");
+    await page.getByLabel("New password", { exact: true }).fill("UpdatedPass!1");
+    await page.getByLabel("Confirm new password", { exact: true }).fill("UpdatedPass!1");
+    await page.getByRole("button", { name: "Update password" }).click();
+    await expect(page.getByText("Reset link expired.")).toBeVisible();
+
+    await page.getByRole("link", { name: "Cancel" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    // Valid token flow
+    await page.goto("/reset-password?token=valid-reset-token");
+    await page.getByLabel("New password", { exact: true }).fill("UpdatedPass!1");
+    await page.getByLabel("Confirm new password", { exact: true }).fill("UpdatedPass!1");
+    await page.getByRole("button", { name: "Update password" }).click();
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByText("Password updated. Sign in with your new password.")).toBeVisible();
+    guards.assertClean();
+  });
+
+  test("UC-002 & AC-002-2..3: ChooseUsernamePage checks availability, supports suggestions, uppercase normalization & Sign out", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401] });
+    const mockState = await installPulseFlowApiMock(page, {
+      user: {
+        id: "u-new",
+        email: "hang@example.com",
+        displayName: "Hang Le",
+        avatarUrl: null,
+        username: null,
+        personalView: "IMPORTANCE",
+      },
+    });
+
+    await page.goto("/choose-username");
+    const input = page.getByRole("textbox", { name: "Username", exact: true });
+    const saveBtn = page.getByRole("button", { name: "Save username" });
+
+    await input.fill("ab");
+    await expect(page.getByText("Invalid username format.")).toBeVisible();
+    await expect(saveBtn).toBeDisabled();
+
+    await input.fill("taken_user");
+    await expect(page.getByText("Username already taken")).toBeVisible();
+    await expect(saveBtn).toBeDisabled();
+
+    // Suggestion chip fills username and checks availability
+    await page.getByRole("button", { name: "@hang_le_work" }).click();
+    await expect(input).toHaveValue("hang_le_work");
+    await expect(page.getByText("Username available")).toBeVisible();
+
+    // Uppercase characters normalize cleanly (BR-AUTH-06)
+    await input.fill("HaNg_E2E_Handle");
+    await expect(page.getByText("Username available")).toBeVisible();
+    await expect(saveBtn).toBeEnabled();
+
+    await saveBtn.click();
+    await expect(page).toHaveURL(/\/personal$/);
+
+    // Re-check Sign out from ChooseUsernamePage directly
+    mockState.user = {
+      id: "u-new-2",
+      email: "other@example.com",
+      displayName: "Other User",
+      avatarUrl: null,
+      username: null,
+      personalView: "IMPORTANCE",
+    };
+    await page.goto("/choose-username");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    guards.assertClean();
+  });
+
+  test("Responsive Mobile (390x844): LoginPage renders cleanly with no runtime error or horizontal overflow", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401] });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installPulseFlowApiMock(page, { user: null });
+
+    await page.goto("/login");
+    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(true);
+    guards.assertClean();
+  });
+});
