@@ -31,3 +31,8 @@ Danh sách task rỗng là kết quả tạo nháp hợp lệ. Hệ thống thô
 ### BR-AI-11: Xác nhận bản nháp cần ít nhất một task
 
 Khi Host xóa hết task, Review hiển thị cảnh báo và khóa Confirm đến khi có task trở lại. API từ chối danh sách rỗng với HTTP 400. Cả hai trường hợp BR-AI-10 và BR-AI-11 đều không ghi task, subtask hay phát sự kiện SSE tạo task.
+
+
+### BR-AI-12: Hạn mức tạo nháp theo nhóm
+
+Mỗi nhóm được gọi AI tối đa 3 lần trong một ngày theo giờ Việt Nam (00:00 đến trước 00:00 hôm sau). Host dùng chung 3 lượt cho văn bản, PDF và DOCX trong nhóm. Nhóm khác có hạn mức ngày riêng. Không cộng dồn lượt thừa. Tính lượt ngay trước khi gọi nhà cung cấp, kể cả phản hồi rỗng hoặc lỗi. Đầu vào bị từ chối, yêu cầu bị chặn và Confirm không trừ lượt.

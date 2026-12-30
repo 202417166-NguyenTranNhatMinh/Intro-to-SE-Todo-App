@@ -207,6 +207,7 @@ test(
         "008_group_tasks.sql",
         "009_group_task_importance.sql",
         "013_subtask_title_version.sql",
+        "014_group_ai_usage.sql",
       ];
 
 
@@ -311,6 +312,14 @@ test(
               : value;
           },
         });
+
+      const { reserveGroupDraft } = await import("../src/repo/aiUsageRepo");
+      const results = await Promise.all(Array.from({ length: 4 }, () => reserveGroupDraft(groupId)));
+      assert.equal(results.filter(Boolean).length, 3);
+      await client.query("UPDATE group_ai_usage SET usage_day = usage_day - 1 WHERE group_id = $1", [groupId]);
+      assert.equal(await reserveGroupDraft(groupId), true);
+      const usage = await client.query("SELECT calls FROM group_ai_usage WHERE group_id = $1", [groupId]);
+      assert.equal(usage.rows[0].calls, 1);
 
       // Start Express on a random available port.
       server = await new Promise((resolve) => {

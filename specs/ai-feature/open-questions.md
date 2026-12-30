@@ -18,8 +18,6 @@ Các quyết định dưới đây còn chờ chốt. Hành vi hiện có đư�
 
 ### OQ-AI-06: Có tạo task từ văn bản trong chế độ cá nhân không?
 
-### OQ-AI-07: Có giới hạn số lượt dùng AI hằng ngày theo nhóm không?
-
 ## Câu hỏi về feature đã chốt
 
 ### OQ-AI-08: Giới hạn đầu vào và số task cho AI tạo task là bao nhiêu?

@@ -30,11 +30,14 @@ paths:
         "403": {description: Host and username required}
         "404": {description: Group not found}
         '429':
-          description: Host draft bucket empty
+          description: Host rate limit or daily team quota reached
           headers:
             Retry-After:
-              schema: {type: integer, minimum: 1, maximum: 20}
-              description: Seconds until next token
+              schema: {type: integer, minimum: 1, maximum: 86400}
+              description: Seconds until retry
+            X-AI-Limit:
+              schema: {type: string, enum: [daily]}
+              description: Present when the team has used all three requests today
         default: {description: Request failed}
   /api/groups/{groupId}/ai/draft/file:
     post:
@@ -59,11 +62,14 @@ paths:
         "403": {description: Host and username required}
         "404": {description: Group not found}
         '429':
-          description: Host draft bucket empty
+          description: Host rate limit or daily team quota reached
           headers:
             Retry-After:
-              schema: {type: integer, minimum: 1, maximum: 20}
-              description: Seconds until next token
+              schema: {type: integer, minimum: 1, maximum: 86400}
+              description: Seconds until retry
+            X-AI-Limit:
+              schema: {type: string, enum: [daily]}
+              description: Present when the team has used all three requests today
         default: {description: Request failed}
   /api/groups/{groupId}/ai/confirm:
     post:

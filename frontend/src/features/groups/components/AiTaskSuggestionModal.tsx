@@ -103,14 +103,15 @@ export function AiTaskSuggestionModal({
   const [promptText, setPromptText] = useState("");
 
   const [draftTasks, setDraftTasks] = useState<EditableAiTask[]>([]);
+  const [dailyLimit, setDailyLimit] = useState(false);
   const [retryUntil, setRetryUntil] = useState(0);
   const [now, setNow] = useState(Date.now);
   const secondsLeft = Math.max(0, Math.ceil((retryUntil - now) / 1000));
   useEffect(() => {
     if (!secondsLeft) return;
-    const timer = window.setTimeout(() => setNow(Date.now()), 1000);
+    const timer = window.setTimeout(() => setNow(Date.now()), dailyLimit ? retryUntil - Date.now() : 1000);
     return () => window.clearTimeout(timer);
-  }, [secondsLeft, retryUntil]);
+  }, [secondsLeft, retryUntil, dailyLimit]);
   const [generating, setGenerating] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
@@ -178,6 +179,7 @@ export function AiTaskSuggestionModal({
     } catch (reason) {
       if (reason instanceof DraftLimitError) {
         const start = Date.now();
+        setDailyLimit(reason.daily);
         setNow(start);
         setRetryUntil(start + reason.seconds * 1000);
         return;
@@ -426,7 +428,12 @@ export function AiTaskSuggestionModal({
               </p>
             )}
 
-            {secondsLeft > 0 && (
+            {secondsLeft > 0 && dailyLimit && (
+              <p className="pf-ai-retry pf-ai-daily-limit" role="alert">
+                This team has used all 3 AI requests for today. Try again at midnight (UTC+7).
+              </p>
+            )}
+            {secondsLeft > 0 && !dailyLimit && (
               <p className="pf-ai-retry" role="timer">Try again in {secondsLeft} {secondsLeft === 1 ? "second" : "seconds"}.</p>
             )}
             <footer className="group-task-form__footer">

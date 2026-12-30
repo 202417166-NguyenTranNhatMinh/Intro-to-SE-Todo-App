@@ -48,6 +48,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
   let server: ReturnType<typeof app.listen> | undefined;
   let baseUrl = "";
 
+  let dailyFull = false;
   let aiCalls = 0;
   let roleLookups = 0;
   let capturedAiRequest: unknown = null;
@@ -92,6 +93,8 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
       return { rows: [], rowCount: 0 };
     }
 
+    if (sql.includes("from group_ai_usage")) return { rows: [] };
+    if (sql.includes("insert into group_ai_usage")) return { rows: dailyFull ? [] : [{ calls: 1 }] };
     if (sql.includes("from groups g")) {
       roleLookups++;
 
@@ -455,6 +458,20 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
     const originalNow = Date.now;
     const afterRefill = originalNow() + 20001;
     Date.now = () => afterRefill;
+    await t.test("Daily group limit blocks LLM calls without consuming the restored token", async () => {
+      const before = aiCalls;
+      dailyFull = true;
+      try {
+        const response = await sendRequest(hostId, { text: "Prepare the report" });
+        assert.equal(response.status, 429);
+        assert.equal(response.headers.get("X-AI-Limit"), "daily");
+        const retry = Number(response.headers.get("Retry-After"));
+        assert.ok(retry > 0 && retry <= 86400);
+        assert.equal(aiCalls, before);
+      } finally {
+        dailyFull = false;
+      }
+    });
     // 16. EMPTY DRAFT
 
     await t.test("Return an empty draft when no tasks are found", async () => {

@@ -130,6 +130,8 @@ test("AI File API: upload integration", async (t) => {
       };
     }
 
+    if (sql.includes("from group_ai_usage")) return { rows: [] };
+    if (sql.includes("insert into group_ai_usage")) return { rows: [{ calls: 1 }] };
     if (sql.includes("from groups g")) {
       const queriedGroupId = values?.[0];
       const queriedUserId = values?.[1];
