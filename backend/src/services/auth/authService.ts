@@ -1,6 +1,8 @@
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { AppError } from "../../utils/AppError";
-import { issueReset, consumeReset, findCredentials, findUserById, insertPasswordUser } from "../../repo/userRepo";
+import { issueReset, consumeReset, findCredentials, findUserById } from "../../repo/userRepo";
+import { createPendingRegistration, removePendingRegistration, confirmPendingRegistration, findPendingPassword } from "../../repo/registrationRepo";
+import { requireVerificationEmailService, sendVerificationEmail } from "./verificationEmail";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import { env } from "../../config/env";
@@ -70,14 +72,34 @@ async function hashPassword(password: string) {
 }
 
 export async function registerAccount(email: string, fullName: string, password: string) {
-  const id = await insertPasswordUser(email, fullName, await hashPassword(password));
-  if (!id) throw AppError.conflict("This email already has an account.");
+  requireVerificationEmailService();
+  const token = randomBytes(32).toString("hex");
+  const verificationDigest = digest(token);
+  const created = await createPendingRegistration(email, fullName, await hashPassword(password), verificationDigest);
+  if (!created) throw AppError.conflict("This email already has an account or a pending registration.");
+  try {
+    await sendVerificationEmail(email, token);
+  } catch (error) {
+    // Allow a fresh registration if the email could not be sent.
+    await removePendingRegistration(verificationDigest);
+    throw error;
+  }
+}
+
+export async function verifyEmail(token: string) {
+  if (!(await confirmPendingRegistration(digest(token)))) {
+    throw AppError.badRequest("Invalid or expired verification link.");
+  }
 }
 
 export async function loginAccount(email: string, password: string) {
   const account = await findCredentials(email);
-  const [, salt, hash] = account?.password_hash?.split("$") ?? [];
+  const pendingHash = account ? undefined : await findPendingPassword(email);
+  const [, salt, hash] = (account?.password_hash ?? pendingHash)?.split("$") ?? [];
   const key = await derive(password, salt ?? randomBytes(16).toString("hex"));
+  if (!account && pendingHash && hash && timingSafeEqual(key, Buffer.from(hash, "hex"))) {
+    throw AppError.forbidden("Verify your email before signing in.");
+  }
   if (!account || !hash || !timingSafeEqual(key, Buffer.from(hash, "hex"))) {
     throw AppError.unauthorized("Incorrect email or password.");
   }

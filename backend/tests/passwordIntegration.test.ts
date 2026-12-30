@@ -8,6 +8,7 @@ import { Client } from "pg";
 import app from "../src/app";
 import { pool } from "../src/config/db";
 import { env } from "../src/config/env";
+import { registerRequest } from "../src/contracts/auth";
 
 test("password auth, session, provider conflicts and single-use reset via email", {
   skip: process.env.RUN_DB_INTEGRATION !== "1",
@@ -17,6 +18,10 @@ test("password auth, session, provider conflicts and single-use reset via email"
   await client.connect();
   const originalQuery = pool.query;
   const originalConnect = pool.connect;
+  const registrationFetch = globalThis.fetch;
+  const registrationMailConfig = { resendApiKey: env.resendApiKey, resendFrom: env.resendFrom };
+  const verificationTokens = new Map<string, string>();
+  let failVerificationEmail = false;
   let server: ReturnType<typeof app.listen> | undefined;
   const abort = new AbortController();
   const timeout = setTimeout(() => abort.abort(), 15000);
@@ -29,7 +34,7 @@ test("password auth, session, provider conflicts and single-use reset via email"
     }
     (pool as any).query = client.query.bind(client);
     (pool as any).connect = async () => ({ query: client.query.bind(client), release() {} });
-    server = await new Promise((resolve) => {
+    server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
       const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
     });
     const address = server.address();
@@ -38,14 +43,59 @@ test("password auth, session, provider conflicts and single-use reset via email"
     const post = (route: string, data: object) => fetch(base + route, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
     });
+    env.resendApiKey = "test";
+    env.resendFrom = "test@example.com";
+    globalThis.fetch = async (url, options) => {
+      if (String(url) !== "https://api.resend.com/emails") return registrationFetch(url, options);
+      if (failVerificationEmail) return new Response("{}", { status: 503 });
+      const mail = JSON.parse(String(options?.body));
+      const link = new URL(mail.html.match(/href="([^"]+)"/)[1]);
+      verificationTokens.set(mail.to[0], new URLSearchParams(link.hash.slice(1)).get("token")!);
+      return new Response("{}");
+    };
     const credentials = { email: "Example@gmail.com", password: "Abcde!" };
     const registration = { ...credentials, fullName: "Test User" };
-    for (const password of ["Abc!1", "abcdef!", "Abc123", "Abc12 ", "A!" + "a".repeat(127)]) {
+    for (const password of ["Abc12 ", "A!" + "a".repeat(127)]) {
+      assert.equal(registerRequest.safeParse({ ...registration, password }).success, false);
+    }
+    for (const password of ["Abc!1", "abcdef!", "Abc123"]) {
       assert.equal((await post("register", { ...registration, password })).status, 400);
     }
     assert.equal((await post("register", registration)).status, 201);
     assert.equal((await post("register", { ...registration, email: "example@gmail.com" })).status, 409);
     assert.equal((await post("login", { ...credentials, password: "incorrect" })).status, 401);
+    assert.equal((await post("login", credentials)).status, 403);
+    const token = verificationTokens.get("example@gmail.com")!;
+    assert.match(token, /^[a-f0-9]{64}$/);
+    const pending = await client.query("SELECT verification_digest FROM pending_registrations WHERE email = 'example@gmail.com'");
+    assert.equal(pending.rows[0].verification_digest, crypto.createHash("sha256").update(token).digest("hex"));
+    assert.equal((await client.query("SELECT 1 FROM users WHERE email = 'example@gmail.com'")).rowCount, 0);
+    assert.equal((await post("verify-email", { token: "a".repeat(64) })).status, 400);
+    const verify = await post("verify-email", { token });
+    assert.equal(verify.status, 200);
+    assert.equal(verify.headers.get("set-cookie"), null);
+    assert.equal((await post("verify-email", { token })).status, 400);
+    assert.equal((await client.query("SELECT 1 FROM users WHERE email = 'example@gmail.com' AND email_verified_at IS NOT NULL")).rowCount, 1);
+
+    const expiredRegistration = { ...registration, email: "expired@example.com" };
+    assert.equal((await post("register", expiredRegistration)).status, 201);
+    const expiredToken = verificationTokens.get(expiredRegistration.email)!;
+    await client.query("UPDATE pending_registrations SET expires_at = now() - interval '1 second' WHERE email = $1", [expiredRegistration.email]);
+    assert.equal((await post("verify-email", { token: expiredToken })).status, 400);
+    assert.equal((await post("register", { ...expiredRegistration, password: "Newpass!" })).status, 201);
+    const replacementToken = verificationTokens.get(expiredRegistration.email)!;
+    assert.notEqual(replacementToken, expiredToken);
+    assert.equal((await post("verify-email", { token: expiredToken })).status, 400);
+    assert.equal((await post("verify-email", { token: replacementToken })).status, 200);
+    assert.equal((await post("login", { email: expiredRegistration.email, password: expiredRegistration.password })).status, 401);
+    assert.equal((await post("login", { email: expiredRegistration.email, password: "Newpass!" })).status, 200);
+
+    const failedRegistration = { ...registration, email: "failed@example.com" };
+    failVerificationEmail = true;
+    assert.equal((await post("register", failedRegistration)).status, 503);
+    failVerificationEmail = false;
+    assert.equal((await post("register", failedRegistration)).status, 201);
+
     const login = await post("login", credentials);
     assert.equal(login.status, 200);
     const cookie = login.headers.get("set-cookie")!;
@@ -60,6 +110,7 @@ test("password auth, session, provider conflicts and single-use reset via email"
     await assert.rejects(upsertGoogleUser(google), { code: "23505" });
     await upsertGoogleUser({ ...google, email: "other@example.com" });
     assert.equal((await post("register", { ...registration, email: "other@example.com" })).status, 409);
+    globalThis.fetch = registrationFetch;
     const originalFetch = globalThis.fetch;
     const saved = { resendApiKey: env.resendApiKey, resendFrom: env.resendFrom };
     const links: string[] = [];
@@ -115,6 +166,8 @@ test("password auth, session, provider conflicts and single-use reset via email"
   } finally {
     clearTimeout(timeout);
     abort.abort();
+    globalThis.fetch = registrationFetch;
+    Object.assign(env, registrationMailConfig);
     (pool as any).query = originalQuery;
     (pool as any).connect = originalConnect;
     if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));

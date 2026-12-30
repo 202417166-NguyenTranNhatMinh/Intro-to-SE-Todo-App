@@ -182,7 +182,7 @@ After either sign-in method, new and existing users without a username must choo
 
 ## Account access and AI setup
 
-Run `npm run db:migrate` in `backend` through migration 014. Registration with an email and password and Google sign-in share one account per normalized email. See [Auth API](docs/api/auth.md). Password recovery uses the same Resend credentials as invitations.
+Run `npm run db:migrate` in `backend` through migration 015. Registration with an email and password and Google sign-in share one account per normalized email. See [Auth API](docs/api/auth.md). Password registration requires a one-time verification link (30 minutes); no resend. Password recovery and verification use the same Resend credentials as invitations. Accounts created before migration 015 keep their login access.
 
 For AI suggestions, run `npm ci` in `backend`, set `AI_API_KEY` and `AI_MODEL` in `backend/.env`, and restart the server. Gemini is the default. Set `AI_PROVIDER=openai` for OpenAI. Only a Host can generate and confirm drafts. Each upload accepts one PDF or DOCX up to 20 MiB. See [AI API](docs/api/ai.md) and [AI design](docs/api/ai.md).
 

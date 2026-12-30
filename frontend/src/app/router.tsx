@@ -15,6 +15,7 @@ import { MyProfilePage } from "../pages/ProfilePage";
 import { GroupTasksPage } from "../pages/GroupTasksPage";
 import { ReferencedGroupTasksPage } from "../pages/ReferencedGroupTasksPage";
 import { RegisterPage } from "../pages/RegisterPage";
+import { VerifyEmailPage } from "../pages/VerifyEmailPage";
 import { ProtectedRoute, useProtectedAuth } from "./ProtectedRoute";
 
 function PersonalRoute() {
@@ -56,6 +57,7 @@ export function AppRouter() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route
           path="/invitations/:token"
           element={<InvitationResponsePage />}
