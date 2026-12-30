@@ -4,9 +4,10 @@
   "description": "",
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
-    "test:unit": "tsx --test tests/backendUnit.test.ts",
-    "test:integration": "tsx --test tests/backendHttpIntegration.test.ts",
-    "test:e2e": "tsx --test tests/backendAuthE2e.test.ts",
+    "test:unit": "tsx --test tests/aiConfirmRepo.test.ts tests/aiConfirmService.test.ts tests/aiDraftService.test.ts tests/aiOutputValidationService.test.ts tests/backendUnit.test.ts tests/deadlineService.test.ts tests/inputValidationService.test.ts tests/llmService.test.ts tests/privacyService.test.ts tests/taskValidation.test.ts",
+    "test:integration": "tsx --test tests/aiApiIntegration.test.ts tests/aiConfirmApiIntegration.test.ts tests/aiFileApiIntegration.test.ts tests/authSessionExpiry.test.ts tests/backendAuthE2e.test.ts tests/backendHttpIntegration.test.ts tests/aiConfirmPostgres.integration.ts tests/usernameConcurrency.test.ts",
+    "test:e2e": "tsx --test tests/commentIntegration.test.ts tests/googleAuthIntegration.test.ts tests/groupIntegration.test.ts tests/groupTask.test.ts tests/groupTaskAcceptance.test.ts tests/invitationIntegration.test.ts tests/passwordIntegration.test.ts tests/personalIntegration.test.ts tests/personalTaskAcceptance.test.ts",
+    "test:all": "tsx --test tests/*.test.ts tests/aiConfirmPostgres.integration.ts",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
