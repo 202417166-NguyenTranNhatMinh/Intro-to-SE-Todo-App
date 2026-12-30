@@ -85,7 +85,7 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
     guards.assertClean();
   });
 
-  test("AC-028-2 & AC-028-3: RegisterPage validates form, prevents duplicate email, and confirms account creation", async ({
+  test("AC-028-2..4: RegisterPage validates form, prevents duplicate email, and shows Check your email", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401, 409] });
@@ -120,8 +120,10 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
 
     await page.getByLabel("Email", { exact: true }).fill("hang.new@example.com");
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByRole("heading", { name: "Account created" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Continue to login" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+    await expect(page.getByText("hang.new@example.com", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+    await expect(page.getByText(/resend/i)).toHaveCount(0);
     guards.assertClean();
   });
 

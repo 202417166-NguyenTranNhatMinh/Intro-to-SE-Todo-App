@@ -1,10 +1,10 @@
 # Frontend Test Scenarios — Authentication, Personal Tasks & Personal Calendar
 
 **Scope:** Authentication & Route Protection, Personal Tasks Management, Personal Calendar.  
-**Reference Branch:** `develop` (`353cd2a`) · **Test Branch:** `test/frontend-personal-auth`  
+**Reference Branch:** `develop` (`fb82201`) · **Test Branch:** `test/frontend-personal-auth`  
 **Testing Stack:**
 - **Unit & Integration Tests:** Vitest + React Testing Library + jsdom (`frontend/tests/unit/`, `frontend/tests/integration/`)
-- **End-to-End (E2E) Tests:** Playwright on Chromium (`frontend/e2e/auth.spec.ts`, `frontend/e2e/personal-tasks.spec.ts`, `frontend/e2e/calendar.spec.ts`) with `attachRuntimeGuards` (`0 pageerror`, `0 console.error` outside intentional HTTP error negative tests) and deterministic API mocking via `page.route`.
+- **End-to-End (E2E) Tests:** Playwright on Chromium (`frontend/e2e/auth.spec.ts`, `frontend/e2e/personal-tasks.spec.ts`, `frontend/e2e/calendar.spec.ts`) with `attachRuntimeGuards` (`0 pageerror`, `0 console.error` outside intentional HTTP error negative tests) and deterministic API mocking via `page.route` (running alongside `frontend/e2e/email-verification.spec.ts` from `develop` PR #48).
 
 ---
 
@@ -12,7 +12,7 @@
 
 | Feature Area | Unit Tests | Integration Tests | E2E Tests (Playwright) | Total Test Cases |
 |---|---:|---:|---:|---:|
-| **Authentication & Routing** (`LandingPage`, `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `ChooseUsernamePage`, `ProtectedRoute`) | 7 | 5 | 7 | **19** |
+| **Authentication & Routing** (`LandingPage`, `LoginPage`, `RegisterPage`, `VerifyEmailPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `ChooseUsernamePage`, `ProtectedRoute`) | 7 | 5 | 7 *(+3 in `email-verification.spec.ts` from `develop`)* | **19** |
 | **Personal Tasks** (`PersonalPage`, `SubtaskRow`, `DeadlineFields`, `PersonalOverview`, `PersonalViewPicker`, `useTaskDeadlineClock`) | 4 | 3 | 3 *(includes 1 `test.fail` catching pre-existing 390px CSS overflow)* | **10** |
 | **Personal Calendar** (`CalendarPage`, `CalendarControlsBar`, `TimeBlockGrid`, `MiniMonthCalendar`, `CalendarTaskDialogs`, `TimeBlockModal`, `UnscheduledTasksCard`) | 4 | 3 | 3 | **10** |
 | **Total** | **15** | **11** | **13** | **39** |
@@ -21,7 +21,7 @@
 
 ## 2. Intentional Exclusions (Aligned with `develop`)
 
-The following items appeared in older outlines but are **excluded rather than mocked as fake tests** because they are not implemented on `develop` (`353cd2a`) or conflict with the current specification:
+The following items appeared in older outlines but are **excluded rather than mocked as fake tests** because they are not implemented on `develop` (`fb82201`) or conflict with the current specification:
 
 1. **Personal AI Sort (`useAiSort` & `frontend/e2e/ai-sort.spec.ts`):** All files in `frontend/src/features/ai-sort/` (`api.ts`, `types.ts`, `hooks/useAiSort.ts`) are currently empty `0-byte` placeholders. Per `README.md` and [specs/ai-feature/use-cases.md](../../specs/ai-feature/use-cases.md), the AI feature implemented on `develop` is `UC-027` (AI Task Suggestion for Group Host via `AiTaskSuggestionModal`), not Personal Mode AI Sort.
 2. **Manual Task Reordering (`useReorderTasks`) & Personal Search/Filtering:** `frontend/src/features/tasks/hooks/useReorderTasks.ts` is currently an empty `0-byte` file. Additionally, [BR-TASK-14](../../specs/personal-feature/business-rules.md#L11) and [AC-010-11](../../specs/personal-feature/acceptance-criteria.md#L125-L127) explicitly state that the Personal Tasks list has no filter or search bar—only view mode switching between `View: Importance` and `View: Time` (`PersonalViewPicker`).
@@ -40,7 +40,7 @@ The following items appeared in older outlines but are **excluded rather than mo
 | UT-AUTH-02 | `BR-AUTH-01`, `UC-028` | `authValidation.test.ts` | `validatePassword` | Enforces login password length boundaries of `6–128` characters |
 | UT-AUTH-03 | `AC-028-3`, `BR-AUTH-01` | `authValidation.test.ts` | `validateNewPassword` | Accepts `Abcde!`, `Überpass@1` (Unicode uppercase); rejects `Abc!1`, `abcdef!`, `Abc123`, `Abc12 ` (spaces do not count as special characters) |
 | UT-AUTH-04 | `UC-016` / Guard | `authValidation.test.ts` | `pending.ts` | Persists only `/invitations/<64-hex>?action=accept\|reject` paths in `sessionStorage`, rejecting malformed/malicious URLs |
-| UT-AUTH-05..07 | `AC-001-5`, `AC-028-1`, `AC-029-2` | `authValidation.test.ts` | `features/auth/api.ts` | Verifies HTTP `200/201/202/204/401` contracts for login, register, forgot/reset password, `/me`, username & logout |
+| UT-AUTH-05..07 | `AC-001-5`, `AC-028-1`, `AC-028-4`, `AC-029-2` | `authValidation.test.ts` | `features/auth/api.ts` | Verifies HTTP `200/201/202/204/400/401/500` contracts for login, register, verify-email, forgot/reset password, `/me`, username & logout |
 | UT-PER-01 | `AC-006-3`, `AC-010-5`, `AC-010-6` | `personalTasksUtils.test.ts` | `evaluateTaskTiming`, `getTodayDateString` | Evaluates overdue status in `+07:00`; `completed` tasks or tasks without deadlines always have `isOverdue: false` |
 | UT-PER-02 | `UC-006`, `UC-009`, `UC-011` | `personalTasksUtils.test.ts` | `toBackendStatus`, `mapTask` | Maps `TODO/IN_PROGRESS/DONE` and converts UTC deadlines to `Asia/Ho_Chi_Minh` |
 | UT-PER-03 | `AC-006-1`, `AC-010-4`, `BR-TASK-09` | `personalTasksUtils.test.ts` | `createPersonalTask`, `patchPersonalTask`, `getSavedViewMode`, `saveViewMode` | Sends `+07:00` payloads, retains only persisted subtask UUIDs, and saves `IMPORTANCE/TIME` view mode |
@@ -58,7 +58,7 @@ The following items appeared in older outlines but are **excluded rather than mo
 |---|---|---|---|---|
 | IT-AUTH-01 | `UC-001`, `UC-028` | `authFlows.test.tsx` | `LandingPage` + Router | Renders hero heading and links `Get started` to `/login` |
 | IT-AUTH-02 | `AC-028-1`, `UC-001` | `authFlows.test.tsx` | `LoginPage` + `LoginForm` + `useAuth` | Recovers from `/api/auth/me` error via `Try again`; shows `Password updated` banner; validates empty fields; signs in to `/personal` |
-| IT-AUTH-03 | `AC-028-2`, `AC-028-3` | `authFlows.test.tsx` | `RegisterPage` | Reports name/email/password mismatch errors; handles both confirmation (`Continue to login`) and auto-login flows |
+| IT-AUTH-03 | `AC-028-2..4`, `BR-AUTH-09` | `authFlows.test.tsx` | `RegisterPage` + `VerifyEmailPage` | Reports name/email/password mismatch errors; renders `Check your email` (lowercase address, `Back to sign in`, no resend); verifies `VerifyEmailPage` malformed/expired (`400`), server error (`500`), and `Email verified!` (`200`) states |
 | IT-AUTH-04 | `UC-029`, `AC-029-0..4` | `authFlows.test.tsx` | `ForgotPasswordPage` + `ResetPasswordPage` | Handles `500` error then retries `202 Accepted`; blocks missing token & `expired-token` (`400`); supports `Cancel` to `/login` and valid reset |
 | IT-AUTH-05 | `UC-002`, `AC-002-1..3`, `AC-005-1`, `BR-AUTH-06` | `authFlows.test.tsx` | `ChooseUsernamePage` + `ProtectedRoute` | Redirects missing username to `/choose-username`; supports `Sign out`; validates short/taken names, suggestion chip `@hang_le_work`, lowercase normalization, and pending invite guard |
 | IT-PER-01 | `UC-006..UC-011`, `AC-010-8..10`, `AC-011-1..3` | `personalTasksFlow.test.tsx` | `PersonalPage` + `TasksProvider` + `PersonalOverview` + `PersonalViewPicker` + `DeadlineFields` + `SubtaskRow` | Quick Add; modal `Cancel`; `DeadlineFields` (`Choose time` + `Clear`); `SubtaskRow` toggle; `Done → Completed → In progress`; `☆ Normal → ★ Important` toggle; view switch & Delete |
@@ -77,7 +77,7 @@ The following items appeared in older outlines but are **excluded rather than mo
 | E2E-AUTH-01 | `UC-001` | `auth.spec.ts` | `LandingPage` → click `Get started` | Navigates cleanly to `/login`, `0 pageerror`, `0 console.error` |
 | E2E-AUTH-02 | `AC-002-1`, `UC-005`, `UC-016` | `auth.spec.ts` | `ProtectedRoute` guards unauthenticated / missing-username / pending-invitation states | Redirects accurately to `/login`, `/choose-username`, `/invitations/:token?action=accept` |
 | E2E-AUTH-03 | `AC-028-1`, `AC-005-1` | `auth.spec.ts` | `LoginPage` (`?authError=password`, empty validation, `Show password`, invalid credentials, login & sign out) | Toggles password visibility, shows `401` error, signs in to `/personal`, signs out to `/login` |
-| E2E-AUTH-04 | `AC-028-2`, `AC-028-3` | `auth.spec.ts` | `RegisterPage` (empty validation, missing uppercase/special char, confirm mismatch, duplicate email `409`, successful sign-up) | Shows exact error messages and transitions to `Account created` |
+| E2E-AUTH-04 | `AC-028-2..4`, `BR-AUTH-09` | `auth.spec.ts` | `RegisterPage` (empty validation, missing uppercase/special char, confirm mismatch, duplicate email `409`, successful sign-up) | Shows exact error messages and transitions to `Check your email` with `Back to sign in` and no resend action |
 | E2E-AUTH-05 | `UC-029`, `AC-029-0..2` | `auth.spec.ts` | `ForgotPasswordPage` (`500` → retry `202`) & `ResetPasswordPage` (missing token, `expired-token`, `Cancel`, valid reset) | Reports expired link error, `Cancel` returns to `/login`, reset succeeds with notice |
 | E2E-AUTH-06 | `UC-002`, `AC-002-2..3`, `BR-AUTH-06` | `auth.spec.ts` | `ChooseUsernamePage` (too short, taken, suggestion chip `@hang_le_work`, uppercase normalization, direct `Sign out`) | Disables submit when invalid, saves lowercase username to `/personal`, signs out to `/login` |
 | E2E-AUTH-07 | Responsive | `auth.spec.ts` | Mobile `390×844` on `/login` | Full form visible, `scrollWidth <= clientWidth`, `0 pageerror` |
@@ -102,7 +102,7 @@ npm run test:integration
 # 3. All Unit + Integration Tests (26 cases)
 npm test
 
-# 4. E2E Tests on Chromium (13 cases)
+# 4. E2E Tests on Chromium (16 cases total: 13 in this PR + 3 in email-verification.spec.ts)
 npm run test:e2e -- --reporter=list
 
 # 5. TypeScript & Vite production build check

@@ -10,6 +10,7 @@ import { LandingPage } from "../../src/pages/LandingPage";
 import { LoginPage } from "../../src/pages/LoginPage";
 import { RegisterPage } from "../../src/pages/RegisterPage";
 import { ResetPasswordPage } from "../../src/pages/ResetPasswordPage";
+import { VerifyEmailPage } from "../../src/pages/VerifyEmailPage";
 
 function json(status: number, data: unknown, message = "OK"): Response {
   if (status === 204) return new Response(null, { status: 204 });
@@ -104,27 +105,26 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(await screen.findByText("PERSONAL WORKSPACE")).toBeInTheDocument();
   });
 
-  it("validates RegisterPage inputs, handles confirmation state and authenticated redirect", async () => {
+  it("AC-028-2..4 & BR-AUTH-09: validates RegisterPage, renders Check your email, and handles VerifyEmailPage states", async () => {
     const user = userEvent.setup();
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn()
-        .mockResolvedValueOnce(json(201, { registered: true, authenticated: false }))
-        .mockResolvedValueOnce(
-          json(201, {
-            registered: true,
-            authenticated: true,
-            user: {
-              id: "u-new",
-              email: "auto@example.com",
-              displayName: "Auto User",
-              avatarUrl: null,
-              username: null,
-            },
-          }),
-        ),
-    );
+    const validToken = "a".repeat(64);
+    const expiredToken = "b".repeat(64);
+    const errorToken = "c".repeat(64);
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/auth/register") {
+        return json(201, { registered: true, authenticated: false }, "Verification email sent");
+      }
+      if (url === "/api/auth/verify-email") {
+        const body = JSON.parse(String(init?.body)) as { token: string };
+        if (body.token === validToken) return json(200, { verified: true }, "Email verified");
+        if (body.token === expiredToken) return json(400, null, "Invalid or expired verification link.");
+        return json(500, null, "Server error");
+      }
+      return json(404, null);
+    });
+    vi.stubGlobal("fetch", fetchMock);
 
     const { unmount } = render(
       <MemoryRouter initialEntries={["/register"]}>
@@ -139,8 +139,8 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(screen.getByText("Enter your full name.")).toBeInTheDocument();
     expect(screen.getByText("Enter your email address.")).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText("Full name"), "Le Hang");
-    await user.type(screen.getByLabelText("Email"), "hang@example.com");
+    await user.type(screen.getByLabelText("Full name"), "Hang Le");
+    await user.type(screen.getByLabelText("Email"), "Hang@Example.com");
     await user.type(screen.getByLabelText("Password"), "ValidPass!1");
     await user.type(screen.getByLabelText("Confirm password"), "Mismatch!1");
     await user.click(screen.getByRole("button", { name: "Create account" }));
@@ -150,26 +150,61 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     await user.type(screen.getByLabelText("Confirm password"), "ValidPass!1");
     await user.click(screen.getByRole("button", { name: "Create account" }));
 
-    expect(await screen.findByText("Account created")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Continue to login" })).toHaveAttribute("href", "/login");
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeInTheDocument();
+    expect(screen.getByText("hang@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Please verify your email to activate your account.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+    expect(screen.queryByText(/resend/i)).not.toBeInTheDocument();
     unmount();
 
-    render(
-      <MemoryRouter initialEntries={["/register"]}>
+    // Malformed token -> expired view without calling backend
+    const malformed = render(
+      <MemoryRouter initialEntries={["/verify-email#token=short"]}>
         <Routes>
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/personal" element={<div>PERSONAL DIRECT</div>} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
         </Routes>
       </MemoryRouter>,
     );
+    expect(screen.getByRole("heading", { name: "Link expired or invalid" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Register again" })).toHaveAttribute("href", "/register");
+    expect(fetchMock).toHaveBeenCalledTimes(1); // Only the register call above
+    malformed.unmount();
 
-    await user.type(screen.getByLabelText("Full name"), "Auto User");
-    await user.type(screen.getByLabelText("Email"), "auto@example.com");
-    await user.type(screen.getByLabelText("Password"), "ValidPass!1");
-    await user.type(screen.getByLabelText("Confirm password"), "ValidPass!1");
-    await user.click(screen.getByRole("button", { name: "Create account" }));
+    // Expired 64-hex token (HTTP 400) -> Register again without resend
+    const expired = render(
+      <MemoryRouter initialEntries={[`/verify-email#token=${expiredToken}`]}>
+        <Routes>
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole("heading", { name: "Link expired or invalid" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Register again" })).toHaveAttribute("href", "/register");
+    expect(screen.queryByText(/resend/i)).not.toBeInTheDocument();
+    expired.unmount();
 
-    expect(await screen.findByText("PERSONAL DIRECT")).toBeInTheDocument();
+    // Server error (HTTP 500) -> retryable error view
+    const serverErr = render(
+      <MemoryRouter initialEntries={[`/verify-email#token=${errorToken}`]}>
+        <Routes>
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole("heading", { name: "Could not verify email" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+    serverErr.unmount();
+
+    // Valid 64-hex token (HTTP 200) -> Email verified! + Continue to login
+    render(
+      <MemoryRouter initialEntries={[`/verify-email#token=${validToken}`]}>
+        <Routes>
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole("heading", { name: "Email verified!" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Continue to login" })).toHaveAttribute("href", "/login");
   });
 
   it("AC-029-0..4: covers ForgotPasswordPage server errors, ResetPasswordPage expired-token & cancel, and valid reset", async () => {

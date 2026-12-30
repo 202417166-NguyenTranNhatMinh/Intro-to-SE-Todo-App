@@ -9,6 +9,7 @@ import {
   register,
   requestPasswordReset,
   resetPassword,
+  verifyEmail,
 } from "../../src/features/auth/api";
 import {
   PASSWORD_MAX_LENGTH,
@@ -149,7 +150,7 @@ describe("auth API client (Unit)", () => {
     ).resolves.toEqual({ registered: true, authenticated: false, user: undefined });
   });
 
-  it("enforces expected 202/200 envelopes on forgot-password, reset-password, me, username & logout", async () => {
+  it("enforces expected 202/200 envelopes on forgot-password, reset-password, verify-email, me, username & logout", async () => {
     const user = {
       id: "u1",
       email: "hang@example.com",
@@ -164,6 +165,9 @@ describe("auth API client (Unit)", () => {
         .fn()
         .mockResolvedValueOnce(jsonResponse(202, { status: 202, data: { accepted: true } }))
         .mockResolvedValueOnce(jsonResponse(200, { status: 200, data: { reset: true } }))
+        .mockResolvedValueOnce(jsonResponse(200, { status: 200, data: { verified: true } }))
+        .mockResolvedValueOnce(jsonResponse(400, { status: 400, message: "Invalid or expired verification link.", data: null }))
+        .mockResolvedValueOnce(jsonResponse(500, { status: 500, message: "Verification failed", data: null }))
         .mockResolvedValueOnce(jsonResponse(401, { status: 401, message: "Auth required" }))
         .mockResolvedValueOnce(jsonResponse(200, { status: 200, data: { user } }))
         .mockResolvedValueOnce(
@@ -176,6 +180,9 @@ describe("auth API client (Unit)", () => {
 
     await expect(requestPasswordReset({ email: "hang@example.com" })).resolves.toEqual({ accepted: true });
     await expect(resetPassword({ token: "tok-123", password: "NewPass!1" })).resolves.toEqual({ reset: true });
+    await expect(verifyEmail("a".repeat(64))).resolves.toBe(true);
+    await expect(verifyEmail("b".repeat(64))).resolves.toBe(false);
+    await expect(verifyEmail("c".repeat(64))).rejects.toThrow("Verification failed");
     await expect(getCurrentUser()).resolves.toBeNull();
     await expect(getCurrentUser()).resolves.toEqual(user);
     await expect(checkUsernameAvailability("hang_new")).resolves.toEqual({
