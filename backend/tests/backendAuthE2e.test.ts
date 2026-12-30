@@ -1,24 +1,36 @@
-
 import assert from "node:assert/strict";
 import test from "node:test";
 import crypto from "node:crypto";
 
 import app from "../src/app";
 import { pool } from "../src/config/db";
+import { env } from "../src/config/env";
 
 test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
   const originalQuery = pool.query;
-  let server: ReturnType<typeof app.listen> | undefined;
+  const originalFetch = globalThis.fetch;
+
+  const savedMail = {
+    resendApiKey: env.resendApiKey,
+    resendFrom: env.resendFrom,
+  };
 
   const userId = crypto.randomUUID();
   const email = "e2e@example.test";
+
+  let pending: {
+    passwordHash: string;
+    digest: string;
+  } | null = null;
 
   let account: {
     id: string;
     passwordHash: string;
   } | null = null;
 
+  let verificationToken = "";
   let sessionCookie = "";
+  let server: ReturnType<typeof app.listen> | undefined;
 
   // 1. DATABASE MOCK
 
@@ -30,15 +42,46 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
       .replace(/\s+/g, " ")
       .toLowerCase();
 
-    if (sql.startsWith("insert into users")) {
+    if (sql.startsWith("insert into pending_registrations")) {
+      if (pending || account) {
+        return { rows: [], rowCount: 0 };
+      }
+
+      pending = {
+        passwordHash: String(values[2]),
+        digest: String(values[3]),
+      };
+
+      return {
+        rows: [{ email: values[0] }],
+        rowCount: 1,
+      };
+    }
+
+    if (sql.startsWith("with pending as")) {
+      if (!pending || values[0] !== pending.digest) {
+        return { rows: [], rowCount: 0 };
+      }
+
       account = {
         id: userId,
-        passwordHash: String(values[2]),
+        passwordHash: pending.passwordHash,
       };
+
+      pending = null;
 
       return {
         rows: [{ id: userId }],
         rowCount: 1,
+      };
+    }
+
+    if (sql.includes("select password_hash from pending_registrations")) {
+      return {
+        rows: pending
+          ? [{ password_hash: pending.passwordHash }]
+          : [],
+        rowCount: pending ? 1 : 0,
       };
     }
 
@@ -86,23 +129,44 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
   };
 
   try {
-    // 2. START HTTP SERVER
+    // 2. EMAIL AND HTTP SERVER MOCK
 
-    const listeningServer = await new Promise<
-      ReturnType<typeof app.listen>
-    >((resolve, reject) => {
-      const listener = app.listen(
-        0,
-        "127.0.0.1",
-        () => resolve(listener),
-      );
+    env.resendApiKey = "test";
+    env.resendFrom = "test@example.test";
 
-      listener.once("error", reject);
-    });
+    globalThis.fetch = async (url, options) => {
+      if (String(url) !== "https://api.resend.com/emails") {
+        return originalFetch(url, options);
+      }
 
-    server = listeningServer;
+      const mail = JSON.parse(String(options?.body));
+      const match = mail.html.match(/href="([^"]+)"/);
 
-    const address = listeningServer.address();
+      assert.ok(match);
+
+      const link = new URL(match[1]);
+
+      assert.equal(link.pathname, "/verify-email");
+
+      verificationToken =
+        new URLSearchParams(link.hash.slice(1)).get("token") ?? "";
+
+      return new Response("{}", { status: 200 });
+    };
+
+    server = await new Promise<ReturnType<typeof app.listen>>(
+      (resolve, reject) => {
+        const listener = app.listen(
+          0,
+          "127.0.0.1",
+          () => resolve(listener),
+        );
+
+        listener.once("error", reject);
+      },
+    );
+
+    const address = server.address();
 
     if (!address || typeof address === "string") {
       throw new Error("No server address");
@@ -110,21 +174,24 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
 
     const base = `http://127.0.0.1:${address.port}/api/auth`;
 
+    const post = (route: string, body: object) =>
+      fetch(`${base}/${route}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+
     // 3. AC-028-1
 
     await t.test(
-      "AC-028-1: register, login, reject wrong password and issue 7-day session",
+      "AC-028-1: register, verify email, login, reject wrong password and issue 7-day session",
       async () => {
-        const register = await fetch(`${base}/register`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email,
-            fullName: "E2E User",
-            password: "Strong!123",
-          }),
+        const register = await post("register", {
+          email,
+          fullName: "E2E User",
+          password: "Strong!123",
         });
 
         assert.equal(register.status, 201);
@@ -138,20 +205,51 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
 
         assert.equal(registerBody.data.registered, true);
         assert.equal(registerBody.data.authenticated, false);
+        assert.equal(register.headers.get("set-cookie"), null);
+
+        assert.match(verificationToken, /^[a-f0-9]{64}$/);
+
+        const unverifiedLogin = await post("login", {
+          email,
+          password: "Strong!123",
+        });
+
+        assert.equal(unverifiedLogin.status, 403);
         assert.equal(
-          register.headers.get("set-cookie"),
+          unverifiedLogin.headers.get("set-cookie"),
           null,
         );
 
-        const wrongPassword = await fetch(`${base}/login`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email,
-            password: "WrongPassword!123",
-          }),
+        const invalidVerification = await post("verify-email", {
+          token: "a".repeat(64),
+        });
+
+        assert.equal(invalidVerification.status, 400);
+
+        const verify = await post("verify-email", {
+          token: verificationToken,
+        });
+
+        assert.equal(verify.status, 200);
+        assert.equal(verify.headers.get("set-cookie"), null);
+
+        const verifyBody = (await verify.json()) as {
+          data: {
+            verified: boolean;
+          };
+        };
+
+        assert.equal(verifyBody.data.verified, true);
+
+        const reusedVerification = await post("verify-email", {
+          token: verificationToken,
+        });
+
+        assert.equal(reusedVerification.status, 400);
+
+        const wrongPassword = await post("login", {
+          email,
+          password: "WrongPassword!123",
         });
 
         assert.equal(wrongPassword.status, 401);
@@ -160,15 +258,9 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
           null,
         );
 
-        const login = await fetch(`${base}/login`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email,
-            password: "Strong!123",
-          }),
+        const login = await post("login", {
+          email,
+          password: "Strong!123",
         });
 
         assert.equal(login.status, 200);
@@ -225,9 +317,7 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
 
         assert.equal(logout.status, 204);
 
-        const clearedCookie = logout.headers.get(
-          "set-cookie",
-        );
+        const clearedCookie = logout.headers.get("set-cookie");
 
         assert.ok(clearedCookie);
         assert.match(clearedCookie, /session=;/i);
@@ -266,6 +356,10 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
 
     (pool as unknown as { query: unknown }).query =
       originalQuery;
+
+    globalThis.fetch = originalFetch;
+
+    Object.assign(env, savedMail);
 
     const listenerToClose = server;
 

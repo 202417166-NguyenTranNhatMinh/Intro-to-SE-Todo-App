@@ -10,6 +10,7 @@ import { upsertGoogleUser } from "../src/repo/userRepo";
 import app from "../src/app";
 import { pool } from "../src/config/db";
 import { env } from "../src/config/env";
+import { registerRequest } from "../src/contracts/auth";
 
 test(
   "password auth, session, provider conflicts and single-use reset via email",
@@ -27,7 +28,15 @@ test(
 
     const originalQuery = pool.query;
     const originalConnect = pool.connect;
+    const originalFetch = globalThis.fetch;
 
+    const savedMail = {
+      resendApiKey: env.resendApiKey,
+      resendFrom: env.resendFrom,
+    };
+
+    const verificationTokens = new Map<string, string>();
+    let failVerificationEmail = false;
     let server: ReturnType<typeof app.listen> | undefined;
     let schemaCreated = false;
 
@@ -63,10 +72,7 @@ test(
 
       for (const file of files) {
         await client.query(
-          fs.readFileSync(
-            path.join(directory, file),
-            "utf8",
-          ),
+          fs.readFileSync(path.join(directory, file), "utf8"),
         );
       }
 
@@ -79,28 +85,25 @@ test(
 
       // 3. HTTP SERVER
 
-      const listener = await new Promise<
-        ReturnType<typeof app.listen>
-      >((resolve, reject) => {
-        const instance = app.listen(
-          0,
-          "127.0.0.1",
-          () => resolve(instance),
-        );
+      server = await new Promise<ReturnType<typeof app.listen>>(
+        (resolve, reject) => {
+          const listener = app.listen(
+            0,
+            "127.0.0.1",
+            () => resolve(listener),
+          );
 
-        instance.once("error", reject);
-      });
+          listener.once("error", reject);
+        },
+      );
 
-      server = listener;
-
-      const address = listener.address();
+      const address = server.address();
 
       if (!address || typeof address === "string") {
         throw new Error("No server address");
       }
 
-      const base =
-        `http://127.0.0.1:${address.port}/api/auth/`;
+      const base = `http://127.0.0.1:${address.port}/api/auth/`;
 
       const post = (route: string, data: object) =>
         fetch(base + route, {
@@ -111,7 +114,40 @@ test(
           body: JSON.stringify(data),
         });
 
-      // 4. REGISTRATION VALIDATION
+      // 4. REGISTRATION EMAIL MOCK
+
+      env.resendApiKey = "test";
+      env.resendFrom = "test@example.com";
+
+      globalThis.fetch = async (url, options) => {
+        if (String(url) !== "https://api.resend.com/emails") {
+          return originalFetch(url, options);
+        }
+
+        if (failVerificationEmail) {
+          return new Response("{}", { status: 503 });
+        }
+
+        const mail = JSON.parse(String(options?.body));
+
+        const href = mail.html.match(/href="([^"]+)"/);
+        assert.ok(href);
+
+        const link = new URL(href[1]);
+        assert.equal(link.pathname, "/verify-email");
+
+        const token = new URLSearchParams(
+          link.hash.slice(1),
+        ).get("token");
+
+        assert.ok(token);
+
+        verificationTokens.set(mail.to[0], token);
+
+        return new Response("{}", { status: 200 });
+      };
+
+      // 5. REGISTRATION VALIDATION
 
       const credentials = {
         email: "Example@gmail.com",
@@ -124,11 +160,22 @@ test(
       };
 
       for (const password of [
+        "Abc12 ",
+        "A!" + "a".repeat(127),
+      ]) {
+        assert.equal(
+          registerRequest.safeParse({
+            ...registration,
+            password,
+          }).success,
+          false,
+        );
+      }
+
+      for (const password of [
         "Abc!1",
         "abcdef!",
         "Abc123",
-        "Abc12 ",
-        "A!" + "a".repeat(127),
       ]) {
         const response = await post("register", {
           ...registration,
@@ -144,6 +191,10 @@ test(
       );
 
       assert.equal(registerResponse.status, 201);
+      assert.equal(
+        registerResponse.headers.get("set-cookie"),
+        null,
+      );
 
       const duplicateRegistration = await post(
         "register",
@@ -153,12 +204,9 @@ test(
         },
       );
 
-      assert.equal(
-        duplicateRegistration.status,
-        409,
-      );
+      assert.equal(duplicateRegistration.status, 409);
 
-      // 5. LOGIN AND SESSION
+      // 6. EMAIL VERIFICATION
 
       const invalidLogin = await post("login", {
         ...credentials,
@@ -166,6 +214,205 @@ test(
       });
 
       assert.equal(invalidLogin.status, 401);
+
+      const unverifiedLogin = await post(
+        "login",
+        credentials,
+      );
+
+      assert.equal(unverifiedLogin.status, 403);
+      assert.equal(
+        unverifiedLogin.headers.get("set-cookie"),
+        null,
+      );
+
+      const token = verificationTokens.get(
+        "example@gmail.com",
+      );
+
+      assert.ok(token);
+      assert.match(token, /^[a-f0-9]{64}$/);
+
+      const pending = await client.query<{
+        verification_digest: string;
+      }>(
+        `SELECT verification_digest
+         FROM pending_registrations
+         WHERE email = $1`,
+        ["example@gmail.com"],
+      );
+
+      assert.equal(pending.rows.length, 1);
+
+      assert.equal(
+        pending.rows[0].verification_digest,
+        crypto
+          .createHash("sha256")
+          .update(token)
+          .digest("hex"),
+      );
+
+      const beforeVerification = await client.query(
+        "SELECT 1 FROM users WHERE email = $1",
+        ["example@gmail.com"],
+      );
+
+      assert.equal(beforeVerification.rowCount, 0);
+
+      const invalidVerification = await post(
+        "verify-email",
+        {
+          token: "a".repeat(64),
+        },
+      );
+
+      assert.equal(invalidVerification.status, 400);
+
+      const verify = await post("verify-email", {
+        token,
+      });
+
+      assert.equal(verify.status, 200);
+      assert.equal(verify.headers.get("set-cookie"), null);
+
+      const verifyBody = await verify.json();
+
+      assert.deepEqual(
+        verifyBody.data,
+        { verified: true },
+      );
+
+      const reusedVerification = await post(
+        "verify-email",
+        { token },
+      );
+
+      assert.equal(reusedVerification.status, 400);
+
+      const verifiedUser = await client.query(
+        `SELECT 1 FROM users
+         WHERE email = $1
+           AND email_verified_at IS NOT NULL`,
+        ["example@gmail.com"],
+      );
+
+      assert.equal(verifiedUser.rowCount, 1);
+
+      // 7. EXPIRED EMAIL VERIFICATION
+
+      const expiredRegistration = {
+        ...registration,
+        email: "expired@example.com",
+      };
+
+      assert.equal(
+        (await post("register", expiredRegistration)).status,
+        201,
+      );
+
+      const expiredToken = verificationTokens.get(
+        expiredRegistration.email,
+      );
+
+      assert.ok(expiredToken);
+
+      await client.query(
+        `UPDATE pending_registrations
+         SET expires_at = NOW() - INTERVAL '1 second'
+         WHERE email = $1`,
+        [expiredRegistration.email],
+      );
+
+      assert.equal(
+        (
+          await post("verify-email", {
+            token: expiredToken,
+          })
+        ).status,
+        400,
+      );
+
+      assert.equal(
+        (
+          await post("register", {
+            ...expiredRegistration,
+            password: "Newpass!",
+          })
+        ).status,
+        201,
+      );
+
+      const replacementToken = verificationTokens.get(
+        expiredRegistration.email,
+      );
+
+      assert.ok(replacementToken);
+      assert.notEqual(replacementToken, expiredToken);
+
+      assert.equal(
+        (
+          await post("verify-email", {
+            token: expiredToken,
+          })
+        ).status,
+        400,
+      );
+
+      assert.equal(
+        (
+          await post("verify-email", {
+            token: replacementToken,
+          })
+        ).status,
+        200,
+      );
+
+      assert.equal(
+        (
+          await post("login", {
+            email: expiredRegistration.email,
+            password: expiredRegistration.password,
+          })
+        ).status,
+        401,
+      );
+
+      assert.equal(
+        (
+          await post("login", {
+            email: expiredRegistration.email,
+            password: "Newpass!",
+          })
+        ).status,
+        200,
+      );
+
+      // 8. VERIFICATION EMAIL FAILURE
+
+      const failedRegistration = {
+        ...registration,
+        email: "failed@example.com",
+      };
+
+      failVerificationEmail = true;
+
+      assert.equal(
+        (
+          await post("register", failedRegistration)
+        ).status,
+        503,
+      );
+
+      failVerificationEmail = false;
+
+      assert.equal(
+        (
+          await post("register", failedRegistration)
+        ).status,
+        201,
+      );
+
+      // 9. LOGIN AND SESSION
 
       const login = await post(
         "login",
@@ -190,17 +437,10 @@ test(
       const account = (await me.json()).data.user;
 
       assert.equal(account.username, null);
-      assert.equal(
-        account.email,
-        "example@gmail.com",
-      );
+      assert.equal(account.email, "example@gmail.com");
+      assert.equal("password_hash" in account, false);
 
-      assert.equal(
-        "password_hash" in account,
-        false,
-      );
-
-      // 6. GOOGLE PROVIDER CONFLICTS
+      // 10. GOOGLE PROVIDER CONFLICTS
 
       const google = {
         googleId: "subject1",
@@ -232,14 +472,7 @@ test(
         409,
       );
 
-      // 7. MOCK EMAIL SERVICE
-
-      const originalFetch = globalThis.fetch;
-
-      const saved = {
-        resendApiKey: env.resendApiKey,
-        resendFrom: env.resendFrom,
-      };
+      // 11. MOCK PASSWORD RESET EMAIL
 
       const links: string[] = [];
 
@@ -263,10 +496,9 @@ test(
         }
       }
 
-      try {
-        env.resendApiKey = "test";
-        env.resendFrom = "test@example.com";
+      globalThis.fetch = originalFetch;
 
+      try {
         globalThis.fetch = async (url, options) => {
           if (
             String(url) !==
@@ -279,9 +511,7 @@ test(
             String(options?.body),
           );
 
-          if (
-            mail.to[0] === "other@example.com"
-          ) {
+          if (mail.to[0] === "other@example.com") {
             assert.match(
               mail.html,
               /You signed up with Google/,
@@ -296,7 +526,7 @@ test(
 
             links.push("google");
 
-            return new Response("{}");
+            return new Response("{}", { status: 200 });
           }
 
           const href = mail.html.match(
@@ -305,18 +535,18 @@ test(
 
           assert.ok(href);
 
-          const token = new URL(
+          const resetToken = new URL(
             href[1],
           ).searchParams.get("token");
 
-          assert.ok(token);
+          assert.ok(resetToken);
 
-          links.push(token);
+          links.push(resetToken);
 
-          return new Response("{}");
+          return new Response("{}", { status: 200 });
         };
 
-        // 8. GOOGLE PASSWORD RECOVERY
+        // 12. GOOGLE PASSWORD RECOVERY
 
         const accepted = await post(
           "forgot-password",
@@ -338,7 +568,7 @@ test(
 
         await waitForMail(1);
 
-        // 9. PASSWORD RESET LINK GENERATION
+        // 13. PASSWORD RESET LINK GENERATION
 
         for (const count of [2, 3]) {
           const response = await post(
@@ -353,57 +583,44 @@ test(
           await waitForMail(count);
 
           if (count === 2) {
-            // 10. EXPIRED RESET LINK
+            // 14. AC-029-1
 
             await t.test(
               "AC-029-1: expired reset link is rejected without changing password",
               async () => {
-                const expiredToken = links[1];
+                const expiredResetToken = links[1];
 
-                assert.ok(expiredToken);
+                assert.ok(expiredResetToken);
 
                 const before = await client.query<{
                   password_hash: string;
                   reset_digest: string;
                 }>(
-                  `
-                  SELECT password_hash, reset_digest
-                  FROM users
-                  WHERE lower(trim(email)) = $1
-                  `,
+                  `SELECT password_hash, reset_digest
+                   FROM users
+                   WHERE lower(trim(email)) = $1`,
                   [account.email],
                 );
 
-                assert.equal(
-                  before.rows.length,
-                  1,
-                );
-
-                assert.ok(
-                  before.rows[0].reset_digest,
-                );
+                assert.equal(before.rows.length, 1);
+                assert.ok(before.rows[0].reset_digest);
 
                 const expired = await client.query(
-                  `
-                  UPDATE users
-                  SET reset_expires_at =
-                    NOW() - INTERVAL '1 second'
-                  WHERE lower(trim(email)) = $1
-                    AND reset_digest IS NOT NULL
-                  RETURNING id
-                  `,
+                  `UPDATE users
+                   SET reset_expires_at =
+                     NOW() - INTERVAL '1 second'
+                   WHERE lower(trim(email)) = $1
+                     AND reset_digest IS NOT NULL
+                   RETURNING id`,
                   [account.email],
                 );
 
-                assert.equal(
-                  expired.rowCount,
-                  1,
-                );
+                assert.equal(expired.rowCount, 1);
 
                 const reset = await post(
                   "reset-password",
                   {
-                    token: expiredToken,
+                    token: expiredResetToken,
                     password: "Changed!",
                   },
                 );
@@ -414,18 +631,13 @@ test(
                   password_hash: string;
                   reset_digest: string;
                 }>(
-                  `
-                  SELECT password_hash, reset_digest
-                  FROM users
-                  WHERE lower(trim(email)) = $1
-                  `,
+                  `SELECT password_hash, reset_digest
+                   FROM users
+                   WHERE lower(trim(email)) = $1`,
                   [account.email],
                 );
 
-                assert.equal(
-                  after.rows.length,
-                  1,
-                );
+                assert.equal(after.rows.length, 1);
 
                 assert.equal(
                   after.rows[0].password_hash,
@@ -441,13 +653,9 @@ test(
           }
         }
 
-        // 11. SINGLE-USE RESET LINK
+        // 15. SINGLE-USE RESET LINK
 
-        assert.equal(
-          links.shift(),
-          "google",
-        );
-
+        assert.equal(links.shift(), "google");
         assert.equal(links.length, 2);
 
         const password = "Changed!";
@@ -462,25 +670,22 @@ test(
 
         assert.equal(oldLink.status, 400);
 
-        const token = links[1];
+        const resetToken = links[1];
 
         const invalidPassword = await post(
           "reset-password",
           {
-            token,
+            token: resetToken,
             password: "abcdef!",
           },
         );
 
-        assert.equal(
-          invalidPassword.status,
-          400,
-        );
+        assert.equal(invalidPassword.status, 400);
 
         const validReset = await post(
           "reset-password",
           {
-            token,
+            token: resetToken,
             password,
           },
         );
@@ -490,24 +695,21 @@ test(
         const reusedLink = await post(
           "reset-password",
           {
-            token,
+            token: resetToken,
             password,
           },
         );
 
         assert.equal(reusedLink.status, 400);
 
-        // 12. LOGIN AFTER PASSWORD RESET
+        // 16. LOGIN AFTER PASSWORD RESET
 
         const oldPasswordLogin = await post(
           "login",
           credentials,
         );
 
-        assert.equal(
-          oldPasswordLogin.status,
-          401,
-        );
+        assert.equal(oldPasswordLogin.status, 401);
 
         const newPasswordLogin = await post(
           "login",
@@ -517,21 +719,19 @@ test(
           },
         );
 
-        assert.equal(
-          newPasswordLogin.status,
-          200,
-        );
+        assert.equal(newPasswordLogin.status, 200);
       } finally {
-        // 13. RESTORE EMAIL MOCK
+        // 17. RESTORE PASSWORD EMAIL MOCK
 
         releaseMail();
 
         globalThis.fetch = originalFetch;
-
-        Object.assign(env, saved);
       }
     } finally {
-      // 14. CLEANUP
+      // 18. CLEANUP
+
+      globalThis.fetch = originalFetch;
+      Object.assign(env, savedMail);
 
       (pool as any).query = originalQuery;
       (pool as any).connect = originalConnect;
@@ -539,17 +739,15 @@ test(
       if (server) {
         const listenerToClose = server;
 
-        await new Promise<void>(
-          (resolve, reject) => {
-            listenerToClose.close((error) => {
-              if (error) {
-                reject(error);
-              } else {
-                resolve();
-              }
-            });
-          },
-        );
+        await new Promise<void>((resolve, reject) => {
+          listenerToClose.close((error) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve();
+            }
+          });
+        });
       }
 
       try {

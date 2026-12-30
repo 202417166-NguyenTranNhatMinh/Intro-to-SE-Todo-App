@@ -487,7 +487,7 @@ paths:
         '400':
           $ref: '#/components/responses/Http400'
         '409':
-          description: Email already registered via password or Google.
+          description: Email already registered or has an unexpired pending registration.
           content:
             application/json:
               schema:
@@ -515,8 +515,69 @@ paths:
                 - data
         '500':
           $ref: '#/components/responses/Http500'
+        '503':
+          $ref: '#/components/responses/Http503'
       operationId: postAuthRegister
-      description: Trims fullName; trims and lowercases email. Does not sign in or set a session.
+      description: Trims fullName; trims and lowercases email. Sends a one-time email verification link valid for 30 minutes. Does not create a user or session before verification.
+  /api/auth/verify-email:
+    post:
+      summary: Verify email and activate a pending registration
+      operationId: postAuthVerifyEmail
+      security: []
+      description: Consumes a valid one-time verification token and creates the user atomically. Does not set a session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  pattern: ^[a-f0-9]{64}$
+              required: [token]
+              additionalProperties: false
+      responses:
+        '200':
+          description: Email verified
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, data]
+                properties:
+                  status:
+                    type: integer
+                    enum: [200]
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    required: [verified]
+                    properties:
+                      verified:
+                        type: boolean
+                        enum: [true]
+        '400':
+          $ref: '#/components/responses/Http400'
+        '429':
+          description: Per IP and operation per minute - 10 attempts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, data]
+                properties:
+                  status:
+                    type: integer
+                    enum: [429]
+                  message:
+                    type: string
+                  data:
+                    nullable: true
+                    type: object
+        '500':
+          $ref: '#/components/responses/Http500'
   /api/auth/login:
     post:
       summary: login
@@ -560,6 +621,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error401'
+        '403':
+          description: Correct password but pending email verification.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
         '429':
           description: 'Per IP and operation per minute: 10 attempts.'
           content:
@@ -1485,11 +1552,11 @@ paths:
         schema:
           anyOf:
           - type: string
-            pattern: ^[a-z0-9_]{3,30}$
+            pattern: ^\s*[A-Za-z0-9_]{3,30}\s*$
           - type: string
             enum:
             - unassigned
-        description: Exact normalized username. To find tasks without an assignee, use assigneeId=unassigned.
+        description: Trimmed and lowercased before exact matching. To find tasks without an assignee, use assigneeId=unassigned.
       - name: page
         in: query
         required: false
@@ -3398,8 +3465,9 @@ components:
           nullable: true
         assigneeUsername:
           type: string
-          pattern: ^[a-z0-9_]{3,30}$
+          pattern: ^\s*[A-Za-z0-9_]{3,30}\s*$
           nullable: true
+          description: Trim and lowercase before applying the 3-30 character username pattern.
       required:
       - title
       additionalProperties: false
@@ -3430,8 +3498,9 @@ components:
           nullable: true
         assigneeUsername:
           type: string
-          pattern: ^[a-z0-9_]{3,30}$
+          pattern: ^\s*[A-Za-z0-9_]{3,30}\s*$
           nullable: true
+          description: Trim and lowercase before applying the 3-30 character username pattern.
       additionalProperties: false
       not:
         type: object

@@ -1,5 +1,5 @@
 erDiagram
-    %% Schema after migrations 001-012; PLANNED entities are not implemented.
+    %% Implemented schema after migrations 001-015.
     users ||--o{ groups : hosts
     users ||--o{ group_members : joins
     groups ||--o{ group_members : contains
@@ -17,7 +17,6 @@ erDiagram
     tasks ||--o{ subtasks : contains
     users ||--o{ comments : writes
     tasks ||--o{ comments : has
-    tasks ||--o{ reminder_logs_PLANNED : has
     users {
         uuid id PK
         text google_id UK "Nullable; exclusive with password_hash"
@@ -25,12 +24,20 @@ erDiagram
         text reset_digest UK "Nullable; SHA-256"
         timestamptz reset_expires_at "Nullable"
         text email UK
+        timestamptz email_verified_at "Nullable for legacy accounts"
         text display_name
         text avatar_url
         text username UK "nullable; lowercase; 3-30 characters"
         text personal_view "IMPORTANCE or TIME"
         timestamptz created_at
         timestamptz updated_at
+    }
+    pending_registrations {
+        text email PK
+        text display_name
+        text password_hash
+        text verification_digest UK
+        timestamptz expires_at
     }
     groups {
         uuid id PK
@@ -83,9 +90,4 @@ erDiagram
         uuid author_id FK
         text content
         timestamptz created_at
-    }
-    reminder_logs_PLANNED {
-        uuid id PK
-        uuid task_id FK
-        timestamptz sent_at
     }

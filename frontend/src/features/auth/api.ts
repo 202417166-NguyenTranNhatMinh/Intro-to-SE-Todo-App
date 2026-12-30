@@ -177,6 +177,21 @@ export async function register(
   return { registered: true, authenticated, user };
 }
 
+export async function verifyEmail(token: string): Promise<boolean> {
+  const response = await fetch("/api/auth/verify-email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  const result = await readApiResponse(response);
+  if (response.status === 400) return false;
+  if (!response.ok) throw responseError(response, result);
+  if (!isRecord(result?.data) || result.data.verified !== true) {
+    throw new Error("The server did not confirm email verification.");
+  }
+  return true;
+}
+
 export async function getCurrentUser(): Promise<AuthUser | null> {
   const response = await fetch("/api/auth/me", {
     credentials: "include",

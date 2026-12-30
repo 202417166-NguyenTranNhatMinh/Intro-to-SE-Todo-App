@@ -33,8 +33,16 @@ Nhận token (64 ký tự hex thường) và password theo BR-AUTH-01. Trả 400
 **Quyền:** Công khai.
 
 - Đầu vào: `{email: email, password: string, fullName: string}`
-- Kết quả: `201 {registered: true, authenticated: false}`
-- Mã lỗi: 400, 409, 429, 500.
+- Kết quả: `201 {registered: true, authenticated: false}` — đã gửi email xác minh, chưa tạo tài khoản trong `users`.
+- Mã lỗi: 400, 409, 429, 500, 503.
+
+### `POST /api/auth/verify-email` — Xác minh email
+
+**Quyền:** Công khai.
+
+- Đầu vào: `{token: string}` (64 ký tự hex thường).
+- Kết quả: `200 {verified: true}` — tạo tài khoản và tiêu thụ token, không tạo session.
+- Mã lỗi: 400 (sai, hết hạn hoặc đã dùng), 429, 500.
 
 ### `POST /api/auth/login` — Đăng nhập bằng mật khẩu
 
@@ -42,7 +50,7 @@ Nhận token (64 ký tự hex thường) và password theo BR-AUTH-01. Trả 400
 
 - Đầu vào: `{email: email, password: string}`
 - Kết quả: `200 {user: {id: uuid, email: string, displayName: string, avatarUrl: string/null, username: string/null, personalView: IMPORTANCE/TIME}}`
-- Mã lỗi: 400, 401, 429, 500.
+- Mã lỗi: 400, 401, 403 (đăng ký chờ xác minh, đúng mật khẩu), 429, 500.
 
 ### `GET /api/auth/google` — Bắt đầu đăng nhập Google
 
@@ -99,7 +107,13 @@ Landing Page chỉ có Get Started dẫn tới /login. [LoginForm](../../fronten
 
 Migration 012 cho phép google_id là NULL. CHECK bắt buộc đúng một trong google_id và password_hash. Unique index lower(trim(email)) chống trùng khi đăng ký đồng thời. Trước migration cần xử lý email cũ trùng sau chuẩn hóa. Không tự gộp dữ liệu. Google vẫn upsert theo sub, xung đột email chuyển về /login?authError=password.
 
-Mật khẩu dùng scrypt-v1 (N=131072, r=8, p=1, salt ngẫu nhiên 16 byte, khóa 64 byte), so sánh timingSafeEqual. Chỉ trả thông tin công khai theo authUserSchema. JWT sub là users.id. Đăng ký bằng mật khẩu chưa xác minh hộp thư và không tự tạo phiên.
+Mật khẩu dùng scrypt-v1 (N=131072, r=8, p=1, salt ngẫu nhiên 16 byte, khóa 64 byte), so sánh timingSafeEqual. Chỉ trả thông tin công khai theo authUserSchema. JWT sub là users.id. Đăng ký bằng mật khẩu phải xác minh hộp thư và không tự tạo phiên.
+
+### Xác minh email
+
+Migration 015 tạo `pending_registrations` và `users.email_verified_at`. Register lưu email chuẩn hóa, tên, password hash và SHA-256 của token 32 byte trong bảng chờ, hết hạn sau 30 phút; gửi email qua Resend. Nếu gửi lỗi, xóa bản ghi chờ tương ứng để cho phép đăng ký lại. Mở link `FRONTEND_URL/verify-email#token=...` gọi POST /api/auth/verify-email. Backend xóa bản ghi chờ hợp lệ và tạo user trong cùng một câu lệnh SQL; token không dùng lại được, và user chỉ được tạo khi email chưa có tài khoản. Không có endpoint gửi lại link; đăng ký lại sau khi hết hạn thay thế thông tin chờ và token cũ. Đăng ký trùng tài khoản hoặc bản ghi chờ còn hạn trả 409. Google OAuth đã kiểm tra email_verified và không cần link. Tài khoản mật khẩu đã tồn tại trước migration vẫn đăng nhập bình thường; không coi NULL email_verified_at là đã xác minh.
+
+UI dùng AuthPageLayout: Check your email, Email verified, Link expired or invalid. Link hết hạn dẫn đến /register. Kiểm thử Resend được giả lập, không gửi email thật.
 
 ### Khôi phục mật khẩu
 

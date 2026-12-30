@@ -12,13 +12,14 @@ export type AppUser = import("../contracts/auth").AuthUser;
 export async function upsertGoogleUser(user: GoogleUser): Promise<AppUser> {
   const result = await pool.query<AppUser>(
     `
-      INSERT INTO users (google_id, email, display_name, avatar_url)
-      VALUES ($1, $2, $3, $4)
+      INSERT INTO users (google_id, email, display_name, avatar_url, email_verified_at)
+      VALUES ($1, $2, $3, $4, NOW())
       ON CONFLICT (google_id)
       DO UPDATE SET
         email = EXCLUDED.email,
         display_name = EXCLUDED.display_name,
         avatar_url = EXCLUDED.avatar_url,
+        email_verified_at = CASE WHEN users.email IS DISTINCT FROM EXCLUDED.email THEN NOW() ELSE COALESCE(users.email_verified_at, NOW()) END,
         updated_at = NOW()
       RETURNING
         id,
@@ -83,13 +84,6 @@ export async function updateUsername(userId: string, username: string): Promise<
     [userId, username],
   );
   return result.rows[0] ?? null;
-}
-
-export async function insertPasswordUser(email: string, name: string, hash: string) {
-  const result = await pool.query(
-    "INSERT INTO users(email, display_name, password_hash) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id",
-    [email, name, hash]);
-  return result.rows[0]?.id;
 }
 
 export async function findCredentials(email: string) {

@@ -24,7 +24,8 @@
   background: transparent; font: inherit; color: inherit; border: 0; border-radius: 7px; cursor: pointer;
   padding: 0; height: 30px;
 }
-.deadline-panel button:hover { background: light-dark(#eff3ff, #29436a); }
+.deadline-panel button:enabled:hover { background: light-dark(#eff3ff, #29436a); }
+.deadline-panel button:disabled { opacity: .35; cursor: not-allowed; }
 .deadline-heading select, .deadline-heading input { font-size: 15px; font-weight: 600; }
 .deadline-heading input { width: 65px; margin: 0 auto 0 12px; text-align: center; appearance: textfield; cursor: text; }
 .deadline-heading input::-webkit-inner-spin-button { appearance: none; margin: 0; }
@@ -34,6 +35,12 @@
 .deadline-grid strong:nth-child(7) { color: light-dark(#004ddd, #93c5fd); }
 .deadline-grid button { width: 32px; height: 32px; border-radius: 50%; justify-self: center; }
 .deadline-grid .outside { color: light-dark(#737b90, #94a3b8); }
+.deadline-grid button[aria-current="date"] {
+  background: light-dark(#eaf1ff, #203860);
+  color: light-dark(#064dd3, #bfdbfe);
+  box-shadow: inset 0 0 0 1px light-dark(#93b4fb, #6094ec);
+  font-weight: 600;
+}
 .deadline-panel button[aria-pressed="true"] { background: #064dd3; color: white; font-weight: 600; }
 .deadline-actions button { padding: 0 10px; font-weight: 600; }
 .deadline-actions button:last-child { background: light-dark(#edf1ff, #203860); color: light-dark(#0547cf, #93c5fd); }

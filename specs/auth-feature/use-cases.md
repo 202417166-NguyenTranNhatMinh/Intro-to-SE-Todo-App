@@ -92,9 +92,9 @@ Người dùng bấm "Đăng xuất"; hệ thống xóa cookie phiên trên thi�
 
 ## UC-028: Đăng ký và đăng nhập bằng mật khẩu
 
-**Liên quan:** US-37 · BR-AUTH-01, BR-AUTH-02, BR-AUTH-05
+**Liên quan:** US-37 · BR-AUTH-01, BR-AUTH-02, BR-AUTH-05, BR-AUTH-09
 
-**Luồng chính:** Get Started mở Welcome back. Người dùng chọn Create an account, nhập tên, email, mật khẩu và xác nhận trên form. Sau khi đăng ký, người dùng chọn Continue to login, đăng nhập rồi chọn username nếu thiếu. Nếu email đã được dùng, từ chối tạo mới. Google callback gặp email của tài khoản mật khẩu sẽ quay về Welcome back và hướng dẫn đăng nhập bằng mật khẩu.
+**Luồng chính:** Get Started mở Welcome back. Người dùng chọn Create an account, nhập tên, email, mật khẩu và xác nhận trên form. Sau khi gửi form, hệ thống lưu đăng ký chờ và gửi link qua email; màn hình Check your email hướng dẫn xác minh. Người dùng mở link, hệ thống xác minh token còn hạn và tạo tài khoản, sau đó hiển thị Email verified. Người dùng chọn Continue to login, đăng nhập rồi chọn username nếu thiếu. Link hết hạn hoặc không hợp lệ dẫn đến đăng ký lại (không gửi lại link). Email đã có tài khoản hoặc đăng ký chờ còn hạn bị từ chối. Google callback gặp email của tài khoản mật khẩu sẽ quay về Welcome back và hướng dẫn đăng nhập bằng mật khẩu.
 
 ## UC-029: Khôi phục mật khẩu
 

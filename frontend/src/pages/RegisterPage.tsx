@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { MailIcon } from "../components/icons/LoginFormIcons";
 import { register } from "../features/auth/api";
 import {
   AuthAlert,
@@ -23,7 +24,6 @@ type RegisterErrors = {
 };
 
 export function RegisterPage() {
-  const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,7 +32,6 @@ export function RegisterPage() {
   const [requestError, setRequestError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [registered, setRegistered] = useState(false);
-  const [authenticated, setAuthenticated] = useState(false);
 
   function focusFirstError(nextErrors: RegisterErrors) {
     const fieldOrder: Array<[keyof RegisterErrors, string]> = [
@@ -74,18 +73,14 @@ export function RegisterPage() {
 
     setSubmitting(true);
     try {
-      const result = await register({
+      await register({
         fullName: fullName.trim(),
         email: email.trim(),
         password,
       });
       setRegistered(true);
-      setAuthenticated(result.authenticated);
       setPassword("");
       setConfirmation("");
-      if (result.authenticated) {
-        navigate("/personal", { replace: true });
-      }
     } catch (error) {
       setRequestError(
         error instanceof Error
@@ -100,30 +95,14 @@ export function RegisterPage() {
   if (registered) {
     return (
       <AuthPageLayout
-        title="Account created"
-        description={
-          authenticated
-            ? "Your account is ready. Opening your workspace."
-            : "Your account was created. Sign in to continue."
-        }
+        icon={<span className="auth-verification-icon auth-verification-icon--mail" aria-hidden="true"><MailIcon /></span>}
+        title="Check your email"
+        description="Verification link sent to"
       >
-        <div className="auth-form-content">
-          <AuthAlert tone="success">
-            <strong>Registration confirmed</strong>
-            <p>
-              {authenticated
-                ? "Your session is ready."
-                : "Use your email and password to sign in."}
-            </p>
-          </AuthAlert>
-          {!authenticated && (
-            <Link
-              className="auth-button auth-button--primary auth-button--link"
-              to="/login"
-            >
-              Continue to login
-            </Link>
-          )}
+        <div className="auth-form-content auth-verification-content">
+          <strong className="auth-verification-address">{email.trim().toLowerCase()}</strong>
+          <p className="auth-verification-hint">Please verify your email to activate your account.</p>
+          <Link className="auth-back-link" to="/login">Back to sign in</Link>
         </div>
       </AuthPageLayout>
     );

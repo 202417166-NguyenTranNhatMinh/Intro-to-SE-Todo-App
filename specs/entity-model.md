@@ -24,6 +24,10 @@ Mô tả tên gọi, ý nghĩa, trạng thái và quan hệ. Chưa nói về ki�
 
 Tài khoản cũ hoặc mới chưa có username phải chọn trước khi sử dụng ứng dụng. Username gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới.
 
+## Đăng ký chờ xác minh
+- Email chưa có tài khoản, tên hiển thị, password hash, digest token và hạn 30 phút. Khi xác minh hợp lệ, tạo User và tiêu thụ bản ghi chờ. Sau khi hết hạn, đăng ký lại thay thế dữ liệu chờ; không gửi lại link.
+- User tạo mới qua email hoặc Google lưu thời điểm email được xác minh. Tài khoản cũ có thể chưa có thời điểm này.
+
 ## Phiên đăng nhập (không phải entity lưu trong DB)
 - Phiên là một JWT do backend phát hành sau khi xác thực Google hoặc mật khẩu, lưu trong cookie HttpOnly. Không có bảng Session.
 - JWT chứa định danh User (`sub`) và thời điểm hết hạn (7 ngày). Đăng xuất xóa cookie.

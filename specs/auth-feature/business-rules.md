@@ -16,3 +16,5 @@ Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-question
 - BR-AUTH-07: Link đặt lại mật khẩu có hạn 15 phút và dùng một lần. Yêu cầu mới thay thế link cũ. Chỉ tài khoản mật khẩu nhận link.
 
 - BR-AUTH-08: Yêu cầu khôi phục hợp lệ trong hạn mức nhận cùng phản hồi 202 trước khi tra tài khoản và gửi email. Lỗi gửi được xử lý phía server. Đăng ký trùng email vẫn báo lỗi 409.
+
+- BR-AUTH-09: Đăng ký mật khẩu mới phải xác minh email qua link dùng một lần, hạn 30 phút. Khi chưa xác minh, chỉ có bản ghi đăng ký chờ, chưa tạo user hoặc phiên. Token lưu dạng SHA-256. Không gửi lại link; sau hạn người dùng đăng ký lại, token và thông tin chờ cũ bị thay thế. Google xác minh email qua OAuth; tài khoản cũ không bị khóa bởi migration.
