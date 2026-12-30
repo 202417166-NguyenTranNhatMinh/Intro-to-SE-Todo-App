@@ -28,6 +28,12 @@ Và: task được coi là quá hạn
 Khi: tạo task thành Important
 Thì: khi xem theo mức quan trọng, task nằm trong nhóm Important
 
+### AC-006-5: Quick Add
+Khi nhập tiêu đề hợp lệ bằng Quick Add, task mới có trạng thái Todo, mức Normal, không có subtask và deadline 23:59 ngày hiện tại theo UTC+7. Tiêu đề rỗng không tạo task.
+
+### AC-006-6: Chỉ chọn ngày deadline
+Khi người dùng chọn ngày nhưng không chọn giờ trong form task cá nhân, deadline được lưu dưới dạng 23:59 ngày đó theo UTC+7. Không chọn ngày thì task không có deadline.
+
 ---
 
 ## UC-007: Sửa task cá nhân
@@ -184,12 +190,14 @@ Và: khi có task, thanh tiến độ thể hiện tỷ lệ Done; khi không c�
 
 ---
 
-## UC-013: Sử dụng task định kỳ
-
-**Trạng thái:** Planned. Tiêu chí chi tiết sẽ được bổ sung sau khi chốt các quy tắc lặp tại [OQ-PER-02](open-questions.md).
-
 ### AC-012-3-G: Task nhóm trên lịch
 Task được giao có deadline xuất hiện ở đúng ngày, giờ Việt Nam trong Calendar, kể cả task Done. Chi tiết hiển thị nhóm nguồn. Task chưa giao, giao cho người khác hoặc thiếu deadline không xuất hiện.
 
 ### AC-012-4-G: Đổi deadline khi lịch đang mở
 Khi Host đổi deadline của task được giao, Calendar cập nhật ô ngày giờ tương ứng và thống kê. Bỏ deadline hoặc giao task cho người khác thì task biến mất khỏi lịch.
+
+---
+
+## UC-013: Sử dụng task định kỳ
+
+**Trạng thái:** Future — ngoài V1. Tiêu chí chi tiết sẽ được bổ sung sau khi chốt các quy tắc lặp tại [OQ-PER-02](open-questions.md).

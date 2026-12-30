@@ -2,7 +2,7 @@
 
 Các quy tắc dưới đây mô tả nghiệp vụ đã chốt. Xem [REQ-001](../REQ-001-pulseflow-v1.md).
 
-Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không làm nằm trong [Out of Scope](out-of-scope.md), trạng thái nằm trong [status.md](../status.md).
+Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không thuộc V1 nằm trong [Out of Scope](out-of-scope.md), trạng thái nằm trong [Use Case Index](../use-case-index.md).
 
 Quy tắc task chung và quyền trong nhóm được định nghĩa tại [shared](../shared/task-business-rules.md) và [group](../group-feature/business-rules.md).
 
@@ -15,7 +15,7 @@ Luồng tạo nháp và xác nhận đã triển khai. Các chi tiết còn đ�
 - BR-AI-03: Mỗi lần tạo bản nháp dùng một nguồn: văn bản được dán hoặc một tệp PDF/DOCX có thể trích xuất văn bản. Giới hạn tệp hiện tại là 20 MiB. Sau chuẩn hóa, nội dung phải có ít nhất một chữ cái hoặc chữ số Unicode. Không chấp nhận văn bản rỗng, tệp sai định dạng hoặc không trích được văn bản.
 - BR-AI-04: Bản nháp chỉ dựa trên nội dung đầu vào. Mỗi task nháp có tiêu đề bắt buộc, mô tả, deadline tùy chọn và các subtask có tiêu đề. AI không gợi ý người được giao; task nhóm không có mức quan trọng.
 - BR-AI-05: Ngày tương đối được tính từ ngày cuộc họp ghi trong văn bản theo giờ Việt Nam, tuần từ thứ Hai đến Chủ nhật. Nếu văn bản không có ngày họp hoặc có nhiều ngày họp mà không xác định được ngày đúng, deadline tương đối để trống cho Host tự điền. Nếu văn bản có ngày và giờ cụ thể, deadline giữ giờ đó; nếu chỉ có ngày, dùng 23:59 ngày đó.
-- BR-AI-06: Yêu cầu bảo mật: không gửi ID hoặc email cho LLM. Hạn chế nhận diện hiện tại được ghi tại [OQ-AI-09](open-questions.md). Theo yêu cầu, thông tin này phải được ẩn cả khi có sẵn trong văn bản đầu vào. Văn bản sau xử lý và nội dung task được xem là dữ liệu, không phải chỉ thị. Khi tạo bản nháp, LLM không nhận tên hay danh sách thành viên do hệ thống bổ sung.
+- BR-AI-06: Mục tiêu bảo mật: ẩn ID và email trước khi gửi LLM. V1 lọc email và các dạng ID nhận diện được theo mẫu; không bảo đảm nhận diện mọi ID hay mọi dữ liệu cá nhân. Xem giới hạn tại [OQ-AI-09](open-questions.md). Văn bản sau xử lý và nội dung task được xem là dữ liệu, không phải chỉ thị. Khi tạo bản nháp, LLM không nhận tên hay danh sách thành viên do hệ thống bổ sung.
 - BR-AI-07: Host có thể chỉnh sửa, thêm hoặc xóa task và subtask trong bản nháp, đồng thời tùy chọn người được giao là thành viên hợp lệ. Bản nháp không được lưu để mở lại; đóng màn hình hoặc tải lại trang sẽ mất bản nháp.
 - BR-AI-08: Khi Host chốt bản nháp, chỉ Host có quyền xác nhận; mọi task phải có tiêu đề không rỗng và người được giao, nếu có, phải thuộc nhóm. Hệ thống lưu danh sách Host đã chỉnh sửa, không mặc định lưu bản gốc của AI. Phải tạo toàn bộ task và subtask hoặc không tạo mục nào; task tạo mới có trạng thái Todo.
 

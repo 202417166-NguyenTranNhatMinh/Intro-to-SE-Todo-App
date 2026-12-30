@@ -15,7 +15,9 @@
 2. Hệ thống kiểm tra tiêu đề không rỗng và tạo task Todo.
 3. Task xuất hiện theo cách xem hiện tại (UC-010).
 
-Deadline trong quá khứ vẫn hợp lệ; tiêu đề rỗng bị từ chối.
+Deadline trong quá khứ vẫn hợp lệ; tiêu đề rỗng bị từ chối. Nếu chỉ chọn ngày, áp dụng BR-TASK-15.
+
+**Luồng thay thế — Quick Add:** Người dùng nhập tiêu đề vào Quick Add và xác nhận. Task được tạo với Todo, Normal, deadline 23:59 ngày hiện tại (UTC+7) theo BR-PER-01.
 
 ---
 
@@ -107,7 +109,7 @@ Muốn sửa task hiện có, người dùng thực hiện tại My Tasks. Task 
 ## UC-013: Sử dụng task định kỳ
 **Liên quan:** US-15
 
-**Trạng thái:** Planned
+**Trạng thái:** Future — ngoài V1
 **Tác nhân:** Người dùng cá nhân.
 **Mục tiêu:** Thiết lập công việc lặp lại để theo dõi những việc cần thực hiện định kỳ.
 

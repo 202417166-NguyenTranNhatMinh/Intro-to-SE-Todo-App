@@ -34,4 +34,4 @@ Cần thiết kế riêng cách lưu khi người dùng chỉnh sửa task và n
 
 ### OQ-PER-02: Task định kỳ được tạo và tính deadline như thế nào?
 
-Task định kỳ đã được xác định sẽ làm sau. **Rule đề xuất (chưa áp dụng):** Mỗi lần lặp theo ngày, tuần hoặc tháng tạo một task độc lập, kể cả khi lần trước chưa Done; deadline của task mới là ngày được lên lịch.
+Task định kỳ là backlog ngoài V1, chưa có cam kết phiên bản hoặc thời điểm triển khai. **Rule đề xuất (chưa áp dụng):** Mỗi lần lặp theo ngày, tuần hoặc tháng tạo một task độc lập, kể cả khi lần trước chưa Done; deadline của task mới là ngày được lên lịch.

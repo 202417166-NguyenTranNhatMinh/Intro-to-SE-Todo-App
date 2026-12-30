@@ -94,7 +94,7 @@ Người dùng bấm "Đăng xuất"; hệ thống xóa cookie phiên trên thi�
 
 **Liên quan:** US-37 · BR-AUTH-01, BR-AUTH-02, BR-AUTH-05, BR-AUTH-09
 
-**Luồng chính:** Get Started mở Welcome back. Người dùng chọn Create an account, nhập tên, email, mật khẩu và xác nhận trên form. Sau khi gửi form, hệ thống lưu đăng ký chờ và gửi link qua email; màn hình Check your email hướng dẫn xác minh. Người dùng mở link, hệ thống xác minh token còn hạn và tạo tài khoản, sau đó hiển thị Email verified. Người dùng chọn Continue to login, đăng nhập rồi chọn username nếu thiếu. Link hết hạn hoặc không hợp lệ dẫn đến đăng ký lại (không gửi lại link). Email đã có tài khoản hoặc đăng ký chờ còn hạn bị từ chối. Google callback gặp email của tài khoản mật khẩu sẽ quay về Welcome back và hướng dẫn đăng nhập bằng mật khẩu.
+**Luồng chính:** Get Started mở Welcome back. Người dùng chọn Create an account, nhập tên, email, mật khẩu và xác nhận trên form. Sau khi gửi form, hệ thống lưu đăng ký chờ và gửi link qua email; màn hình Check your email hướng dẫn xác minh. Người dùng mở link, hệ thống xác minh token còn hạn và tạo tài khoản, sau đó hiển thị Email verified. Người dùng chọn Continue to login, đăng nhập rồi chọn username nếu thiếu. Link hết hạn hoặc không hợp lệ dẫn đến đăng ký lại (không gửi lại link). Đăng nhập đúng mật khẩu khi đăng ký còn chờ xác minh bị từ chối; sau khi đăng nhập thành công, tài khoản chưa có username chuyển đến UC-002. Các yêu cầu xác thực chịu giới hạn BR-AUTH-10. Email đã có tài khoản hoặc đăng ký chờ còn hạn bị từ chối. Google callback gặp email của tài khoản mật khẩu sẽ quay về Welcome back và hướng dẫn đăng nhập bằng mật khẩu.
 
 ## UC-029: Khôi phục mật khẩu
 
@@ -107,3 +107,5 @@ Người dùng bấm "Đăng xuất"; hệ thống xóa cookie phiên trên thi�
 **BR-AUTH-01:** Mật khẩu mới khi đăng ký hoặc đặt lại dài 6–128 ký tự (đơn vị UTF-16), có ít nhất một chữ hoa và một dấu câu hoặc ký hiệu Unicode (ví dụ !, @, #). Khoảng trắng không tính là ký tự đặc biệt. Đăng nhập vẫn chấp nhận mật khẩu cũ.
 
 **UC-029:** Màn hình xác nhận dùng chung. Email Google nhận hướng dẫn về /login và chọn Continue with Google, không có token. Tài khoản mật khẩu nhận nút Reset password. Email chưa đăng ký không nhận thư.
+
+**Giới hạn yêu cầu:** Luồng khôi phục mật khẩu và đặt lại mật khẩu chịu hạn mức BR-AUTH-10; yêu cầu vượt hạn nhận 429, không thuộc trường hợp phản hồi 202 của BR-AUTH-08.

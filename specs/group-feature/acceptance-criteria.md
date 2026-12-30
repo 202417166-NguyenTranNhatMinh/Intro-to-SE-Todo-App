@@ -45,12 +45,12 @@ Thì: tạo lời mời mới và gửi email mới
 Khi: Resend báo lỗi
 Thì: báo lỗi và không lưu lời mời Pending mới
 
-### AC-015-6: Thu hồi lời mời Pending *(Planned)*
+### AC-015-6: Thu hồi lời mời Pending *(Future — ngoài V1)*
 Giả sử: lời mời đang Pending
 Khi: Host thu hồi
 Thì: lời mời bị thu hồi
 
-### AC-015-7: Không thu hồi lời mời đã trả lời *(Planned)*
+### AC-015-7: Không thu hồi lời mời đã trả lời *(Future — ngoài V1)*
 Giả sử: lời mời đã Accepted hoặc Rejected
 Khi: Host thu hồi
 Thì: bị từ chối, lời mời không đổi
@@ -59,7 +59,7 @@ Thì: bị từ chối, lời mời không đổi
 Khi: một thành viên không phải Host mời người khác
 Thì: bị từ chối
 
-### AC-015-9: Host xem trạng thái lời mời đã gửi *(Planned)*
+### AC-015-9: Host xem trạng thái lời mời đã gửi *(Future — ngoài V1)*
 
 Giả sử: Host đã gửi lời mời trong nhóm
 Khi: Host xem các lời mời đi
@@ -67,6 +67,9 @@ Thì: Host thấy trạng thái của từng lời mời và không thể thu h�
 Và: Không hiển thị email người nhận. Cách thể hiện sau khi thu hồi chờ [OQ-GRP-07](open-questions.md).
 
 ---
+
+### AC-015-10: Người đã là thành viên
+Khi Host mời username của thành viên hiện tại, API trả 409, không tạo lời mời hoặc gửi email mới.
 
 ## UC-016: Trả lời lời mời
 
@@ -95,7 +98,7 @@ Và: người đó không phải thành viên và không xuất hiện trong dan
 Giả sử: lời mời đang Pending
 Thì: người được mời không xuất hiện trong danh sách chọn người được giao
 
-### AC-016-6: Lời mời đã thu hồi *(Planned)*
+### AC-016-6: Lời mời đã thu hồi *(Future — ngoài V1)*
 Giả sử: lời mời đã bị Host thu hồi
 Khi: người được mời cố chấp nhận
 Thì: bị từ chối, người đó không trở thành thành viên
@@ -176,7 +179,7 @@ Giả sử: task T có 2 subtask và 5 bình luận
 Khi: Host xóa T
 Thì: T, cả 2 subtask và cả 5 bình luận đều bị xóa
 Và: T biến mất khỏi danh sách và khỏi bộ lọc của mọi thành viên
-Và: lịch sử nhắc việc gắn với T cũng bị xóa khi chức năng nhắc việc được triển khai *(Planned)*
+Và: lịch sử nhắc việc gắn với T cũng bị xóa khi chức năng nhắc việc được triển khai *(Future — ngoài V1)*
 
 ### AC-019-2: Worker không được xóa task
 Giả sử: Worker B (kể cả được giao task T)
@@ -207,7 +210,7 @@ Thì: chỉ hiển thị task thỏa cả hai điều kiện
 Giả sử: nhóm có task, Host và Worker B cùng mở trang nhóm
 Thì: cả hai có thể xem cùng danh sách task, cùng thứ tự và mở chat của task đang chọn
 Và: chỉ Host thấy các nút thêm, sửa, xóa và giao task
-Và: khi chức năng nhắc việc được triển khai, chỉ Host được nhắc việc *(Planned)*
+Và: khi chức năng nhắc việc được triển khai, chỉ Host được nhắc việc *(Future — ngoài V1)*
 
 ### AC-020-5: Lọc theo người được giao
 Giả sử: nhóm có task giao cho A, task giao cho B, task chưa giao
@@ -299,6 +302,20 @@ Thì: bị từ chối và dữ liệu không thay đổi
 
 ---
 
+### AC-022-5: Sửa tiêu đề subtask đồng thời (BR-GRP-21)
+
+- A và B mở cùng phiên bản, A lưu trước. B tiếp tục gõ, chỉ khi Confirm mới thấy tên mới nhất bên dưới bản đang sửa. Use latest title đưa tên mới vào ô nhập. Save mine kiểm tra lại phiên bản đã xem trước khi lưu.
+- Nếu A chỉ đổi trạng thái hoặc cùng lưu một tên như B, B lưu thành công mà không thấy cảnh báo xung đột.
+- Khi A xóa subtask mà B đang sửa, SSE hoặc phản hồi 404 khi lưu khiến dòng biến mất và hiện “This subtask was deleted by another team member.” ở góc dưới bên phải. Thành viên không sửa hoặc xác nhận xóa dòng đó không nhận cảnh báo.
+
+### AC-022-6: Xác nhận xóa subtask (BR-GRP-22)
+
+- Bấm thùng rác hiển thị tên subtask cùng Cancel và Delete ngay trên dòng ở cả hai theme. Chưa gửi DELETE.
+- Cancel, Esc hoặc bấm ngoài khôi phục dòng. Chọn Delete chỉ gửi một yêu cầu và khóa nút trong lúc chờ.
+- Nếu thành viên khác xóa trước khi xác nhận, SSE hoặc HTTP 404 khiến dòng biến mất và hiện thông báo như BR-GRP-21.
+
+---
+
 ## UC-023: Bình luận trên task nhóm
 
 ### AC-023-1: Host bình luận mọi task
@@ -338,7 +355,7 @@ Thì: chat đang mở tải lại và hiển thị bình luận đã gửi
 
 ## UC-024: Nhắc việc qua email
 
-**Trạng thái:** Planned
+**Trạng thái:** Future — ngoài V1
 
 ### AC-024-1: Gửi nhắc việc
 Giả sử: task giao cho Worker B, chưa nhắc trong 1 giờ qua
@@ -369,7 +386,7 @@ Thì: không gửi email
 
 ## UC-025: Rời nhóm
 
-**Trạng thái:** Planned
+**Trạng thái:** Future — ngoài V1
 
 ### AC-025-1: Task chuyển thành chưa giao
 Giả sử: Worker B được giao 3 task
@@ -423,15 +440,13 @@ Khi Host chuyển task từ A sang B, task biến mất khỏi danh sách của 
 ### AC-026-8: Đồng bộ danh sách subtask đang mở
 Khi thành viên thêm, đổi tên, đổi trạng thái hoặc xóa subtask, người được giao task cha thấy danh sách và số lượng hoàn thành cập nhật, giữ nguyên trạng thái mở rộng và chế độ chỉ đọc.
 
+## UC-032: Xem và tìm kiếm My Teams
 
-### BR-GRP-21 — Sửa tiêu đề subtask đồng thời
+### AC-032-1: Phân loại nhóm
+Giả sử người dùng là Host ở hai nhóm và Worker ở một nhóm. Khi mở My Teams, Managed Teams có hai nhóm, Joined Teams có một nhóm. Các số liệu lấy theo dữ liệu tài khoản, không hiển thị nhóm ngoài membership.
 
-- A và B mở cùng phiên bản, A lưu trước. B tiếp tục gõ, chỉ khi Confirm mới thấy tên mới nhất bên dưới bản đang sửa. Use latest title đưa tên mới vào ô nhập. Save mine kiểm tra lại phiên bản đã xem trước khi lưu.
-- Nếu A chỉ đổi trạng thái hoặc cùng lưu một tên như B, B lưu thành công mà không thấy cảnh báo xung đột.
-- Khi A xóa subtask mà B đang sửa, SSE hoặc phản hồi 404 khi lưu khiến dòng biến mất và hiện “This subtask was deleted by another team member.” ở góc dưới bên phải. Thành viên không sửa hoặc xác nhận xóa dòng đó không nhận cảnh báo.
+### AC-032-2: Tìm kiếm trong tab hiện tại
+Khi người dùng nhập từ khóa theo tên hoặc mô tả, danh sách chỉ hiển thị nhóm thuộc tab hiện tại và khớp tìm kiếm không phân biệt hoa thường; số kết quả cập nhật. Không có kết quả thì hiển thị trạng thái trống.
 
-### BR-GRP-22 — Xác nhận xóa subtask
-
-- Bấm thùng rác hiển thị tên subtask cùng Cancel và Delete ngay trên dòng ở cả hai theme. Chưa gửi DELETE.
-- Cancel, Esc hoặc bấm ngoài khôi phục dòng. Chọn Delete chỉ gửi một yêu cầu và khóa nút trong lúc chờ.
-- Nếu thành viên khác xóa trước khi xác nhận, SSE hoặc HTTP 404 khiến dòng biến mất và hiện thông báo như BR-GRP-21.
+### AC-032-3: Thẻ nhóm và thao tác theo quyền
+Thẻ nhóm hiển thị vai trò, số thành viên, số task đang mở và ngày tham gia. Open team đưa tới nhóm tương ứng. Chỉ nhóm Host có nút Invite member; Create team có trong Managed Teams.

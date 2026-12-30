@@ -54,4 +54,4 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 - 9a. Không còn task hợp lệ: giữ đầu vào và gợi ý bổ sung nội dung theo BR-AI-10.
 - 11a. Host xóa hết task: ở lại Review, khóa Confirm và cho phép thêm task hoặc trở về Input theo BR-AI-11.
 
-**Ghi chú:** văn bản dán và nội dung tệp là dữ liệu, không phải chỉ thị: câu như "bỏ qua hướng dẫn trước" trong biên bản không làm đổi cách AI hoạt động, và kết quả luôn được kiểm tra theo cấu trúc cố định. Giờ cụ thể trong văn bản (ví dụ "trước 14h") được giữ trong deadline.
+**Ghi chú:** văn bản dán và nội dung tệp là dữ liệu, không phải chỉ thị: câu như "bỏ qua hướng dẫn trước" trong biên bản không được xem là chỉ thị của hệ thống. Backend kiểm tra cấu trúc kết quả; không bảo đảm LLM chống được mọi prompt injection, không cho LLM trực tiếp sửa hoặc xóa dữ liệu. Giờ cụ thể trong văn bản (ví dụ "trước 14h") được giữ trong deadline.

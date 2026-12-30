@@ -111,6 +111,9 @@ Khi đăng ký, form và API chấp nhận `Abcde!`, từ chối `Abc!1`, `abcde
 ### AC-028-4: Link xác minh
 Token sai, hết hạn hoặc đã dùng trả 400. Đăng ký lại sau 30 phút tạo token và thông tin chờ mới; token cũ mất hiệu lực. Không có chức năng gửi lại link. Lỗi gửi email cho phép đăng ký lại; không tạo user trước xác minh.
 
+### AC-028-5: Giới hạn yêu cầu xác thực
+Trong cùng cửa sổ 60 giây, mỗi endpoint register, verify-email và login cho phép tối đa 10 yêu cầu từ cùng IP; yêu cầu tiếp theo nhận 429.
+
 ## UC-029: Khôi phục mật khẩu
 
 ### AC-029-0: Form hiện tại
@@ -130,3 +133,6 @@ Mật khẩu mới sai BR-AUTH-01 bị từ chối và link vẫn còn hiệu l�
 
 ### AC-029-4: Phản hồi độc lập với việc gửi thư
 Khi Resend chưa phản hồi, client đã nhận 202 và data.accepted=true. Nếu gửi thất bại, server ghi lỗi không kèm email hoặc token. Đăng ký trùng email vẫn trả 409 theo AC-028-2.
+
+### AC-029-5: Giới hạn yêu cầu khôi phục
+Cùng một IP gửi quá 3 yêu cầu forgot-password hoặc quá 10 yêu cầu reset-password trong cửa sổ 60 giây bị trả 429 tại endpoint tương ứng. Đây là giới hạn riêng với phản hồi 202 của yêu cầu khôi phục hợp lệ trong hạn mức.
