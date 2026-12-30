@@ -25,7 +25,7 @@ Quy tắc chung về task và subtask nằm tại [shared](../shared/task-busine
 - BR-GRP-14: Task nhóm không có mức quan trọng.
 - BR-GRP-18: Thay đổi task, subtask và comment sau khi lưu thành công được đồng bộ cho thành viên đang mở nhóm; sau khi kết nối lại, dữ liệu được tải lại. Đồng bộ không thay đổi quyền truy cập.
 
-## Tổng hợp task nhóm được giao — Planned
+## Tổng hợp task nhóm được giao — Đã triển khai
 
 - BR-GRP-15: Người dùng được xem tại một nơi các task nhóm được giao cho tài khoản của mình trong các nhóm mà họ là thành viên, bao gồm cả task đã Done.
 - BR-GRP-16: Màn tổng hợp chỉ đọc, kể cả trạng thái task và danh sách subtask. Muốn chỉnh sửa, người dùng mở danh sách task của nhóm nguồn. Mỗi task trong danh sách tổng hợp gắn với nhóm chứa task đó; người dùng có thể điều hướng đến nhóm tương ứng. Danh sách sử dụng task nhóm gốc, không tạo task cá nhân hay cấp thêm quyền trong nhóm.

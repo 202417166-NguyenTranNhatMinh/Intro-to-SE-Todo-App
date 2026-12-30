@@ -4,6 +4,10 @@ Các rule đề xuất trong file này chưa được chốt và chưa áp dụn
 
 ## Feature đang cân nhắc
 
+### OQ-GRP-08: Có chuyển quyền Host hoặc gửi lại lời mời thủ công?
+
+Chuyển quyền khác với việc Host rời nhóm ở OQ-GRP-01. Gửi lại thư khác với gửi lời mời mới khi lời mời cũ đã hết hạn.
+
 ### OQ-GRP-01: Host có thể rời nhóm, xóa nhóm hoặc xóa thành viên không?
 
 Cần xác định riêng từng thao tác và cách xử lý dữ liệu liên quan:
@@ -12,7 +16,9 @@ Cần xác định riêng từng thao tác và cách xử lý dữ liệu liên 
 - Host xóa nhóm.
 - Host xóa thành viên khỏi nhóm.
 
-### OQ-GRP-02: Có hỗ trợ trả lời lồng nhau hoặc sửa bình luận không?
+### OQ-GRP-02: Có phân trang, sửa, xóa hoặc trả lời lồng nhau cho bình luận không?
+
+Hiện chỉ có xem và gửi bình luận theo task. [API hiện tại](../../docs/api/comments.md) trả danh sách không phân trang.
 
 ### OQ-GRP-03: Có gửi thông báo chủ động qua chuông hoặc push khi có bình luận hay thay đổi task không?
 

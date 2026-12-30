@@ -153,9 +153,9 @@ Group services by feature under `backend/src/services/`. Controllers and tests i
 | `invitations/` | Invitations, email templates and icons |
 | `ai/` | Document extraction, validation, redaction, draft limits, generation and confirmation |
 
-AI confirmation uses the group task and event services. See the [AI design](docs/design/ai.md) for the flow.
+AI confirmation uses the group task and event services. See the [AI design](docs/api/ai.md) for the flow.
 
-Backend request and response types are in `backend/src/contracts/`. The current API specification is [`docs/openapi/openapi.yaml`](docs/openapi/openapi.yaml), which can be opened in an OpenAPI viewer. It describes the endpoints implemented today, not the planned features in the business rules.
+Backend request and response types are in `backend/src/contracts/`. The current API specification is [`docs/design/openapi.yaml`](docs/design/openapi.yaml), which can be opened in an OpenAPI viewer. It describes the endpoints implemented today, with proposals kept separately under x-personal-proposal.
 
 JSON success and error responses use `{ "status": 200, "message": "Success", "data": ... }`; `status` matches the HTTP status. Errors use the same shape with an appropriate status and normally `data: null`. Unexpected errors return a generic 500 message. Google OAuth endpoints redirect, and successful task deletion and logout return HTTP 204 without a body. The task API remains authenticated and scoped to the current user.
 
@@ -182,9 +182,9 @@ After either sign-in method, new and existing users without a username must choo
 
 ## Account access and AI setup
 
-Run `npm run db:migrate` in `backend` through migration 014. Registration with an email and password and Google sign-in share one account per normalized email. See [Auth API](docs/auth-api-contracts.md). Password recovery uses the same Resend credentials as invitations.
+Run `npm run db:migrate` in `backend` through migration 014. Registration with an email and password and Google sign-in share one account per normalized email. See [Auth API](docs/api/auth.md). Password recovery uses the same Resend credentials as invitations.
 
-For AI suggestions, run `npm ci` in `backend`, set `AI_API_KEY` and `AI_MODEL` in `backend/.env`, and restart the server. Gemini is the default. Set `AI_PROVIDER=openai` for OpenAI. Only a Host can generate and confirm drafts. Each upload accepts one PDF or DOCX up to 20 MiB. See [AI API](docs/api/ai/README.md) and [AI design](docs/design/ai.md).
+For AI suggestions, run `npm ci` in `backend`, set `AI_API_KEY` and `AI_MODEL` in `backend/.env`, and restart the server. Gemini is the default. Set `AI_PROVIDER=openai` for OpenAI. Only a Host can generate and confirm drafts. Each upload accepts one PDF or DOCX up to 20 MiB. See [AI API](docs/api/ai.md) and [AI design](docs/api/ai.md).
 
 ## Group invitation emails
 
@@ -194,6 +194,6 @@ A Host sends `POST /api/groups/:groupId/invitations` with `{ "username": "member
 
 Email links open the frontend, which asks the recipient to sign in if necessary and then posts an acceptance or rejection. Only the invited account can respond. The invitation link is kept in the same browser tab while the user signs in. My Teams and group task pages are available; invitation responses remain email-based and invitation revocation is not yet implemented.
 
-Feature API guides are grouped under [docs/api](docs/api/), with the ERD under [docs/design](docs/design/erd.md).
+Feature guides list API operations first, followed by implementation details. Plan covers pending work within agreed scope. See [Auth](docs/api/auth.md), [Profile](docs/api/profile.md), [My Tasks](docs/api/personal-tasks.md), [Calendar](docs/api/calendar.md), [Teams](docs/api/group.md), [Group Tasks](docs/api/group-tasks.md), [Comments](docs/api/comments.md), [AI](docs/api/ai.md), [Settings](docs/api/settings.md), [Health](docs/api/health.md), [ERD](docs/design/erd.md) and [OpenAPI](docs/design/openapi.yaml).
 
 Run `RUN_DB_INTEGRATION=1 npm test` (PowerShell: `$env:RUN_DB_INTEGRATION='1'; npm test`) from `backend/` to exercise the invitation flow with a mocked Resend endpoint; this does not send real email.
