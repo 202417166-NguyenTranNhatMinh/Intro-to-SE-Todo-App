@@ -23,3 +23,11 @@ Luồng tạo nháp và xác nhận đã triển khai. Các chi tiết còn đ�
 ### BR-AI-09: Giới hạn tạo nháp
 
 Host có tối đa 3 lượt tích lũy, hồi 1 lượt mỗi 20 giây theo token bucket. Văn bản, PDF và DOCX dùng chung hạn mức theo Host trên mọi nhóm. Chỉ trừ lượt ngay trước khi gọi LLM, kể cả khi provider trả lỗi. Xác nhận lưu không trừ lượt. Khi hết lượt, backend trả 429 với Retry-After theo giây; popup giữ đầu vào, hiển thị đếm ngược màu đỏ trên hàng nút và khóa Generate Suggestions đến hết thời gian chờ.
+
+### BR-AI-10: AI không tìm thấy công việc
+
+Danh sách task rỗng là kết quả tạo nháp hợp lệ. Hệ thống thông báo cho Host tại bước nhập, giữ đầu vào và không chuyển sang Review. Lượt gọi AI vẫn tính theo BR-AI-09.
+
+### BR-AI-11: Xác nhận bản nháp cần ít nhất một task
+
+Khi Host xóa hết task, Review hiển thị cảnh báo và khóa Confirm đến khi có task trở lại. API từ chối danh sách rỗng với HTTP 400. Cả hai trường hợp BR-AI-10 và BR-AI-11 đều không ghi task, subtask hay phát sự kiện SSE tạo task.

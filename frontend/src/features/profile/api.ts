@@ -45,14 +45,14 @@ export async function fetchMyProfile(): Promise<ProfileResult | null> {
   }
 
   if (!response.ok) {
-    throw new Error(`Không thể tải thông tin tài khoản (HTTP ${response.status}).`);
+    throw new Error(`Unable to load your account (HTTP ${response.status}).`);
   }
 
   const raw = await response.json();
   const user = unwrapUser(raw);
 
   if (!user) {
-    throw new Error("Dữ liệu người dùng trả về từ máy chủ không hợp lệ.");
+    throw new Error("The server returned invalid user data.");
   }
 
   return { user, mode: "backend" };

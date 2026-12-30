@@ -51,22 +51,22 @@ export function DeadlineFields({ date, time, onDate, onTime }: Props) {
           <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v5m10-5v5M3 11h18" />
         </svg>
       </button>
-      <div popover="auto" ref={calendar} className="deadline-panel" role="dialog" aria-label="Chọn ngày">
+      <div popover="auto" ref={calendar} className="deadline-panel" role="dialog" aria-label="Choose date">
         <div className="deadline-heading">
-          <select aria-label="Tháng" value={Number(month.slice(5, 7))} onChange={e => setMonth(month.slice(0, 5) + pad(+e.target.value) + "-01")}>
-            {Array.from({ length: 12 }, (_, i) => <option key={i} value={i+1}>Tháng {i+1}</option>)}
+          <select aria-label="Month" value={Number(month.slice(5, 7))} onChange={e => setMonth(month.slice(0, 5) + pad(+e.target.value) + "-01")}>
+            {Array.from({ length: 12 }, (_, i) => <option key={i} value={i+1}>{new Date(2000, i, 1).toLocaleString("en-GB", { month: "long" })}</option>)}
           </select>
-          <input aria-label="Năm" type="number" min="1" max="9999" key={month.slice(0, 4)}
+          <input aria-label="Year" type="number" min="1" max="9999" key={month.slice(0, 4)}
             defaultValue={month.slice(0, 4)} onBlur={e => {
               const year = e.target.value;
               if (/^[0-9]{4}$/.test(year) && +year > 0) setMonth(year + month.slice(4));
               else e.target.value = month.slice(0, 4);
             }} />
-          <button type="button" aria-label="Tháng trước" disabled={month === "0001-01-01"} onClick={() => setMonth(addMonths(month, -1))}>‹</button>
-          <button type="button" aria-label="Tháng sau" disabled={month === "9999-12-01"} onClick={() => setMonth(addMonths(month, 1))}>›</button>
+          <button type="button" aria-label="Previous month" disabled={month === "0001-01-01"} onClick={() => setMonth(addMonths(month, -1))}>‹</button>
+          <button type="button" aria-label="Next month" disabled={month === "9999-12-01"} onClick={() => setMonth(addMonths(month, 1))}>›</button>
         </div>
         <div className="deadline-grid">
-          {["T2","T3","T4","T5","T6","T7","CN"].map(day => <strong key={day}>{day}</strong>)}
+          {["Mo","Tu","We","Th","Fr","Sa","Su"].map(day => <strong key={day}>{day}</strong>)}
           {Array.from({ length: 42 }, (_, i) => {
             const day = addDays(monday, i);
             return <button type="button" key={day} aria-label={day} aria-pressed={day === date}
@@ -75,8 +75,8 @@ export function DeadlineFields({ date, time, onDate, onTime }: Props) {
           })}
         </div>
         <div className="deadline-actions">
-          <button type="button" onClick={() => chooseDate("")}>Xoá</button>
-          <button type="button" onClick={() => chooseDate(today)}>Hôm nay</button>
+          <button type="button" onClick={() => chooseDate("")}>Clear</button>
+          <button type="button" onClick={() => chooseDate(today)}>Today</button>
         </div>
       </div>
     </div>
@@ -85,7 +85,7 @@ export function DeadlineFields({ date, time, onDate, onTime }: Props) {
       <div className="deadline-time">
         <input className="pf-form-input" type="time" lang="en-GB" id={field + "-time"} disabled={!date}
           value={time} onChange={event => onTime(event.target.value)} />
-        <button type="button" disabled={!date} aria-label="Chọn giờ" onClick={event => {
+        <button type="button" disabled={!date} aria-label="Choose time" onClick={event => {
           const panel = clock.current!;
           showPicker(panel, event.currentTarget.parentElement!);
           panel.querySelectorAll<HTMLElement>('[aria-pressed="true"]').forEach(item => {
@@ -94,20 +94,20 @@ export function DeadlineFields({ date, time, onDate, onTime }: Props) {
           });
         }}><ClockIcon /></button>
       </div>
-      <div popover="auto" ref={clock} className="deadline-panel deadline-clock" role="dialog" aria-label="Chọn giờ và phút">
+      <div popover="auto" ref={clock} className="deadline-panel deadline-clock" role="dialog" aria-label="Choose hours and minutes">
         <div className="deadline-columns">
           {[24, 60].map((count, index) => <div key={count}>
-            <strong>{index === 0 ? "Giờ" : "Phút"}</strong>
+            <strong>{index === 0 ? "Hours" : "Minutes"}</strong>
             <div className="deadline-scroll">
               {Array.from({ length: count }, (_, i) => <button type="button" key={i}
-                aria-label={pad(i) + (index === 0 ? " giờ" : " phút")}
+                aria-label={pad(i) + (index === 0 ? " hours" : " minutes")}
                 aria-pressed={pad(i) === (index === 0 ? hour : minute)}
                 onClick={() => onTime(index === 0 ? pad(i) + ":" + minute : hour + ":" + pad(i))}>{pad(i)}</button>)}
             </div>
           </div>)}
         </div>
         <div className="deadline-actions">
-          <button type="button" onClick={() => { onTime(""); clock.current?.hidePopover(); }}>Xoá</button>
+          <button type="button" onClick={() => { onTime(""); clock.current?.hidePopover(); }}>Clear</button>
           <button type="button" onClick={() => { if (!time) onTime("00:00"); clock.current?.hidePopover(); }}>Xong</button>
         </div>
       </div>

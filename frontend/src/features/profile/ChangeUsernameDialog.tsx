@@ -47,7 +47,7 @@ export function ChangeUsernameDialog({ currentUsername, onClose, onSuccess }: Pr
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
           setAvailability("error");
-          setMessage(error instanceof Error ? error.message : "Không thể kiểm tra username.");
+          setMessage(error instanceof Error ? error.message : "Unable to check username availability.");
         });
     }, 500);
     return () => {
@@ -65,17 +65,17 @@ export function ChangeUsernameDialog({ currentUsername, onClose, onSuccess }: Pr
       onSuccess(await changeUsername(username));
     } catch (error) {
       setAvailability("error");
-      setMessage(error instanceof Error ? error.message : "Không thể đổi username.");
+      setMessage(error instanceof Error ? error.message : "Unable to change your username.");
     } finally {
       setSaving(false);
     }
   }
 
-  const feedback = !username ? "" : same ? "Username mới trùng với username hiện tại."
-    : !valid ? "Sử dụng 3–30 chữ cái, chữ số hoặc dấu gạch dưới."
-      : availability === "checking" ? "Đang kiểm tra username…"
-        : availability === "available" && checked === username ? "Username khả dụng."
-          : availability === "taken" && checked === username ? "Username đã được sử dụng."
+  const feedback = !username ? "" : same ? "Choose a different username."
+    : !valid ? "Use 3–30 letters, numbers, or underscores."
+      : availability === "checking" ? "Checking availability…"
+        : availability === "available" && checked === username ? "Username available."
+          : availability === "taken" && checked === username ? "Username already taken."
             : availability === "error" ? message : "";
   const canSubmit = valid && !same && availability === "available" && checked === username && !saving;
 
@@ -83,7 +83,7 @@ export function ChangeUsernameDialog({ currentUsername, onClose, onSuccess }: Pr
     <div className="profile-dialog-backdrop" onClick={() => { if (!saving) onClose(); }}>
       <section className="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" onClick={(event) => event.stopPropagation()}>
         <header className="profile-dialog__header">
-          <div><h2 id="profile-dialog-title">Change username</h2><p>Chọn username mới để đồng đội tìm thấy bạn.</p></div>
+          <div><h2 id="profile-dialog-title">Change username</h2><p>Choose a new username so teammates can find you.</p></div>
           <button type="button" className="profile-dialog__close" aria-label="Close" disabled={saving} onClick={onClose}>×</button>
         </header>
         <form onSubmit={(event) => void submit(event)}>
@@ -96,11 +96,11 @@ export function ChangeUsernameDialog({ currentUsername, onClose, onSuccess }: Pr
                 aria-invalid={Boolean(username && (same || !valid || availability === "taken"))} placeholder="username_moi" />
             </div>
             <p id="profile-username-feedback" className={`profile-dialog__feedback ${availability === "available" && checked === username && !same ? "profile-dialog__feedback--success" : ""}`} aria-live="polite">{feedback}</p>
-            <p id="profile-username-hint" className="profile-dialog__hint">3–30 ký tự, gồm chữ cái, chữ số hoặc dấu gạch dưới. Username được lưu bằng chữ thường.</p>
+            <p id="profile-username-hint" className="profile-dialog__hint">Use 3–30 letters, numbers, or underscores. Usernames are saved in lowercase.</p>
           </div>
           <footer className="profile-dialog__footer">
             <button type="button" className="profile-dialog__cancel" onClick={onClose} disabled={saving}>Cancel</button>
-            <button type="submit" className="profile-username-submit" disabled={!canSubmit}>{saving ? "Đang lưu…" : "Save username"}</button>
+            <button type="submit" className="profile-username-submit" disabled={!canSubmit}>{saving ? "Saving…" : "Save username"}</button>
           </footer>
         </form>
       </section>

@@ -269,12 +269,22 @@
 }
 
 .pf-ai-empty {
-  padding: 20px;
-  border: 1px dashed #cbd5e1;
+  padding: 14px 16px;
+  border: 1px solid light-dark(#fde68a, #765522);
+  background: light-dark(#fffbeb, #30291f);
   border-radius: 10px;
   text-align: center;
-  color: light-dark(#64748b, #a0aec0);
-  font-size: 13.5px;
+  color: light-dark(#475569, #cbd5e1);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pf-ai-empty strong {
+  display: block;
+  margin-bottom: 3px;
+  color: light-dark(#92400e, #fcd34d);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .pf-ai-fab {

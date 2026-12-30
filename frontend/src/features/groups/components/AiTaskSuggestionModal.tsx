@@ -210,6 +210,7 @@ export function AiTaskSuggestionModal({
   }
 
   function removeTask(taskKey: string) {
+    setError("");
     setDraftTasks((prev) => prev.filter((task) => task.key !== taskKey));
   }
 
@@ -453,8 +454,9 @@ export function AiTaskSuggestionModal({
 
             <div className="pf-ai-task-list" inert={confirming}>
               {draftTasks.length === 0 ? (
-                <div className="pf-ai-empty">
-                  All draft tasks were removed. Click <strong>+ Add Task</strong> or go back to regenerate.
+                <div className="pf-ai-empty" role="status">
+                  <strong>Add at least one task to enable Confirm.</strong>
+                  Select + Add Task or go back to generate suggestions again.
                 </div>
               ) : (
                 draftTasks.map((task, idx) => (

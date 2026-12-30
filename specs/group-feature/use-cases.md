@@ -157,6 +157,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 
 **Luồng thay thế**
 - Thành viên xem, sửa tiêu đề, đổi trạng thái hoặc xóa một subtask hiện có; hệ thống kiểm tra quyền và cập nhật danh sách tương ứng.
+- Khi chọn xóa, hệ thống hỏi ngay tại dòng subtask. Delete xác nhận, Cancel, Esc hoặc bấm ra ngoài hủy thao tác (BR-GRP-22).
 - Khi task cha bị xóa, các subtask của task đó cũng bị xóa theo UC-019.
 
 **Ngoại lệ**

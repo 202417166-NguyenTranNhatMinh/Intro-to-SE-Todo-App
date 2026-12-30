@@ -36,14 +36,6 @@ Các quyết định dưới đây còn chờ chốt. Hành vi hiện có đư�
 
 **Rule đề xuất (chưa áp dụng):** Hệ thống hỏi xác nhận trước khi đóng bản nháp có thay đổi chưa được chốt.
 
-### OQ-AI-11: Xử lý thế nào khi AI không tìm thấy công việc trong văn bản?
-
-**Hiện tại:** Host nhận thông báo tại bước nhập, không chuyển sang Review. Cần chốt có cho phép tạo thủ công từ kết quả rỗng hay không.
-
-### OQ-AI-12: Có cho phép chốt bản nháp không còn task nào không?
-
-**Hiện tại:** UI khóa xác nhận và API trả 400 khi danh sách trống. Cần chốt có giữ quy tắc này trong v1 hay không.
-
 ### OQ-AI-13: Màn hình bản nháp xử lý thế nào khi tạo task thất bại?
 
 **Hiện tại:** Khi API trả lỗi, popup giữ nội dung để Host thử lại. Cần chốt cách xử lý khi mất phản hồi sau khi server đã lưu, tránh tạo trùng.

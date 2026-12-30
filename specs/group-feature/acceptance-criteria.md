@@ -415,3 +415,16 @@ Khi Host chuyển task từ A sang B, task biến mất khỏi danh sách của 
 
 ### AC-026-8: Đồng bộ danh sách subtask đang mở
 Khi thành viên thêm, đổi tên, đổi trạng thái hoặc xóa subtask, người được giao task cha thấy danh sách và số lượng hoàn thành cập nhật, giữ nguyên trạng thái mở rộng và chế độ chỉ đọc.
+
+
+### BR-GRP-21 — Sửa tiêu đề subtask đồng thời
+
+- A và B mở cùng phiên bản, A lưu trước. B tiếp tục gõ, chỉ khi Confirm mới thấy tên mới nhất bên dưới bản đang sửa. Use latest title đưa tên mới vào ô nhập. Save mine kiểm tra lại phiên bản đã xem trước khi lưu.
+- Nếu A chỉ đổi trạng thái hoặc cùng lưu một tên như B, B lưu thành công mà không thấy cảnh báo xung đột.
+- Khi A xóa subtask mà B đang sửa, SSE hoặc phản hồi 404 khi lưu khiến dòng biến mất và hiện “This subtask was deleted by another team member.” ở góc dưới bên phải. Thành viên không sửa hoặc xác nhận xóa dòng đó không nhận cảnh báo.
+
+### BR-GRP-22 — Xác nhận xóa subtask
+
+- Bấm thùng rác hiển thị tên subtask cùng Cancel và Delete ngay trên dòng ở cả hai theme. Chưa gửi DELETE.
+- Cancel, Esc hoặc bấm ngoài khôi phục dòng. Chọn Delete chỉ gửi một yêu cầu và khóa nút trong lúc chờ.
+- Nếu thành viên khác xóa trước khi xác nhận, SSE hoặc HTTP 404 khiến dòng biến mất và hiện thông báo như BR-GRP-21.

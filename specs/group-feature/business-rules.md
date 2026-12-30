@@ -43,3 +43,8 @@ Các BR trong mục này thuộc chức năng nhắc việc chưa triển khai.
 - BR-GRP-20: Khi tạo, sửa, giao lại, bỏ giao, đổi trạng thái hoặc xóa task, màn Group Tasks và Calendar đang mở của người được giao cập nhật trực tiếp. Khi giao lại, cả người cũ và người mới đều được cập nhật.
 
 BR-GRP-20 cũng áp dụng khi thành viên thêm, sửa tiêu đề, đổi trạng thái hoặc xóa subtask của task được giao.
+
+
+- BR-GRP-21: Khi sửa tên subtask, chỉ kiểm tra phiên bản tiêu đề lúc xác nhận. SSE không ghi đè bản đang gõ. Đổi trạng thái không làm tăng phiên bản. Tên trùng kết quả hiện tại được coi là lưu thành công. Nếu xung đột, Host hoặc Worker được xem tên mới nhất và chọn Use latest title hoặc Save mine. Nếu subtask bị xóa khi đang sửa, hiển thị thông báo trong 4 giây rồi mờ dần trong 300 ms.
+
+- BR-GRP-22: Host và Worker phải xác nhận ngay trên dòng trước khi xóa subtask. Hủy xác nhận không thay đổi dữ liệu. Nếu người khác đã xóa trước, thông báo như BR-GRP-21.

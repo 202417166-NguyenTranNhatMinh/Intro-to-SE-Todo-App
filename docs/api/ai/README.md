@@ -14,7 +14,7 @@ Task nháp gồm title, description, deadline ISO hoặc null và subtasks [{tit
 
 ## Trạng thái popup
 
-Khi AI trả danh sách rỗng, Host vẫn ở bước nhập. Khi xác nhận thất bại, giao diện giữ bản nháp. API trả 400 khi xác nhận danh sách rỗng. Các quyết định sản phẩm còn mở tại [OQ-AI-08 đến OQ-AI-13](../../../specs/ai-feature/open-questions.md).
+API tạo nháp từ văn bản hoặc tệp trả 200 với `data.tasks: []` khi AI không tìm thấy công việc. Popup giữ đầu vào và gợi ý bổ sung chi tiết. Nếu Host xóa hết task ở Review, popup cảnh báo và khóa Confirm. API confirm trả 400 nếu nhận `tasks: []`. Khi xác nhận thất bại, giao diện giữ bản nháp. Xem [các quyết định còn mở](../../../specs/ai-feature/open-questions.md).
 
 ## Future work
 Chốt giới hạn văn bản sau trích xuất, quota gọi AI và số task theo Open Questions trước khi mở rộng tải.

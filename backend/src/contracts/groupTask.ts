@@ -146,9 +146,11 @@ export const groupMemberSchema = z.object({
 export const groupMembersQuerySchema = z.object({}).strict();
 export const groupSubtaskParamsSchema = groupTaskParamsSchema.extend({ subtaskId: z.uuid() });
 export const groupSubtaskCreateSchema = z.object({ title: groupTaskTitleSchema }).strict();
-export const groupSubtaskUpdateSchema = z.object({ title: groupTaskTitleSchema.optional(), status: taskStatusSchema.optional() }).strict()
-  .refine((value) => Object.keys(value).length > 0, "No fields to update");
-export const groupSubtaskResponseSchema = z.object({ id: z.uuid(), title: z.string(), status: taskStatusSchema });
+export const groupSubtaskUpdateSchema = z.object({ titleVersion: z.number().int().positive().optional(), title: groupTaskTitleSchema.optional(), status: taskStatusSchema.optional() }).strict()
+  .refine(({ title, titleVersion, status }) =>
+    title !== undefined ? titleVersion !== undefined : status !== undefined && titleVersion === undefined,
+    "Provide titleVersion when editing a title.");
+export const groupSubtaskResponseSchema = z.object({ id: z.uuid(), title: z.string(), titleVersion: z.number().int(), status: taskStatusSchema });
 
 export const groupTaskResponseSchema = z.object({
   id: z.uuid(),

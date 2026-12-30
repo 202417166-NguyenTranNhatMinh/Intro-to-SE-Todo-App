@@ -37,6 +37,8 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 **Luồng thay thế**
 - 2a. Host chưa nhập gì: không cho bấm "Tạo bản nháp".
+- 9a. AI trả về danh sách task rỗng từ văn bản, PDF hoặc DOCX: Host ở lại bước nhập, thấy thông báo và có thể sửa văn bản hoặc đổi tệp để tạo lại (BR-AI-10).
+- 11a. Host xóa task cuối cùng: giữ màn Review, hiện cảnh báo cần ít nhất một task và khóa Confirm. Host có thể chọn + Add Task để tiếp tục hoặc Back để tạo lại (BR-AI-11).
 - 12a. Host đóng popup hoặc tải lại trang mà không chốt: bản nháp mất, không có task hay subtask nào được tạo.
 
 **Ngoại lệ**

@@ -57,7 +57,7 @@ const selection = `
       )
     END AS assignee,
 
-    COALESCE((SELECT json_agg(json_build_object('id', s.id, 'title', s.title, 'status', s.status) ORDER BY s.created_at, s.id)
+    COALESCE((SELECT json_agg(json_build_object('id', s.id, 'title', s.title, 'titleVersion', s.title_version, 'status', s.status) ORDER BY s.created_at, s.id)
       FROM subtasks s WHERE s.task_id = t.id), '[]'::json) AS subtasks,
 
     t.created_at AS "createdAt",

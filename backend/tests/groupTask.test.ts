@@ -206,6 +206,7 @@ test(
         "007_group_invitations.sql",
         "008_group_tasks.sql",
         "009_group_task_importance.sql",
+        "013_subtask_title_version.sql",
       ];
 
 
@@ -426,12 +427,23 @@ test(
       const subtask = ((await subtaskCreated.json()) as any).data;
       assert.equal(subtask.status, "TODO");
       assert.equal((await request(`${subtaskUrl}/${subtask.id}`, hostId)).status, 200);
-      const subtaskUpdated = await request(`${subtaskUrl}/${subtask.id}`, workerId, "PATCH", { title: "Updated", status: "DONE" });
+      const subtaskUpdated = await request(`${subtaskUrl}/${subtask.id}`, workerId, "PATCH", { title: "Updated", titleVersion: subtask.titleVersion, status: "DONE" });
       assert.equal(subtaskUpdated.status, 200);
-      assert.equal(((await subtaskUpdated.json()) as any).data.status, "DONE");
+      const renamed = ((await subtaskUpdated.json()) as any).data;
+      assert.equal(renamed.status, "DONE");
+      assert.equal(renamed.titleVersion, 2);
+      const url = subtaskUrl + "/" + subtask.id;
+      const patch = (title: string, titleVersion: number) => request(url, workerId, "PATCH", { title, titleVersion });
+      assert.equal((await patch("Updated", 1)).status, 200);
+      assert.equal((await patch("Stale", 1)).status, 409);
+      assert.equal((await request(url, hostId, "PATCH", { status: "TODO" })).status, 200);
+      const saves = await Promise.all([patch("First", 2), patch("Second", 2)]);
+      assert.deepEqual(saves.map(r => r.status).sort(), [200, 409]);
+      assert.equal((await patch("Reviewed", 3)).status, 200);
       assert.equal(((await (await request(taskUrl, workerId)).json()) as any).data.subtasks.length, 1);
       assert.equal((await request(`${subtaskUrl}/${subtask.id}`, outsiderId, "DELETE")).status, 404);
       assert.equal((await request(`${subtaskUrl}/${subtask.id}`, workerId, "DELETE")).status, 204);
+      assert.equal((await patch("Deleted", 4)).status, 404);
       assert.equal((await request(`${subtaskUrl}/${subtask.id}`, workerId, "DELETE")).status, 404);
 
       const futureResponse = await request(

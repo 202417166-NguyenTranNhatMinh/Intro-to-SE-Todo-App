@@ -70,3 +70,8 @@ Chạy `npm run db:migrate` trong `backend/`. Migration `009_group_task_importan
 POST, PATCH và DELETE subtask thành công cũng phát `assigned-tasks.changed` tới người được giao task cha (nếu có). Group Tasks tải lại trang hiện tại ở nền, giữ các thẻ đang mở rộng.
 
 Group Tasks tự tính lại hạn tại deadline gần nhất theo [đồng hồ deadline](../../design/deadline-clock.md), giữ bộ lọc và trang hiện tại.
+
+
+## Optimistic locking cho tiêu đề subtask
+
+Sau migration 013, mỗi subtask nhóm có `titleVersion` bắt đầu từ 1. PATCH đổi tên cần gửi `{title, titleVersion}` từ lúc mở ô sửa. Thiếu phiên bản trả 400. Backend so sánh phiên bản và tăng nó khi đổi tên trong cùng câu UPDATE. PATCH chỉ gửi `{status}` không đổi phiên bản. Nếu tên đã khớp và không cần đổi trạng thái, trả 200 mà không phát thêm SSE. Nếu xung đột trả 409, nếu đã xóa trả 404. Client tải lại task khi gặp 409 và dùng phiên bản vừa được người dùng xem khi chọn Save mine.

@@ -119,13 +119,13 @@ export function ChooseUsernamePage() {
   const statusText = !username.trim()
     ? ""
     : !valid
-      ? "Username chưa đúng định dạng."
+      ? "Invalid username format."
       : availability === "checking"
-        ? "Đang kiểm tra username…"
+        ? "Checking availability…"
         : availability === "available" && isCurrentResult
-          ? "Tên người dùng khả dụng"
+          ? "Username available"
           : availability === "taken" && isCurrentResult
-            ? "Tên người dùng đã được sử dụng"
+            ? "Username already taken"
             : availability === "error"
               ? message
               : "";
@@ -137,10 +137,10 @@ export function ChooseUsernamePage() {
           @
         </div>
         <header className="username-card__header">
-          <h1 id="username-title">Thiết lập Username</h1>
+          <h1 id="username-title">Choose a username</h1>
           <p>
-            Tên người dùng giúp đồng đội dễ dàng tìm thấy bạn và mời bạn vào
-            nhóm trên PulseFlow.
+            Your username helps teammates find you and invite you to
+            teams on PulseFlow.
           </p>
         </header>
 
@@ -186,13 +186,13 @@ export function ChooseUsernamePage() {
             {statusText}
           </p>
           <p id="username-hint" className="username-hint">
-            Sử dụng 3–30 ký tự gồm chữ cái, chữ số hoặc dấu gạch dưới. Username
-            có thể thay đổi sau trong trang Profile.
+            Use 3–30 letters, numbers, or underscores. You can change
+            your username later in Profile.
           </p>
 
           {suggestions.length > 0 && (
-            <div className="username-suggestions" aria-label="Username gợi ý">
-              <span>Gợi ý:</span>
+            <div className="username-suggestions" aria-label="Username suggestions">
+              <span>Suggestions:</span>
               <div className="username-suggestions__items">
                 {suggestions.map((suggestion) => (
                   <button
@@ -214,7 +214,7 @@ export function ChooseUsernamePage() {
               onClick={() => void auth.signOut()}
               disabled={saving}
             >
-              Đăng xuất
+              Sign out
             </button>
             <button
               className="username-actions__primary"
@@ -226,7 +226,7 @@ export function ChooseUsernamePage() {
                 saving
               }
             >
-              {saving ? "Đang lưu…" : "Lưu Username"}
+              {saving ? "Saving…" : "Save username"}
             </button>
           </div>
         </form>

@@ -13,7 +13,7 @@ export interface GroupSummary {
 export interface GroupTask {
   id: string; groupId: string; title: string; description: string | null; status: "TODO" | "IN_PROGRESS" | "DONE";
   deadline: string | null; isOverdue: boolean; assignee: GroupMember | null;
-  subtasks: { id: string; title: string; status: "TODO" | "IN_PROGRESS" | "DONE" }[];
+  subtasks: { id: string; title: string; titleVersion: number; status: "TODO" | "IN_PROGRESS" | "DONE" }[];
   createdAt: string; updatedAt: string;
 }
 export interface GroupTaskInput { title: string; description: string | null; deadline: string | null; assigneeId: string | null; }
@@ -25,13 +25,19 @@ export interface GroupComment {
   author: { id: string; username: string | null; displayName: string; avatarUrl: string | null };
 }
 
+export class GroupRequestError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+  }
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { credentials: "include", ...options,
     headers: { "Content-Type": "application/json", ...options?.headers } });
   checkDraftLimit(response);
   if (response.status === 204) return undefined as T;
   const body = await response.json() as ApiResponse<T>;
-  if (!response.ok || body.data == null) throw new Error(body.message || `HTTP ${response.status}`);
+  if (!response.ok || body.data == null) throw new GroupRequestError(response.status, body.message || `HTTP ${response.status}`);
   return body.data;
 }
 export const fetchGroups = () => request<GroupSummary[]>("/api/groups");
@@ -62,7 +68,7 @@ export function updateGroupTask(groupId: string, taskId: string, body: Partial<G
 export function updateGroupTaskStatus(groupId: string, taskId: string, status: GroupTask["status"]) { return request<GroupTask>(`/api/groups/${groupId}/tasks/${taskId}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); }
 export function deleteGroupTask(groupId: string, taskId: string) { return request<void>(`/api/groups/${groupId}/tasks/${taskId}`, { method: "DELETE" }); }
 export function createGroupSubtask(groupId: string, taskId: string, title: string) { return request(`/api/groups/${groupId}/tasks/${taskId}/subtasks`, { method: "POST", body: JSON.stringify({ title }) }); }
-export function updateGroupSubtask(groupId: string, taskId: string, subtaskId: string, body: { title?: string; status?: string }) { return request(`/api/groups/${groupId}/tasks/${taskId}/subtasks/${subtaskId}`, { method: "PATCH", body: JSON.stringify(body) }); }
+export function updateGroupSubtask(groupId: string, taskId: string, subtaskId: string, body: { title: string; titleVersion: number } | { status: string }) { return request(`/api/groups/${groupId}/tasks/${taskId}/subtasks/${subtaskId}`, { method: "PATCH", body: JSON.stringify(body) }); }
 export function deleteGroupSubtask(groupId: string, taskId: string, subtaskId: string) { return request<void>(`/api/groups/${groupId}/tasks/${taskId}/subtasks/${subtaskId}`, { method: "DELETE" }); }
 
 interface GroupInvitation {

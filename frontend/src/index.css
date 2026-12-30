@@ -2,6 +2,38 @@
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
 
+/* Override browser field colors while letting component styles take precedence. */
+:where([data-theme="dark"]) :where(
+  input:not([type]),
+  input:is([type="text"], [type="search"], [type="email"], [type="password"],
+    [type="url"], [type="tel"], [type="number"], [type="date"], [type="time"]),
+  textarea,
+  select,
+  option
+) {
+  background-color: #182337;
+  color: #f1f5f9;
+}
+
+/* The wrapper paints the entire field, including the icon and padding. */
+:is(.pf-quick-add, .my-teams-search, .team-task-search, .help-search,
+    .username-field, .profile-dialog__input, .group-subtask-composer) input {
+  background: transparent;
+}
+
+[data-theme="dark"] input:autofill {
+  box-shadow: inset 0 0 0 100vmax var(--autofill-bg, #182337);
+  -webkit-text-fill-color: currentColor;
+}
+
+.group-subtask-composer {
+  --autofill-bg: #0f172a;
+}
+
+.auth-page {
+  --autofill-bg: #fff;
+}
+
 :root {
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: light-dark(#111827, #f1f5f9);

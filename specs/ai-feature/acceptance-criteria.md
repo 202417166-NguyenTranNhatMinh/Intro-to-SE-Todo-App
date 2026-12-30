@@ -150,10 +150,11 @@ Giả sử: LLM trả về 40 task
 Khi: Host tạo bản nháp
 Thì: popup chỉ hiển thị 30 task đầu và có thông báo cho Host
 
-### AC-027-25: AI không tìm thấy công việc *(đề xuất — OQ-AI-11)*
-Giả sử: văn bản không có công việc nào
-Khi: Host tạo bản nháp
-Thì: thông báo không tìm thấy công việc, giữ popup ở bước nhập, không chuyển sang Review và không lưu gì
+### AC-027-25: AI không tìm thấy công việc (BR-AI-10)
+Giả sử: Host gửi văn bản hoặc tệp PDF/DOCX đọc được
+Khi: AI trả về `tasks: []`
+Thì: popup giữ nguyên đầu vào, thông báo không tìm thấy task và gợi ý bổ sung chi tiết
+Và: không chuyển sang Review, không lưu task, vẫn tính lượt gọi AI. Host có thể gửi lại khi còn lượt.
 
 ### AC-027-26: LLM lỗi
 Khi: LLM lỗi hoặc trả kết quả không đọc được
@@ -163,3 +164,10 @@ Thì: báo lỗi, giữ popup ở bước nhập, không chuyển sang Review v�
 ### AC-027-27: Giới hạn tạo nháp
 
 Host có tối đa 3 lượt tích lũy, hồi 1 lượt mỗi 20 giây theo token bucket. Văn bản, PDF và DOCX dùng chung hạn mức theo Host trên mọi nhóm. Chỉ trừ lượt ngay trước khi gọi LLM, kể cả khi provider trả lỗi. Xác nhận lưu không trừ lượt. Khi hết lượt, backend trả 429 với Retry-After theo giây; popup giữ đầu vào, hiển thị đếm ngược màu đỏ trên hàng nút và khóa Generate Suggestions đến hết thời gian chờ.
+
+### AC-027-28: Host xóa task cuối cùng trong Review (BR-AI-11)
+Giả sử: Review còn một task
+Khi: Host xóa task đó
+Thì: popup vẫn ở Review, hiển thị cảnh báo cần ít nhất một task và vô hiệu hóa Confirm
+Và: chọn + Add Task sẽ ẩn cảnh báo và bật lại Confirm. Khi xác nhận vẫn phải kiểm tra tiêu đề theo BR-AI-08.
+Và: Host có thể chọn Back để tạo lại. Nếu gọi trực tiếp API confirm với `tasks: []`, hệ thống trả 400, không ghi dữ liệu và không phát SSE.

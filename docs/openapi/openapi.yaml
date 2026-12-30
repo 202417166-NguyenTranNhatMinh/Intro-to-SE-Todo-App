@@ -1346,6 +1346,7 @@ paths:
                               items: &id018
                                 type: object
                                 properties:
+                                  titleVersion: {type: integer, minimum: 1}
                                   id: *id008
                                   title:
                                     type: string
@@ -1353,6 +1354,7 @@ paths:
                                 required:
                                 - id
                                 - title
+                                - titleVersion
                                 - status
                             createdAt:
                               type: string
@@ -1681,9 +1683,17 @@ paths:
                   type: string
                   minLength: 1
                 status: *id012
-              required: []
-              minProperties: 1
+                titleVersion: {type: integer, minimum: 1}
+              anyOf:
+                - required: [title, titleVersion]
+                - required: [status]
+                  not:
+                    anyOf:
+                      - required: [title]
+                      - required: [titleVersion]
       responses:
+        '409':
+          description: The title changed. Reload the subtask before retrying.
         '200':
           description: Success
           content:

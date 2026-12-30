@@ -9,7 +9,8 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import type { AuthUser } from "../features/auth/types";
 import { useSharedTasks } from "../features/tasks/TasksContext";
-import { createGroupTask, deleteGroupTask, fetchGroupMembers, fetchGroups, fetchGroupTask, fetchGroupTasks, createGroupSubtask, deleteGroupSubtask, updateGroupSubtask, updateGroupTask, updateGroupTaskStatus, fetchGroupComments, createGroupComment } from "../features/groups/api";
+import { createPortal } from "react-dom";
+import { GroupRequestError, createGroupTask, deleteGroupTask, fetchGroupMembers, fetchGroups, fetchGroupTask, fetchGroupTasks, createGroupSubtask, deleteGroupSubtask, updateGroupSubtask, updateGroupTask, updateGroupTaskStatus, fetchGroupComments, createGroupComment } from "../features/groups/api";
 import type { GroupComment, GroupMember, GroupSummary, GroupTask, GroupTaskInput } from "../features/groups/api";
 import { AiTaskSuggestionModal } from "../features/groups/components/AiTaskSuggestionModal";
 import { getTodayDateString } from "../features/tasks/api";
@@ -85,7 +86,7 @@ function GroupTaskChat({ task, user, onBack, liveVersion }: { task: GroupTask; u
         {loading ? <p className="team-chat-empty" role="status">Loading comments...</p> : messages.length === 0 && !error ? <p className="team-chat-empty">No messages yet. Start the conversation.</p> : messages.map((message) => (
           <article className={`team-chat-message ${message.author.id === user?.id ? "team-chat-message--mine" : ""}`} key={message.id}>
             <span className="team-avatar">{(message.author.username || message.author.displayName || "U").charAt(0).toUpperCase()}</span>
-            <div><header><strong>{message.author.username ? `@${message.author.username}` : message.author.displayName}</strong><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</time></header><p>{message.content}</p></div>
+            <div><header><strong>{message.author.username ? `@${message.author.username}` : message.author.displayName}</strong><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</time></header><p>{message.content}</p></div>
           </article>
         ))}
       </div>
@@ -99,6 +100,103 @@ function GroupSubtasks({ groupId, task, onChange, onError }: { groupId: string; 
   const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editedTitle, setEditedTitle] = useState("");
+  const [titleVersion, setTitleVersion] = useState(0);
+  const [conflict, setConflict] = useState<GroupTask["subtasks"][number] | null>(null);
+  const [deleted, setDeleted] = useState(false);
+
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
+  const deleting = useRef(false);
+
+  useEffect(() => {
+    if (!deleteId) return;
+    function dismiss(event: Event) {
+      if (!deleting.current && !confirmation.current?.contains(event.target as Node)) {
+        setDeleteId(null);
+      }
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !deleting.current) setDeleteId(null);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [deleteId]);
+
+  useEffect(() => {
+    if (deleteId && !deleting.current && !task.subtasks.some(item => item.id === deleteId)) {
+      setDeleteId(null);
+      setDeleted(true);
+    }
+  }, [deleteId, task.subtasks]);
+
+  async function confirmDelete(id: string) {
+    if (busy || deleting.current) return;
+    deleting.current = true;
+    setBusy(true);
+    try {
+      await deleteGroupSubtask(groupId, task.id, id);
+    } catch (error) {
+      if (error instanceof GroupRequestError && error.status === 404) setDeleted(true);
+      else onError(error instanceof Error ? error.message : "Could not delete subtask.");
+    } finally {
+      deleting.current = false;
+      setDeleteId(null);
+      setBusy(false);
+      onChange();
+    }
+  }
+
+  function showDeleted() {
+    setEditingId(null);
+    setConflict(null);
+    setDeleted(true);
+  }
+
+  useEffect(() => {
+    if (editingId && !task.subtasks.some(item => item.id === editingId)) showDeleted();
+  }, [editingId, task.subtasks]);
+
+  useEffect(() => {
+    if (!deleted) return;
+    const timer = window.setTimeout(() => setDeleted(false), 4300);
+    return () => window.clearTimeout(timer);
+  }, [deleted]);
+
+  async function saveTitle(version: number) {
+    if (!editingId || busy || !editedTitle.trim()) return;
+    setBusy(true);
+    try {
+      await updateGroupSubtask(groupId, task.id, editingId, { title: editedTitle.trim(), titleVersion: version });
+      setEditingId(null);
+      setConflict(null);
+      onChange();
+    } catch (error) {
+      if (error instanceof GroupRequestError && error.status === 404) {
+        showDeleted();
+        onChange();
+      } else if (error instanceof GroupRequestError && error.status === 409) {
+        try {
+          const latest = await fetchGroupTask(groupId, task.id);
+          const current = latest.subtasks.find(item => item.id === editingId);
+          if (current) setConflict(current);
+          else showDeleted();
+          onChange();
+        } catch {
+          onError("Could not load the latest title. Please try again.");
+        }
+      } else {
+        onError(error instanceof Error ? error.message : "Could not save the title.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
   const [busy, setBusy] = useState(false);
   async function perform(action: () => Promise<unknown>, after?: () => void) {
     setBusy(true);
@@ -107,17 +205,39 @@ function GroupSubtasks({ groupId, task, onChange, onError }: { groupId: string; 
     finally { setBusy(false); }
   }
   return <div className="pf-subtask-list">
-    {task.subtasks.map((subtask) => <div className="group-subtask-row" key={subtask.id}>
+    {deleted && createPortal(
+      <div className="subtask-deleted-toast" role="status">This subtask was deleted by another team member.</div>,
+      document.body,
+    )}
+    {task.subtasks.map((subtask) => deleteId === subtask.id ? (
+      <div key={subtask.id} ref={confirmation} className="group-subtask-row subtask-delete-confirm" role="group" aria-label={`Delete “${subtask.title}”?`}>
+        <span title={subtask.title}>Delete “{subtask.title}”?</span>
+        <button type="button" autoFocus disabled={busy} onClick={() => setDeleteId(null)}>Cancel</button>
+        <button type="button" disabled={busy} onClick={() => void confirmDelete(subtask.id)}>Delete</button>
+      </div>
+    ) : <div className="group-subtask-row" key={subtask.id}>
       <label className="pf-subtask-item">
         <input type="checkbox" checked={subtask.status === "DONE"} disabled={busy} aria-label={`Complete ${subtask.title}`}
         onChange={() => void perform(() => updateGroupSubtask(groupId, task.id, subtask.id, { status: subtask.status === "DONE" ? "TODO" : "DONE" }))} />
         {editingId !== subtask.id && <span className={subtask.status === "DONE" ? "pf-subtask-item--done" : undefined}>{subtask.title}</span>}
       </label>
-      {editingId === subtask.id ? <><input aria-label="Subtask title" value={editedTitle} onChange={(event) => setEditedTitle(event.target.value)} />
-        <button type="button" disabled={busy || !editedTitle.trim()} onClick={() => void perform(() => updateGroupSubtask(groupId, task.id, subtask.id, { title: editedTitle.trim() }), () => setEditingId(null))}>Save</button>
-        <button type="button" onClick={() => setEditingId(null)}>Cancel</button></> : <>
-        <button className="subtask-edit" type="button" disabled={busy} aria-label={`Edit ${subtask.title}`} title="Edit subtask" onClick={() => { setEditingId(subtask.id); setEditedTitle(subtask.title); }}><PencilIcon /></button>
-        <button type="button" disabled={busy} aria-label={`Delete ${subtask.title}`} title="Delete subtask" onClick={() => { if (window.confirm(`Delete subtask "${subtask.title}"?`)) void perform(() => deleteGroupSubtask(groupId, task.id, subtask.id)); }}><TrashIcon /></button></>}
+      {editingId === subtask.id ? <><div className="subtask-title-editor">
+        <input aria-label="Subtask title" disabled={busy} value={editedTitle} onChange={(event) => setEditedTitle(event.target.value)} />
+        {conflict && <div role="alert" className="subtask-title-conflict">
+          The title changed while you were editing. Review the latest title before saving.
+          <div>Latest title: <strong>{conflict.title}</strong></div>
+          <button type="button" disabled={busy} onClick={() => {
+            setEditedTitle(conflict.title);
+            setTitleVersion(conflict.titleVersion);
+            setConflict(null);
+          }}>Use latest title</button>
+          <button type="button" disabled={busy || !editedTitle.trim()} onClick={() => void saveTitle(conflict.titleVersion)}>Save mine</button>
+        </div>}
+        </div>
+        {!conflict && <button type="button" disabled={busy || !editedTitle.trim()} onClick={() => void saveTitle(titleVersion)}>Confirm</button>}
+        <button type="button" disabled={busy} onClick={() => setEditingId(null)}>Cancel</button></> : <>
+        <button className="subtask-edit" type="button" disabled={busy} aria-label={`Edit ${subtask.title}`} title="Edit subtask" onClick={() => { setEditingId(subtask.id); setEditedTitle(subtask.title); setTitleVersion(subtask.titleVersion); setConflict(null); }}><PencilIcon /></button>
+        <button type="button" disabled={busy} aria-label={`Delete ${subtask.title}`} title="Delete subtask" onClick={() => setDeleteId(subtask.id)}><TrashIcon /></button></>}
     </div>)}
     <form className="group-subtask-composer" onSubmit={(event) => { event.preventDefault(); if (draft.trim()) void perform(() => createGroupSubtask(groupId, task.id, draft.trim()), () => setDraft("")); }}>
       <span aria-hidden="true">+</span>
@@ -153,7 +273,7 @@ function GroupTaskDialog({ task, members, onClose, onSave }: { task: GroupTask |
       <label>Task Title <input className="pf-form-input" value={title} onChange={(event) => setTitle(event.target.value)} required autoFocus /></label>
       <label>Description <textarea className="pf-form-input" value={description} onChange={(event) => setDescription(event.target.value)} /></label>
       <DeadlineFields date={date} time={time} onDate={setDate} onTime={setTime} />
-      {date && Number(date.split("-")[0]) < 1000 && <p className="group-task-date-warning" role="status">Năm đang chọn là {date.split("-")[0]}. Hãy kiểm tra lại năm trước khi lưu.</p>}
+      {date && Number(date.split("-")[0]) < 1000 && <p className="group-task-date-warning" role="status">The selected year is {date.split("-")[0]}. Check the year before saving.</p>}
       <label>Assignee <select className="pf-form-input" value={assignee} onChange={(event) => setAssignee(event.target.value)}><option value="">None</option>{members.map((member) => <option key={member.id} value={member.id}>@{member.username}</option>)}</select></label>
       {error && <p role="alert">{error}</p>}
     </div>
