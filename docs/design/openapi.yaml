@@ -1485,11 +1485,11 @@ paths:
         schema:
           anyOf:
           - type: string
-            pattern: ^[a-z0-9_]{3,30}$
+            pattern: ^\s*[A-Za-z0-9_]{3,30}\s*$
           - type: string
             enum:
             - unassigned
-        description: Exact normalized username. To find tasks without an assignee, use assigneeId=unassigned.
+        description: Trimmed and lowercased before exact matching. To find tasks without an assignee, use assigneeId=unassigned.
       - name: page
         in: query
         required: false
@@ -3398,8 +3398,9 @@ components:
           nullable: true
         assigneeUsername:
           type: string
-          pattern: ^[a-z0-9_]{3,30}$
+          pattern: ^\s*[A-Za-z0-9_]{3,30}\s*$
           nullable: true
+          description: Trim and lowercase before applying the 3-30 character username pattern.
       required:
       - title
       additionalProperties: false
@@ -3430,8 +3431,9 @@ components:
           nullable: true
         assigneeUsername:
           type: string
-          pattern: ^[a-z0-9_]{3,30}$
+          pattern: ^\s*[A-Za-z0-9_]{3,30}\s*$
           nullable: true
+          description: Trim and lowercase before applying the 3-30 character username pattern.
       additionalProperties: false
       not:
         type: object

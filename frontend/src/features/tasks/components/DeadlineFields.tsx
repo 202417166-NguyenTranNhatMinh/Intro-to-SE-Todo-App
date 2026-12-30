@@ -23,27 +23,32 @@ function showPicker(panel: HTMLElement, anchor: HTMLElement) {
   panel.style.left = Math.max(6, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 6)) + "px";
 }
 
-export function DeadlineFields({ date, time, onDate, onTime }: Props) {
+interface DateFieldProps extends Pick<Props, "date" | "onDate"> {
+  label: string;
+  min?: string;
+  max?: string;
+}
+
+export function DateField({ date, onDate, label, min, max }: DateFieldProps) {
   const calendar = useRef<HTMLDivElement>(null);
-  const clock = useRef<HTMLDivElement>(null);
   const field = useId();
   const today = getTodayDateString();
-  const [month, setMonth] = useState((date || today).slice(0, 7) + "-01");
+  const outsideRange = (day: string) => Boolean((min && day < min) || (max && day > max));
+  const initialDate = outsideRange(today) ? max || min || today : today;
+  const [month, setMonth] = useState((date || initialDate).slice(0, 7) + "-01");
   const monday = getWeekStartMonday(month);
-  const [hour, minute] = (time || "00:00").split(":");
 
   function chooseDate(next: string) {
     onDate(next);
-    if (!next) onTime("");
     calendar.current?.hidePopover();
   }
 
-  return <div className="deadline-fields">
+  return (
     <div className="pf-form-group">
-      <label className="pf-form-label" htmlFor={field}>Deadline Date</label>
+      <label className="pf-form-label" htmlFor={field}>{label}</label>
       <button type="button" id={field} className="pf-form-input deadline-date" aria-haspopup="dialog"
         onClick={event => {
-          setMonth((date || today).slice(0, 7) + "-01");
+          setMonth((date || initialDate).slice(0, 7) + "-01");
           showPicker(calendar.current!, event.currentTarget);
         }}>
         {date ? date.split("-").reverse().join("/") : "dd/mm/yyyy"}
@@ -51,7 +56,7 @@ export function DeadlineFields({ date, time, onDate, onTime }: Props) {
           <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v5m10-5v5M3 11h18" />
         </svg>
       </button>
-      <div popover="auto" ref={calendar} className="deadline-panel" role="dialog" aria-label="Choose date">
+      <div popover="auto" ref={calendar} className="deadline-panel" role="dialog" aria-label={label}>
         <div className="deadline-heading">
           <select aria-label="Month" value={Number(month.slice(5, 7))} onChange={e => setMonth(month.slice(0, 5) + pad(+e.target.value) + "-01")}>
             {Array.from({ length: 12 }, (_, i) => <option key={i} value={i+1}>{new Date(2000, i, 1).toLocaleString("en-GB", { month: "long" })}</option>)}
@@ -70,23 +75,59 @@ export function DeadlineFields({ date, time, onDate, onTime }: Props) {
           {Array.from({ length: 42 }, (_, i) => {
             const day = addDays(monday, i);
             return <button type="button" key={day} aria-label={day} aria-pressed={day === date}
+              disabled={outsideRange(day)}
+              aria-current={day === today ? "date" : undefined}
               className={day.slice(0, 7) === month.slice(0, 7) ? "" : "outside"}
               onClick={() => chooseDate(day)}>{Number(day.slice(8))}</button>;
           })}
         </div>
         <div className="deadline-actions">
           <button type="button" onClick={() => chooseDate("")}>Clear</button>
-          <button type="button" onClick={() => chooseDate(today)}>Today</button>
+          <button type="button" disabled={outsideRange(today)} onClick={() => chooseDate(today)}>Today</button>
         </div>
       </div>
     </div>
+  );
+}
+
+export function DeadlineFields({ date, time, onDate, onTime }: Props) {
+  const calendar = useRef<HTMLDivElement>(null);
+  const clock = useRef<HTMLDivElement>(null);
+  const field = useId();
+  const today = getTodayDateString();
+  const [month, setMonth] = useState((date || today).slice(0, 7) + "-01");
+  const monday = getWeekStartMonday(month);
+  const [hour, minute] = (time || "00:00").split(":");
+  const [typedTime, setTypedTime] = useState<string | null>(null);
+
+  function chooseDate(next: string) {
+    setTypedTime(null);
+    onDate(next);
+    if (!next) onTime("");
+
+  }
+
+  return <div className="deadline-fields">
+    <DateField label="Deadline Date" date={date} onDate={chooseDate} />
     <div className="pf-form-group">
       <label className="pf-form-label" htmlFor={field + "-time"}>Deadline Time</label>
       <div className="deadline-time">
-        <input className="pf-form-input" type="time" lang="en-GB" id={field + "-time"} disabled={!date}
-          value={time} onChange={event => onTime(event.target.value)} />
+        <input className="pf-form-input" type="text" inputMode="numeric" id={field + "-time"} disabled={!date}
+          placeholder="HH:mm" maxLength={5} pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Use 24-hour time (HH:mm)"
+          value={date ? typedTime ?? time : ""}
+          onChange={event => {
+            const raw = event.target.value;
+            const value = /^\d{3,4}$/.test(raw) ? raw.slice(0, 2) + ":" + raw.slice(2) : raw;
+            setTypedTime(value);
+            if (!value || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) onTime(value);
+          }}
+          onBlur={event => {
+            if (event.target.validity.valid) setTypedTime(null);
+            else event.target.reportValidity();
+          }} />
         <button type="button" disabled={!date} aria-label="Choose time" onClick={event => {
           const panel = clock.current!;
+          setTypedTime(null);
           showPicker(panel, event.currentTarget.parentElement!);
           panel.querySelectorAll<HTMLElement>('[aria-pressed="true"]').forEach(item => {
             const list = item.parentElement!;
@@ -108,7 +149,7 @@ export function DeadlineFields({ date, time, onDate, onTime }: Props) {
         </div>
         <div className="deadline-actions">
           <button type="button" onClick={() => { onTime(""); clock.current?.hidePopover(); }}>Clear</button>
-          <button type="button" onClick={() => { if (!time) onTime("00:00"); clock.current?.hidePopover(); }}>Xong</button>
+          <button type="button" onClick={() => { if (!time) onTime("00:00"); clock.current?.hidePopover(); }}>Done</button>
         </div>
       </div>
     </div>

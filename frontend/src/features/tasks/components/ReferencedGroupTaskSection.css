@@ -271,19 +271,22 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.assigned-date-filter label {
+.assigned-date-filter .pf-form-group {
+  margin: 0;
   display: grid;
   gap: 4px;
   font-size: 13px;
   font-weight: 600;
 }
-.assigned-date-filter input,
-.assigned-date-filter button {
+.assigned-date-filter .deadline-date,
+.assigned-date-filter .pf-btn-primary {
   box-sizing: border-box;
   height: 34px;
   font-size: 13px;
 }
-.assigned-date-filter input {
+.assigned-date-filter .deadline-date {
+  color: inherit;
+  font-weight: 400;
   width: 9.5rem;
   padding: 0 8px;
   border: 1px solid light-dark(#c9cede, #394963);
