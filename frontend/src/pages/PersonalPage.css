@@ -427,7 +427,6 @@
 .pf-quick-add__input::placeholder { color: light-dark(#64748b, #a0aec0); opacity: 1; }
 
 .pf-quick-add__input {
-  background: transparent;
   min-width: 0;
   flex: 1;
   border: none;

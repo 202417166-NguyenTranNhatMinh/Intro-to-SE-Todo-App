@@ -149,8 +149,9 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
       return response;
     }
     const added = await changeSubtask("POST", "", { title: "Draft" });
-    const subtaskPath = "/" + (await added.json()).data.id;
-    await changeSubtask("PATCH", subtaskPath, { title: "Review" });
+    const createdSubtask = (await added.json()).data;
+    const subtaskPath = "/" + createdSubtask.id;
+    await changeSubtask("PATCH", subtaskPath, { title: "Review", titleVersion: createdSubtask.titleVersion });
     await changeSubtask("PATCH", subtaskPath, { status: "DONE" });
     const parent = (await (await assigned(host, "")).json()).data.items.find((item: { id: string }) => item.id === task);
     assert.ok(parent.subtasks.some((item: { title: string; status: string }) => item.title === "Review" && item.status === "DONE"));

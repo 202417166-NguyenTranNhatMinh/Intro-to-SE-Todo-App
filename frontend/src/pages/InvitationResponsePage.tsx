@@ -30,7 +30,7 @@ export function InvitationResponsePage() {
 
   useEffect(() => {
     if (!valid) {
-      setError("Liên kết lời mời không hợp lệ.");
+      setError("Invalid invitation link.");
       return;
     }
     if (authStatus === "loading" || authStatus === "error") return;
@@ -56,7 +56,7 @@ export function InvitationResponsePage() {
           data: Result | null;
         };
         if (!response.ok || !body.data)
-          throw new Error(body.message || "Không thể xử lý lời mời.");
+          throw new Error(body.message || "Unable to process invitation.");
         if (!controller.signal.aborted) {
           clearPendingInvitation();
           setResult(body.data);
@@ -67,7 +67,7 @@ export function InvitationResponsePage() {
           setError(
             reason instanceof Error
               ? reason.message
-              : "Không thể xử lý lời mời.",
+              : "Unable to process invitation.",
           );
       });
     return () => controller.abort();
@@ -78,19 +78,19 @@ export function InvitationResponsePage() {
       <section className="login-card login-card--message" aria-live="polite">
         {auth.status === "error" ? (
           <>
-            <h1>Không thể tải tài khoản</h1>
+            <h1>Unable to load your account</h1>
             <p>{auth.message}</p>
             <button type="button" onClick={() => void auth.refresh()}>
-              Thử lại
+              Try again
             </button>
           </>
         ) : error ? (
           <>
-            <h1>Không thể xử lý lời mời</h1>
+            <h1>Unable to process invitation</h1>
             <p role="alert">{error}</p>
             <p>
-              Nếu bạn đang dùng tài khoản khác, hãy đăng xuất và đăng nhập bằng
-              tài khoản được mời.
+              If you’re using a different account, sign out and sign in with
+              the account that received the invitation.
             </p>
             <div className="invitation-actions">
               <button className="invitation-logout"
@@ -102,23 +102,23 @@ export function InvitationResponsePage() {
                     .then(() => navigate("/login", { replace: true }));
                 }}
               >
-                Đăng xuất
+                Sign out
               </button>
               <Link className="invitation-home" to="/personal" onClick={clearPendingInvitation}>
-                Về trang cá nhân
+                Back to My Tasks
               </Link>
             </div>
           </>
         ) : result ? (
           <>
             <p className="invitation-status">
-              {result.status === "ACCEPTED" ? "Đã tham gia nhóm" : "Đã từ chối lời mời"}
+              {result.status === "ACCEPTED" ? "You joined the team" : "Invitation declined"}
             </p>
             <h1 className="invitation-group-name">{result.groupName}</h1>
-            <Link className="invitation-home" to="/personal">Về trang cá nhân</Link>
+            <Link className="invitation-home" to="/personal">Back to My Tasks</Link>
           </>
         ) : (
-          <p>Đang xử lý lời mời...</p>
+          <p>Processing invitation...</p>
         )}
       </section>
     </main>

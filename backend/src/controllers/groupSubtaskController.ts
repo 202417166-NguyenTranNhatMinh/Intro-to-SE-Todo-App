@@ -53,7 +53,14 @@ export async function updateSubtask(req: AuthenticatedRequest, res: Response) {
   await requireGroupAccess(req.userId!, groupId);
   const data = validate(groupSubtaskUpdateSchema, req.body);
   const result = await repo.updateSubtaskRecord(groupId, taskId, subtaskId, data);
-  if (!result) throw AppError.notFound("Subtask not found");
+  if (!result) {
+    const latest = await repo.selectSubtask(groupId, taskId, subtaskId);
+    if (!latest) throw AppError.notFound("Subtask not found");
+    if (latest.title === data.title && (data.status === undefined || data.status === latest.status)) {
+      return sendSuccess(res, latest, "Subtask already up to date", 200, groupSubtaskResponseSchema);
+    }
+    throw AppError.conflict("The subtask title changed while you were editing.");
+  }
   const { assigneeId, ...subtask } = result;
   notifyAssignees(assigneeId);
   publishGroupEvent({ type: "task.changed", groupId, taskId });

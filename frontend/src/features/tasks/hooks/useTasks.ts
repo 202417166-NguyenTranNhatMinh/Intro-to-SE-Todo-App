@@ -73,7 +73,7 @@ export function useTasks() {
       .catch(() => {})
       .then(() => saveViewMode(mode));
     void viewSaveQueue.current.catch((err) => {
-      alert(err instanceof Error ? err.message : "Không thể lưu cách xem.");
+      alert(err instanceof Error ? err.message : "Unable to save your view.");
     });
   }, []);
 
@@ -88,7 +88,7 @@ export function useTasks() {
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : "Không thể tải danh sách công việc.",
+          : "Unable to load tasks.",
       );
       setStatus("error");
     }
@@ -109,7 +109,7 @@ export function useTasks() {
         setErrorMessage(
           err instanceof Error
             ? err.message
-            : "Không thể tải danh sách công việc.",
+            : "Unable to load tasks.",
         );
         setStatus("error");
       });
@@ -129,7 +129,7 @@ export function useTasks() {
         );
       } catch (err) {
         alert(
-          err instanceof Error ? err.message : "Không thể cập nhật trạng thái.",
+          err instanceof Error ? err.message : "Unable to update task status.",
         );
       }
     },
@@ -171,7 +171,7 @@ export function useTasks() {
         alert(
           err instanceof Error
             ? err.message
-            : "Không thể cập nhật mức độ quan trọng.",
+            : "Unable to update task importance.",
         );
       }
     },
@@ -204,7 +204,7 @@ export function useTasks() {
         );
       } catch (err) {
         alert(
-          err instanceof Error ? err.message : "Không thể cập nhật subtask.",
+          err instanceof Error ? err.message : "Unable to update the subtask.",
         );
       }
     },
@@ -218,7 +218,7 @@ export function useTasks() {
       setTasks((prev) => [created, ...prev]);
     } catch (err) {
       alert(
-        err instanceof Error ? err.message : "Không thể tạo công việc mới.",
+        err instanceof Error ? err.message : "Unable to create the task.",
       );
     }
   }, []);
@@ -266,7 +266,7 @@ export function useTasks() {
         );
       } catch (err) {
         alert(
-          err instanceof Error ? err.message : "Không thể cập nhật công việc.",
+          err instanceof Error ? err.message : "Unable to update the task.",
         );
       }
     },
@@ -279,7 +279,7 @@ export function useTasks() {
       await deletePersonalTask(taskId);
       setTasks((prev) => prev.filter((task) => task.id !== taskId));
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Không thể xóa công việc.");
+      alert(err instanceof Error ? err.message : "Unable to delete the task.");
     }
   }, []);
 

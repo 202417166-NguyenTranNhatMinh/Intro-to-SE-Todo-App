@@ -118,7 +118,9 @@ test(
       assert.equal(lifetime, 6 * 24 * 60 * 60);
       assert.deepEqual(sent[0].to, ["w@example.test"]);
       assert.match(sent[0].html, /Team &lt;One&gt;/);
-      assert.match(sent[0].html, />host<\/strong> đã mời bạn tham gia/);
+      assert.match(sent[0].html, />host<\/strong> invited you to join this team/);
+      assert.match(sent[0].html, /Accept &amp; Join/);
+      assert.match(sent[0].html, />Decline<\/a>/);
       assert.equal((await invite(host, "worker")).status, 409);
       assert.equal(sent.length, 1);
       const token = sent[0].html.match(

@@ -258,3 +258,67 @@
 .team-chat-message p,
 .team-chat-composer input,
 .team-chat-composer button { font-size: 15px; }
+
+.subtask-title-editor { flex: 1; min-width: 0; }
+.subtask-title-editor input { width: 100%; }
+.subtask-title-conflict {
+  margin-top: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  background: light-dark(#fffbeb, #30291f);
+  color: light-dark(#92400e, #fcd34d);
+  line-height: 1.5;
+}
+.group-subtask-row .subtask-title-conflict button {
+  margin: 6px 6px 0 0;
+  background: light-dark(#fff, #182337);
+  color: light-dark(#1d4ed8, #93c5fd);
+  font-weight: 600;
+}
+.subtask-deleted-toast {
+  position: fixed;
+  z-index: 2000;
+  bottom: 20px;
+  right: 20px;
+  max-width: min(380px, calc(100vw - 40px));
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid light-dark(#fde68a, #765522);
+  background: light-dark(#fffbeb, #30291f);
+  color: light-dark(#92400e, #fcd34d);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 14%);
+  animation: subtask-toast-out 300ms ease 4s forwards;
+}
+@keyframes subtask-toast-out {
+  to { opacity: 0; }
+}
+
+.group-subtask-row.subtask-delete-confirm {
+  background: light-dark(#fff1f2, #381e29);
+  color: light-dark(#991b1b, #fecaca);
+  font-size: 14px;
+  font-weight: 500;
+}
+.subtask-delete-confirm span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.group-subtask-row.subtask-delete-confirm button {
+  min-height: 28px;
+  padding: 3px 9px;
+  font: inherit;
+  color: light-dark(#475569, #e2e8f0);
+}
+.group-subtask-row.subtask-delete-confirm button:last-child {
+  color: light-dark(#b91c1c, #fecaca);
+  background: light-dark(#fee2e2, #542533);
+}
+.group-subtask-row.subtask-delete-confirm button:last-child:hover {
+  background: light-dark(#fecaca, #702e3e);
+}

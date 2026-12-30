@@ -425,8 +425,8 @@ function TaskCardRow({
         }`}
         aria-label={
           isCompleted
-            ? `Mở lại công việc: ${task.title}`
-            : `Đánh dấu hoàn thành: ${task.title}`
+            ? `Reopen task: ${task.title}`
+            : `Mark as done: ${task.title}`
         }
         onClick={() => onToggle(task.id)}
       >
@@ -443,7 +443,7 @@ function TaskCardRow({
           {/* UC-011: Chọn trực tiếp Todo / In progress / Done (kể cả mở lại task Done) */}
           <select
             className={`pf-status-select pf-status-select--${task.status}`}
-            aria-label={`Trạng thái công việc: ${task.title}`}
+            aria-label={`Task status: ${task.title}`}
             value={task.status}
             onChange={(e) =>
               onChangeStatus(task.id, e.target.value as TaskStatus)
@@ -465,7 +465,7 @@ function TaskCardRow({
               padding: 0,
               cursor: "pointer",
             }}
-            title="Nhấn để chuyển đổi Normal / Important"
+            title="Toggle between Normal and Important"
             onClick={() => onToggleImportance(task.id)}
           >
             {isImportant ? "★ Important" : "☆ Normal"}
@@ -501,7 +501,7 @@ function TaskCardRow({
           <button
             type="button"
             className="pf-task-edit-btn"
-            aria-label={`Chỉnh sửa công việc: ${task.title}`}
+            aria-label={`Edit task: ${task.title}`}
             onClick={() => onEdit(task)}
           >
             Edit
@@ -509,7 +509,7 @@ function TaskCardRow({
           <button
             type="button"
             className="pf-task-delete-btn"
-            aria-label={`Xóa công việc: ${task.title}`}
+            aria-label={`Delete task: ${task.title}`}
             onClick={() => onDelete(task.id)}
           >
             Delete
@@ -525,8 +525,8 @@ function TaskCardRow({
             aria-expanded={isSubtasksOpen}
             aria-label={
               isSubtasksOpen
-                ? "Thu gọn danh sách subtask"
-                : "Mở rộng danh sách subtask"
+                ? "Collapse subtasks"
+                : "Expand subtasks"
             }
             onClick={() => setIsSubtasksOpen((prev) => !prev)}
           >
@@ -615,7 +615,7 @@ export function TaskFormModal({ initialTask, onClose, onSave }: TaskFormModalPro
           <button
             type="button"
             className="pf-modal__close"
-            aria-label="Đóng hộp thoại"
+            aria-label="Close dialog"
             onClick={onClose}
           >
             ✕

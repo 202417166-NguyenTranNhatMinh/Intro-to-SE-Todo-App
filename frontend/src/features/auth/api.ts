@@ -254,7 +254,7 @@ export async function changeUsername(username: string): Promise<AuthUser> {
   });
   const result = (await response.json()) as ApiResponse<CurrentUserResponse>;
   if (!response.ok || !result.data) {
-    throw new Error(result.message || "Không thể đổi username.");
+    throw new Error(result.message || "Unable to change your username.");
   }
   return result.data.user;
 }
