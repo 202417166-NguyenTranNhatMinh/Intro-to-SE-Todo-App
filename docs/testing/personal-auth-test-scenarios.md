@@ -14,8 +14,8 @@
 |---|---:|---:|---:|---:|
 | **Authentication & Routing** (`LandingPage`, `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `ChooseUsernamePage`, `ProtectedRoute`) | 7 | 5 | 7 | **19** |
 | **Personal Tasks** (`PersonalPage`, `SubtaskRow`, `DeadlineFields`, `PersonalOverview`, `PersonalViewPicker`, `useTaskDeadlineClock`) | 4 | 3 | 3 *(includes 1 `test.fail` catching pre-existing 390px CSS overflow)* | **10** |
-| **Personal Calendar** (`CalendarPage`, `CalendarControlsBar`, `TimeBlockGrid`, `MiniMonthCalendar`, `CalendarTaskDialogs`, `TimeBlockModal`, `UnscheduledTasksCard`) | 4 | 3 | 2 | **9** |
-| **Total** | **15** | **11** | **12** | **38** |
+| **Personal Calendar** (`CalendarPage`, `CalendarControlsBar`, `TimeBlockGrid`, `MiniMonthCalendar`, `CalendarTaskDialogs`, `TimeBlockModal`, `UnscheduledTasksCard`) | 4 | 3 | 3 | **10** |
+| **Total** | **15** | **11** | **13** | **39** |
 
 ---
 
@@ -28,7 +28,7 @@ The following items appeared in older outlines but are **excluded rather than mo
 3. **Direct Completion Toggle on `CalendarPage` Grid (`Day/Week/Month`):** Per [AC-012-3](../../specs/personal-feature/acceptance-criteria.md#L166-L169), items rendered on `CalendarPage` open a read-only `Task details` dialog (`To make changes, open My Tasks.`). Accordingly, status synchronization from `My Tasks` to `Calendar` is tested end-to-end per [AC-012-2](../../specs/personal-feature/acceptance-criteria.md#L162-L164), while `TimeBlockGrid` (`viewMode="schedule"`), `TimeBlockModal`, and `UnscheduledTasksCard` (not yet wired into `CalendarPage`) are covered separately at the Integration tier.
 
 > **Pre-existing UI Defect Noted in Responsive Mobile Testing (`390×844`):**  
-> `/login` and `/calendar` render without horizontal overflow at `390×844`, and `/personal` passes cleanly at Tablet `768×1024`; however, `/personal` overflows horizontally at `390×844` (`scrollWidth = 449 > clientWidth = 390`) because production CSS (`PersonalPage.css`) does not yet constrain `.pf-quick-add-row` / `.pf-stats-grid` on narrow viewports. Test case #12 in `frontend/e2e/personal-tasks.spec.ts` (`1/12` E2E tests) retains `test.fail()` (without modifying production CSS) to track this defect; **once the team fixes `PersonalPage.css`, remove `test.fail()` so this test becomes a normal regression guard.**
+> `/login` and `/calendar` render without horizontal overflow at `390×844`, and `/personal` passes cleanly at Tablet `768×1024`; however, `/personal` overflows horizontally at `390×844` (`scrollWidth = 457 > clientWidth = 390`) because production CSS (`PersonalPage.css`) does not yet constrain `.pf-quick-add-row` / `.pf-stats-grid` on narrow viewports. Test case #13 in `frontend/e2e/personal-tasks.spec.ts` (`1/13` E2E tests) retains `test.fail()` (without modifying production CSS) to track this defect; **once the team fixes `PersonalPage.css`, remove `test.fail()` so this test becomes a normal regression guard.**
 
 ---
 
@@ -77,15 +77,16 @@ The following items appeared in older outlines but are **excluded rather than mo
 | E2E-AUTH-01 | `UC-001` | `auth.spec.ts` | `LandingPage` → click `Get started` | Navigates cleanly to `/login`, `0 pageerror`, `0 console.error` |
 | E2E-AUTH-02 | `AC-002-1`, `UC-005`, `UC-016` | `auth.spec.ts` | `ProtectedRoute` guards unauthenticated / missing-username / pending-invitation states | Redirects accurately to `/login`, `/choose-username`, `/invitations/:token?action=accept` |
 | E2E-AUTH-03 | `AC-028-1`, `AC-005-1` | `auth.spec.ts` | `LoginPage` (`?authError=password`, empty validation, `Show password`, invalid credentials, login & sign out) | Toggles password visibility, shows `401` error, signs in to `/personal`, signs out to `/login` |
-| E2E-AUTH-04 | `AC-028-2`, `AC-028-3` | `auth.spec.ts` | `RegisterPage` (empty validation, confirm mismatch, duplicate email `409`, successful sign-up) | Shows exact error messages and transitions to `Account created` |
+| E2E-AUTH-04 | `AC-028-2`, `AC-028-3` | `auth.spec.ts` | `RegisterPage` (empty validation, missing uppercase/special char, confirm mismatch, duplicate email `409`, successful sign-up) | Shows exact error messages and transitions to `Account created` |
 | E2E-AUTH-05 | `UC-029`, `AC-029-0..2` | `auth.spec.ts` | `ForgotPasswordPage` (`500` → retry `202`) & `ResetPasswordPage` (missing token, `expired-token`, `Cancel`, valid reset) | Reports expired link error, `Cancel` returns to `/login`, reset succeeds with notice |
 | E2E-AUTH-06 | `UC-002`, `AC-002-2..3`, `BR-AUTH-06` | `auth.spec.ts` | `ChooseUsernamePage` (too short, taken, suggestion chip `@hang_le_work`, uppercase normalization, direct `Sign out`) | Disables submit when invalid, saves lowercase username to `/personal`, signs out to `/login` |
 | E2E-AUTH-07 | Responsive | `auth.spec.ts` | Mobile `390×844` on `/login` | Full form visible, `scrollWidth <= clientWidth`, `0 pageerror` |
-| E2E-PER-01 | `UC-006..UC-011`, `AC-010-4/11` | `personal-tasks.spec.ts` | Quick Add; modal `Cancel`; create task with `DeadlineFields` (`Today` + `Choose time`); toggle `SubtaskRow`; `Done → reopen Overdue`; `View: Time` + reload; edit & delete | No search/filter controls (`AC-010-11`), preserves `View: Time` across `page.reload()`, `0 pageerror` |
+| E2E-PER-01 | `UC-006..UC-011`, `AC-010-4/11` | `personal-tasks.spec.ts` | Quick Add; modal `Cancel`; create task with `DeadlineFields` (`Today` + `Choose time`); toggle `SubtaskRow`; `Done → reopen Overdue`; `View: Time` + reload; edit & delete; assert all 4 `PersonalOverview` stat cards across mutations | No search/filter controls (`AC-010-11`), stats cards stay synchronized, preserves `View: Time` across `page.reload()`, `0 pageerror` |
 | E2E-PER-02 | `UC-010` + Responsive | `personal-tasks.spec.ts` | `/personal` `500` error → `Retry` → `No personal tasks yet.` → Quick Add at `390×844` + Tablet `768×1024` check | Flows succeed on mobile and Tablet `768×1024` passes `scrollWidth <= clientWidth` |
-| E2E-PER-03 | Defect Detector | `personal-tasks.spec.ts` | Horizontal overflow check on `/personal` at `390×844` (`test.fail`) | Tracks pre-existing CSS overflow (`scrollWidth = 449 > 390`) without editing production CSS |
+| E2E-PER-03 | Defect Detector | `personal-tasks.spec.ts` | Horizontal overflow check on `/personal` at `390×844` (`test.fail`) | Tracks pre-existing CSS overflow (`scrollWidth = 457 > 390`) without editing production CSS |
 | E2E-CAL-01 | `UC-012`, `AC-012-1..6`, `AC-012-3-G` | `calendar.spec.ts` | Hides undated items; `Overdue` styling; `Next/Today` controls; empty `MiniMonthCalendar` cell click; `Month/Day` + `Task details`; create/cancel `New Task`; sync `My Tasks → Calendar` | Reflects `1Done` immediately upon returning to `/calendar`, `0 pageerror`, `0 console.error` |
-| E2E-CAL-02 | Responsive | `calendar.spec.ts` | Mobile `390×844` on `/calendar` | `Personal Calendar` & `Day at a glance` render cleanly, `scrollWidth <= clientWidth`, `0 pageerror` |
+| E2E-CAL-02 | `AC-012-4` | `calendar.spec.ts` | `View all` (`CalendarDayTasks`) in `Week` (`23:00–23:59`) & `Month` views with 4 tasks in the same slot/day → open `Task details` | Lists `4 tasks due`, opens `Task details`, returns to `CalendarDayTasks` on `Escape`, `0 pageerror` |
+| E2E-CAL-03 | Responsive | `calendar.spec.ts` | Mobile `390×844` on `/calendar` | `Personal Calendar` & `Day at a glance` render cleanly, `scrollWidth <= clientWidth`, `0 pageerror` |
 
 ---
 
@@ -101,7 +102,7 @@ npm run test:integration
 # 3. All Unit + Integration Tests (26 cases)
 npm test
 
-# 4. E2E Tests on Chromium (12 cases)
+# 4. E2E Tests on Chromium (13 cases)
 npm run test:e2e -- --reporter=list
 
 # 5. TypeScript & Vite production build check

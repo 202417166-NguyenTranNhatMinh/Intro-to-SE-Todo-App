@@ -37,6 +37,22 @@ test.describe("Personal Tasks E2E (UC-006..UC-011)", () => {
     // AC-010-11: Personal list intentionally has no search or filter box
     await expect(page.getByRole("searchbox")).toHaveCount(0);
 
+    // Verify initial PersonalOverview stat cards
+    const statsGrid = page.getByRole("region", { name: "Task Statistics" });
+    const dueTodayCard = statsGrid.locator("article.pf-stat-card", { hasText: "Due Today Completed" });
+    const totalCard = statsGrid.locator("article.pf-stat-card", { hasText: "Total Tasks" });
+    const importantCard = statsGrid.locator("article.pf-stat-card", { hasText: "Important Open" });
+    const overdueCard = statsGrid.locator("article.pf-stat-card", { hasText: "Overdue Attention" });
+
+    await expect(dueTodayCard.locator(".pf-stat-card__value")).toHaveText("0");
+    await expect(dueTodayCard.locator(".pf-stat-card__sub")).toHaveText("/ 0 done");
+    await expect(dueTodayCard.locator(".pf-stat-card__badge")).toHaveText("0%");
+    await expect(totalCard.locator(".pf-stat-card__value")).toHaveText("1");
+    await expect(totalCard.locator(".pf-stat-card__footnote")).toHaveText("0 completed overall");
+    await expect(importantCard.locator(".pf-stat-card__value")).toHaveText("1");
+    await expect(importantCard.locator(".pf-stat-card__footnote")).toHaveText("0 currently in progress");
+    await expect(overdueCard.locator(".pf-stat-card__value")).toHaveText("1");
+
     // Quick Add creates task due today
     await page.getByLabel("Quick add a personal task").fill("Quick Sprint Check");
     await page.getByRole("button", { name: "Quick Add" }).click();
@@ -76,6 +92,11 @@ test.describe("Personal Tasks E2E (UC-006..UC-011)", () => {
 
     await createDialog.getByRole("button", { name: "Create Task" }).click();
     await expect(page.getByText("Ship Frontend E2E")).toBeVisible();
+    await expect(dueTodayCard.locator(".pf-stat-card__value")).toHaveText("0");
+    await expect(dueTodayCard.locator(".pf-stat-card__sub")).toHaveText("/ 2 done");
+    await expect(totalCard.locator(".pf-stat-card__value")).toHaveText("3");
+    await expect(importantCard.locator(".pf-stat-card__value")).toHaveText("2");
+    await expect(overdueCard.locator(".pf-stat-card__value")).toHaveText("1");
 
     // Expand subtasks on Ship Frontend E2E & toggle first SubtaskRow (UC-009)
     const shipCard = page.locator("article.pf-task-card", { hasText: "Ship Frontend E2E" });
@@ -87,12 +108,19 @@ test.describe("Personal Tasks E2E (UC-006..UC-011)", () => {
     const seededCard = page.locator("article.pf-task-card", { hasText: "Seeded Overdue Task" });
     await seededCard.getByLabel("Task status: Seeded Overdue Task").selectOption("completed");
     await expect(page.getByRole("heading", { name: "Completed" })).toBeVisible();
+    await expect(totalCard.locator(".pf-stat-card__footnote")).toHaveText("1 completed overall");
+    await expect(importantCard.locator(".pf-stat-card__value")).toHaveText("1");
+    await expect(overdueCard.locator(".pf-stat-card__value")).toHaveText("0");
 
     await page
       .locator("article.pf-task-card", { hasText: "Seeded Overdue Task" })
       .getByLabel("Task status: Seeded Overdue Task")
       .selectOption("in_progress");
     await expect(page.getByText("Important & Overdue")).toBeVisible();
+    await expect(totalCard.locator(".pf-stat-card__footnote")).toHaveText("0 completed overall");
+    await expect(importantCard.locator(".pf-stat-card__value")).toHaveText("2");
+    await expect(importantCard.locator(".pf-stat-card__footnote")).toHaveText("1 currently in progress");
+    await expect(overdueCard.locator(".pf-stat-card__value")).toHaveText("1");
 
     // Switch PersonalViewPicker to Time view and verify persistence across reload (AC-010-4)
     await page.getByRole("button", { name: /View:/i }).click();
@@ -116,6 +144,10 @@ test.describe("Personal Tasks E2E (UC-006..UC-011)", () => {
     const quickCard = page.locator("article.pf-task-card", { hasText: "Quick Sprint Check" });
     await quickCard.getByRole("button", { name: "Delete task: Quick Sprint Check" }).click();
     await expect(page.getByText("Quick Sprint Check")).toHaveCount(0);
+    await expect(dueTodayCard.locator(".pf-stat-card__sub")).toHaveText("/ 1 done");
+    await expect(totalCard.locator(".pf-stat-card__value")).toHaveText("2");
+    await expect(importantCard.locator(".pf-stat-card__value")).toHaveText("2");
+    await expect(overdueCard.locator(".pf-stat-card__value")).toHaveText("1");
     guards.assertClean();
   });
 

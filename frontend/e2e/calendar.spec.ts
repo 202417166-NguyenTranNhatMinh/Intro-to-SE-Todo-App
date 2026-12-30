@@ -146,6 +146,63 @@ test.describe("Personal Calendar E2E (UC-012, AC-012-1..6, AC-012-3-G)", () => {
     guards.assertClean();
   });
 
+  test("AC-012-4: opens CalendarDayTasks via View all in Week & Month views and navigates into Task details", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page);
+    const today = getVietnamTodayIso();
+
+    await installPulseFlowApiMock(page, {
+      tasks: [1, 2, 3, 4].map((idx) => ({
+        id: `00000000-0000-4000-8000-00000000004${idx}`,
+        title: `Overflow Slot Task ${idx}`,
+        description: `Details for overflow item ${idx}`,
+        status: "TODO" as const,
+        importance: "NORMAL" as const,
+        deadline: `${today}T23:${10 + idx}:00+07:00`,
+        isOverdue: false,
+        createdAt: "2026-12-29T00:00:00Z",
+        updatedAt: "2026-12-29T00:00:00Z",
+        subtasks: [],
+      })),
+    });
+
+    await page.goto("/calendar");
+    await expect(page.getByRole("button", { name: /Overflow Slot Task 1/ })).toBeVisible();
+    await expect(page.getByText("+1 more")).toBeVisible();
+
+    // Week view: View all opens hourly CalendarDayTasks dialog -> click 4th task opens Task details
+    await page.getByRole("button", { name: "View all" }).click();
+    const hourDialog = page.getByRole("dialog", { name: /23:00–23:59/ });
+    await expect(hourDialog).toBeVisible();
+    await expect(hourDialog.getByText("4 tasks due")).toBeVisible();
+    await hourDialog.getByRole("button", { name: /Overflow Slot Task 4/ }).click();
+
+    const detailDialog = page.getByRole("dialog", { name: "Task details" });
+    await expect(detailDialog).toBeVisible();
+    await expect(detailDialog.getByText("Details for overflow item 4")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(detailDialog).toBeHidden();
+    // Closing Task details returns to the underlying CalendarDayTasks list dialog
+    await expect(hourDialog).toBeVisible();
+    await hourDialog.getByRole("button", { name: "Close" }).click();
+    await expect(hourDialog).toBeHidden();
+
+    // Month view: View all opens full-day CalendarDayTasks dialog
+    await page.getByRole("tab", { name: "Month" }).click();
+    await expect(page.getByLabel("Monthly calendar view")).toBeVisible();
+    await expect(page.getByText("+1 more")).toBeVisible();
+    await page.getByRole("button", { name: "View all" }).click();
+
+    const dayDialog = page.getByRole("dialog").filter({ hasText: "4 tasks due" });
+    await expect(dayDialog).toBeVisible();
+    await dayDialog.getByRole("button", { name: /Overflow Slot Task 4/ }).click();
+    await expect(page.getByRole("dialog", { name: "Task details" })).toContainText(
+      "Overflow Slot Task 4",
+    );
+    guards.assertClean();
+  });
+
   test("Responsive Mobile (390x844): CalendarPage loads cleanly without runtime errors or horizontal overflow", async ({
     page,
   }) => {

@@ -97,6 +97,18 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
 
     await page.getByLabel("Full name", { exact: true }).fill("Hang Le");
     await page.getByLabel("Email", { exact: true }).fill("existing@example.com");
+
+    // AC-028-3: Missing uppercase letter & missing special character validation
+    await page.getByLabel("Password", { exact: true }).fill("abcdef!");
+    await page.getByLabel("Confirm password", { exact: true }).fill("abcdef!");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Include at least one uppercase letter.")).toBeVisible();
+
+    await page.getByLabel("Password", { exact: true }).fill("Abc123");
+    await page.getByLabel("Confirm password", { exact: true }).fill("Abc123");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Include at least one special character.")).toBeVisible();
+
     await page.getByLabel("Password", { exact: true }).fill("StrongPass!1");
     await page.getByLabel("Confirm password", { exact: true }).fill("Mismatch!1");
     await page.getByRole("button", { name: "Create account" }).click();
