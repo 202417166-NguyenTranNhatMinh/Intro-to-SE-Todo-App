@@ -90,7 +90,7 @@ Và: sau thời điểm deadline task quá hạn (BR-TASK-07)
 Giả sử: popup có 3 task
 Khi: Host sửa tiêu đề task 1, xóa task 2, thêm một subtask vào task 3, thêm một task mới và chọn người được giao cho task 3
 Thì: popup phản ánh đúng các chỉnh sửa
-Và: danh sách chọn người được giao chỉ gồm thành viên đã Accepted (gồm cả Host)
+Và: danh sách chọn người được giao chỉ gồm Host và Worker đã tham gia nhóm
 Và: chưa có gì được lưu vào cơ sở dữ liệu
 
 ### AC-027-15: Chốt tạo toàn bộ task
@@ -124,7 +124,7 @@ Thì: bị từ chối, không có task nào được tạo
 Giả sử: bản chốt có 5 task; việc tạo task thứ 4 gặp lỗi hệ thống
 Khi: Host chốt
 Thì: không có task hay subtask nào được tạo
-Và: Host vẫn thấy popup với bản đang chỉnh *(phần giữ popup là đề xuất)*
+Và: Host vẫn thấy popup với bản đang chỉnh (đã triển khai; trường hợp mất phản hồi sau khi lưu xem [OQ-AI-13](open-questions.md))
 
 ### AC-027-21: Không lưu bản nháp
 Giả sử: popup hiển thị bản nháp
@@ -163,7 +163,10 @@ Thì: báo lỗi, giữ popup ở bước nhập, không chuyển sang Review v�
 
 ### AC-027-27: Giới hạn tạo nháp
 
-Host có tối đa 3 lượt tích lũy, hồi 1 lượt mỗi 20 giây theo token bucket. Văn bản, PDF và DOCX dùng chung hạn mức theo Host trên mọi nhóm. Chỉ trừ lượt ngay trước khi gọi LLM, kể cả khi provider trả lỗi. Xác nhận lưu không trừ lượt. Khi hết lượt, backend trả 429 với Retry-After theo giây; popup giữ đầu vào, hiển thị đếm ngược màu đỏ trên hàng nút và khóa Generate Suggestions đến hết thời gian chờ.
+Giả sử: Host còn lượt ngày ở nhóm thứ hai nhưng đã dùng hết 3 token liên tiếp ở nhóm đầu.
+Khi: Host tạo nháp ở nhóm thứ hai ngay sau đó
+Thì: API trả 429 kèm thời gian chờ, popup giữ đầu vào, hiện đếm ngược màu đỏ và khóa Generate Suggestions.
+Và: Sau 20 giây, Host có thể gọi lại một lần. Confirm không trừ token. Nếu provider lỗi sau khi được gọi, token vẫn bị trừ. Xem [BR-AI-09](business-rules.md).
 
 ### AC-027-28: Host xóa task cuối cùng trong Review (BR-AI-11)
 Giả sử: Review còn một task

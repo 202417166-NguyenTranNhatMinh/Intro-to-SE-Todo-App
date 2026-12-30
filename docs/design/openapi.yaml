@@ -1,0 +1,5570 @@
+openapi: 3.0.3
+info:
+  title: PulseFlow API
+  version: 1.0.0
+  description: PulseFlow. Only paths describe deployed routes. x-oauth-reference is historical; x-personal-proposal is
+    a proposal. Session is an HttpOnly cookie. Team, personal task and AI routes require a username. JSON responses contain
+    status, message, data. HTTP 204 has no body. OAuth redirects and SSE have separate formats. Error codes describe
+    normal handler behavior; malformed JSON is rejected globally with 400 before routing. Unknown endpoints return 404.
+servers:
+- url: http://localhost:4000
+paths:
+  /api/groups/{groupId}/ai/draft/text:
+    post:
+      summary: Host only AI draft/text
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAiDraftText'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AiDraftResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required. Host required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '429':
+          description: Host token bucket exhausted or team daily quota reached.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 429
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    required:
+                    - retryAfter
+                    properties:
+                      retryAfter:
+                        type: integer
+                        minimum: 1
+                        maximum: 86400
+                      limit:
+                        type: string
+                        enum:
+                        - daily
+                        description: Present for the daily quota only.
+                    additionalProperties: false
+                required:
+                - status
+                - message
+                - data
+              examples:
+                daily:
+                  value:
+                    status: 429
+                    message: This team has used all 3 AI requests for today.
+                    data:
+                      limit: daily
+                      retryAfter: 3600
+                burst:
+                  value:
+                    status: 429
+                    message: Too many AI draft requests.
+                    data:
+                      retryAfter: 20
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+                maximum: 86400
+              description: Seconds until the next request can be attempted.
+            X-AI-Limit:
+              schema:
+                type: string
+                enum:
+                - daily
+                description: Only for the daily quota.
+        '500':
+          $ref: '#/components/responses/Http500'
+        '503':
+          description: AI unavailable, truncated output, invalid JSON or invalid draft structure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+      operationId: postGroupsGroupidAiDraftText
+      description: ' Input must contain a Unicode letter or number after normalization. An empty tasks array is valid.
+        Host bucket: 3 tokens, refill 1/20s; team: 3 per day UTC+7.'
+  /api/groups/{groupId}/ai/draft/file:
+    post:
+      summary: Host only AI draft/file
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: One PDF or DOCX in field file. Size limit 20971520 bytes.
+              required:
+              - file
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AiDraftResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required. Host required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '413':
+          $ref: '#/components/responses/Http413'
+        '429':
+          description: Host token bucket exhausted or team daily quota reached.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 429
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    required:
+                    - retryAfter
+                    properties:
+                      retryAfter:
+                        type: integer
+                        minimum: 1
+                        maximum: 86400
+                      limit:
+                        type: string
+                        enum:
+                        - daily
+                        description: Present for the daily quota only.
+                    additionalProperties: false
+                required:
+                - status
+                - message
+                - data
+              examples:
+                daily:
+                  value:
+                    status: 429
+                    message: This team has used all 3 AI requests for today.
+                    data:
+                      limit: daily
+                      retryAfter: 3600
+                burst:
+                  value:
+                    status: 429
+                    message: Too many AI draft requests.
+                    data:
+                      retryAfter: 20
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+                maximum: 86400
+              description: Seconds until the next request can be attempted.
+            X-AI-Limit:
+              schema:
+                type: string
+                enum:
+                - daily
+                description: Only for the daily quota.
+        '500':
+          $ref: '#/components/responses/Http500'
+        '503':
+          description: AI unavailable, truncated output, invalid JSON or invalid draft structure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+      operationId: postGroupsGroupidAiDraftFile
+      description: 'Exactly one file under file, PDF or DOCX up to 20 MiB. Unsupported extension, missing file, unreadable
+        content or invalid signature returns 400. Input must contain a Unicode letter or number after normalization.
+        An empty tasks array is valid. Host bucket: 3 tokens, refill 1/20s; team: 3 per day UTC+7.'
+  /api/groups/{groupId}/ai/confirm:
+    post:
+      summary: Host only AI confirm
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmAiDraft'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AiConfirmResult'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          description: Invalid task list, empty tasks or assignee outside group.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required. Host required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: postGroupsGroupidAiConfirm
+      description: Host only. At least one task, nullable assigneeId must identify a member when supplied. All tasks
+        and subtasks are committed in one transaction.
+  /api/auth/forgot-password:
+    post:
+      summary: Request a single-use password reset link
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 202
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Accepted'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '429':
+          description: 'Per IP and operation per minute: 3 attempts.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 429
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    nullable: true
+                    description: Always null.
+                required:
+                - status
+                - message
+                - data
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: postAuthForgotPassword
+      description: Responds 202 before account lookup. Delivery failures after the response are logged, not returned
+        as 503. Unknown email gets the same response.
+  /api/auth/reset-password:
+    post:
+      summary: Consume a single-use reset link within 15 minutes
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Reset'
+                required:
+                - status
+                - message
+                - data
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                description: Clear session cookie.
+        '400':
+          description: Invalid input, expired or already used token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '429':
+          description: 'Per IP and operation per minute: 10 attempts.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 429
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    nullable: true
+                    description: Always null.
+                required:
+                - status
+                - message
+                - data
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: postAuthResetPassword
+      description: The one-time token expires after 15 minutes. Success clears the browser session cookie.
+  /api/auth/register:
+    post:
+      summary: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Registration'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '409':
+          description: Email already registered via password or Google.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '429':
+          description: 'Per IP and operation per minute: 10 attempts.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 429
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    nullable: true
+                    description: Always null.
+                required:
+                - status
+                - message
+                - data
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: postAuthRegister
+      description: Trims fullName; trims and lowercases email. Does not sign in or set a session.
+  /api/auth/login:
+    post:
+      summary: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CurrentUserResponse'
+                required:
+                - status
+                - message
+                - data
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                description: HttpOnly session, 7 days.
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          description: Unknown email, wrong password, Google-only account or deleted user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '429':
+          description: 'Per IP and operation per minute: 10 attempts.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 429
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    nullable: true
+                    description: Always null.
+                required:
+                - status
+                - message
+                - data
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: postAuthLogin
+      description: Returns the same data.user structure as GET /api/auth/me and sets a session cookie for seven days.
+  /api/users/me/group-tasks/events:
+    get:
+      summary: Stream assigned task changes for the current session user
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: assigned-tasks.changed sends an empty JSON object. The server sends a heartbeat every 25 seconds
+            and closes the stream on session expiry.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: ': connected
+
+
+                event: assigned-tasks.changed
+
+                data: {}
+
+
+                : heartbeat
+
+
+                '
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-cache, no-transform
+            X-Accel-Buffering:
+              schema:
+                type: string
+                enum:
+                - 'no'
+        '401':
+          description: Missing or invalid session, or account no longer exists. Expired token at stream open can return
+            an empty 401.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getUsersMeGroupTasksEvents
+  /api/users/me/group-tasks:
+    get:
+      summary: List tasks assigned to the signed-in user across current groups
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: startDate
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: endDate
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+          description: Inclusive in UTC+7. Cannot precede startDate.
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 1
+          type: integer
+          minimum: 1
+          maximum: 100000000
+        description: Coerced to an integer before validation.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AssignedList'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+          description: Invalid date range, pagination or unknown query key.
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Own assignments only. Inclusive startDate and endDate in UTC+7, startDate <= endDate. Ordered by deadline
+        (null last), creation time and ID. Page size 20. Extra query keys return 400.
+      operationId: getUsersMeGroupTasks
+  /api/groups:
+    post:
+      summary: Create a group
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGroup'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Creates a group and adds its host as a member in one transaction. The host is the authenticated user.
+      operationId: postGroups
+    get:
+      summary: List groups for the current user
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GroupSummary'
+                required:
+                - status
+                - message
+                - data
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getGroups
+  /api/health:
+    get:
+      summary: Check API and database
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/HealthResponse'
+                required:
+                - status
+                - message
+                - data
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getHealth
+  /api/auth/google:
+    get:
+      summary: Start Google sign-in
+      security: []
+      responses:
+        '302':
+          description: Google authorization URL.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+            Set-Cookie:
+              schema:
+                type: string
+                description: oauth_state for 10 minutes
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getAuthGoogle
+  /api/auth/google/callback:
+    get:
+      summary: Complete Google sign-in
+      security: []
+      parameters:
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Missing code or state redirects to invalid_state.
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: oauth_state
+        in: cookie
+        required: false
+        schema:
+          type: string
+      responses:
+        '302':
+          description: 'Success: /personal. Missing code, missing state or state mismatch: /?authError=invalid_state.
+            Email collision: /login?authError=password.'
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: 'Success: /personal. Missing code or mismatched state: /?authError=invalid_state. Email collision:
+                /login?authError=password.'
+            Set-Cookie:
+              schema:
+                type: string
+                description: Clear oauth_state after state validation. Set session on success.
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getAuthGoogleCallback
+  /api/auth/me:
+    get:
+      summary: Get current user
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CurrentUserResponse'
+                required:
+                - status
+                - message
+                - data
+        '401':
+          $ref: '#/components/responses/Http401'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getAuthMe
+  /api/auth/logout:
+    post:
+      summary: Clear session cookie
+      security: []
+      responses:
+        '204':
+          description: No body
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                description: Clear session cookie.
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: postAuthLogout
+      description: Clears the session cookie even if it was missing. Does not require authentication.
+  /api/tasks:
+    get:
+      summary: List own personal tasks (active first by deadline; done by last update)
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getTasks
+    post:
+      summary: Create personal task and subtasks atomically; status is TODO
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTask'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+          description: Invalid input or a new subtask provided with an ID.
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: postTasks
+  /api/tasks/{id}:
+    get:
+      summary: Get own task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '404':
+          $ref: '#/components/responses/Http404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getTasksId
+    patch:
+      summary: Update own task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTask'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+          description: Invalid UUID, empty patch, invalid field, subtask ID duplicated or outside task.
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '404':
+          $ref: '#/components/responses/Http404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: patchTasksId
+      description: Provide at least one field. Omitting subtasks keeps the list. Sending subtasks replaces it. Duplicate
+        IDs or IDs outside this task return 400.
+    delete:
+      summary: Delete own task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: No body
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '404':
+          $ref: '#/components/responses/Http404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: deleteTasksId
+  /api/tasks/personal-view:
+    patch:
+      summary: Save personal view preference
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePersonalView'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ViewResult'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: patchTasksPersonalView
+      description: The stored preference is also returned in GET /api/auth/me.
+  /api/users/username-availability:
+    get:
+      summary: Check username availability
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: username
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9_]{3,30}$
+          description: Trim whitespace and lowercase before validation.
+        description: Trimmed and lowercased before validation.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/UsernameAvailabilityResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getUsersUsernameAvailability
+      description: ' Unknown query keys return 400.'
+  /api/users/me/username:
+    patch:
+      summary: Select an initial username
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChooseUsernameRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ChooseUsernameResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '409':
+          description: Account already has a username or requested username is taken.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: First selection only. An existing username returns 409.
+      operationId: patchUsersMeUsername
+  /api/users/me/username/change:
+    patch:
+      summary: Change the current username
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeUsernameRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ChooseUsernameResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '409':
+          description: Same normalized username or username already taken.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Username must already exist and differ from the normalized new value.
+      operationId: patchUsersMeUsernameChange
+  /api/groups/{groupId}/invitations:
+    post:
+      summary: Invite a member by username
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvitation'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/InvitationCreated'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required. Host required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group or recipient not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Already a member or pending invitation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          $ref: '#/components/responses/Http500'
+        '503':
+          description: Email service not configured or sending failed. Invitation creation rolls back.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+      description: Only the group host can invite. Sends an email through Resend, without returning the recipient email.
+        A pending invitation is valid for six days.
+      operationId: postGroupsGroupidInvitations
+  /api/invitations/{token}/respond:
+    post:
+      summary: Accept or reject an invitation
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationAction'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/InvitationResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+          description: Username required or signed in as the wrong recipient.
+        '404':
+          $ref: '#/components/responses/Http404'
+        '409':
+          description: Invitation answered or expired.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Only the invited account can respond. Expired or answered invitations return 409.
+      operationId: postInvitationsTokenRespond
+  /api/groups/{groupId}/members:
+    get:
+      summary: List group members
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GroupMember'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Requires group membership and an empty query. Unknown query keys return 400.
+      operationId: getGroupsGroupidMembers
+  /api/groups/{groupId}/tasks:
+    get:
+      summary: List group tasks
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+      - name: assigneeId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: string
+            enum:
+            - unassigned
+      - name: assigneeUsername
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^[a-z0-9_]{3,30}$
+          - type: string
+            enum:
+            - unassigned
+        description: Exact normalized username. To find tasks without an assignee, use assigneeId=unassigned.
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 1
+          type: integer
+          minimum: 1
+        description: Coerced to an integer before validation.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          minimum: 1
+          maximum: 100
+        description: Coerced to an integer before validation.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupTaskListResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+          description: Invalid groupId, filters, pagination or unknown query key.
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Filters combine with AND. Use unassigned for tasks without an assignee. Unknown query keys return
+        400.
+      operationId: getGroupsGroupidTasks
+    post:
+      summary: Create group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGroupTask'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupTaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+          description: Validation failed, both assignee identifiers sent, or assignee not found in group.
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required. Host required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Host only. May assign at creation. Supply either assigneeUsername or assigneeId, not both. Host only.
+      operationId: postGroupsGroupidTasks
+  /api/groups/{groupId}/tasks/{taskId}:
+    get:
+      summary: Get group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupTaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getGroupsGroupidTasksTaskid
+    patch:
+      summary: Update group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGroupTask'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupTaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+          description: Validation failed, both assignee identifiers sent, or assignee not found in group.
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required. Host required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Host only. Set assigneeId or assigneeUsername to null to unassign; do not supply both. Host only.
+      operationId: patchGroupsGroupidTasksTaskid
+    delete:
+      summary: Delete group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: No body
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required. Host required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Host only; subtasks are deleted. Host only.
+      operationId: deleteGroupsGroupidTasksTaskid
+  /api/groups/{groupId}/tasks/{taskId}/status:
+    patch:
+      summary: Change group task status
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGroupTaskStatus'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupTaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Any member can update the group task status.
+      operationId: patchGroupsGroupidTasksTaskidStatus
+  /api/groups/{groupId}/tasks/{taskId}/subtasks:
+    get:
+      summary: List group task subtasks
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GroupSubtaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getGroupsGroupidTasksTaskidSubtasks
+    post:
+      summary: Create group subtask
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupSubtaskCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupSubtaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Any group member; initial status is TODO.
+      operationId: postGroupsGroupidTasksTaskidSubtasks
+  /api/groups/{groupId}/tasks/{taskId}/subtasks/{subtaskId}:
+    patch:
+      summary: Update group subtask
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: subtaskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupSubtaskUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupSubtaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          description: Invalid IDs, title without titleVersion, version without title, unsupported fields or empty update.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Stale subtask title.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Any group member. Status-only changes must omit titleVersion. Deletion before save returns 404. When
+        the latest title and requested status already match, return 200 even for an older version.
+      operationId: patchGroupsGroupidTasksTaskidSubtasksSubtaskid
+    get:
+      summary: Get group subtask
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: subtaskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/GroupSubtaskResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getGroupsGroupidTasksTaskidSubtasksSubtaskid
+    delete:
+      summary: Delete group subtask
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: subtaskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: No body
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Any group member.
+      operationId: deleteGroupsGroupidTasksTaskidSubtasksSubtaskid
+  /api/groups/{groupId}/events:
+    get:
+      summary: Stream group task and comment changes
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: task.changed and comment.created both carry type, groupId and taskId. A heartbeat comment is sent
+            every 25 seconds. The stream closes on session expiry.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: ': connected
+
+
+                event: task.changed
+
+                data: {"type":"task.changed","groupId":"550e8400-e29b-41d4-a716-446655440000","taskId":"550e8400-e29b-41d4-a716-446655440001"}
+
+
+                : heartbeat
+
+
+                '
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-cache, no-transform
+            X-Accel-Buffering:
+              schema:
+                type: string
+                enum:
+                - 'no'
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          description: Missing or invalid session, or account no longer exists. Expired token at stream open can return
+            an empty 401.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: 'Group members only. SSE events task.changed and comment.created carry
+
+        JSON with type, groupId and taskId. Re-fetch REST resources after reconnect.
+
+        Connections close when the session expires. Events are not replayed.
+
+        '
+      operationId: getGroupsGroupidEvents
+  /api/groups/{groupId}/tasks/{taskId}/comments:
+    get:
+      summary: List all comments on a group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CommentResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Group members only. Returns comments oldest first, with author information. Unknown query keys return
+        400.
+      operationId: getGroupsGroupidTasksTaskidComments
+    post:
+      summary: Add a comment to a group task
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateComment'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 201
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CommentResponse'
+                required:
+                - status
+                - message
+                - data
+        '400':
+          $ref: '#/components/responses/Http400'
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          description: Username required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Group missing or user outside group; referenced resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Http500'
+      description: Group members only. The author is the authenticated user.
+      operationId: postGroupsGroupidTasksTaskidComments
+  /api/invitations/pending/count:
+    get:
+      summary: Count current user pending unexpired invitations
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                    - 200
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PendingInvitationCount'
+                required:
+                - status
+                - message
+                - data
+        '401':
+          $ref: '#/components/responses/Http401'
+        '403':
+          $ref: '#/components/responses/Http403'
+        '500':
+          $ref: '#/components/responses/Http500'
+      operationId: getInvitationsPendingCount
+      description: Counts only unexpired pending invitations for the session user.
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+  schemas:
+    GroupSubtaskResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        titleVersion:
+          type: integer
+        status:
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+      required:
+      - id
+      - title
+      - titleVersion
+      - status
+    SubtaskResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        status:
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+      required:
+      - id
+      - title
+      - status
+    GroupTaskResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+        deadline:
+          type: string
+          nullable: true
+          format: date-time
+          description: UTC timestamp or null.
+        isOverdue:
+          type: boolean
+        assignee:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            username:
+              type: string
+              pattern: ^[a-z0-9_]{3,30}$
+            displayName:
+              type: string
+            avatarUrl:
+              type: string
+              nullable: true
+          required:
+          - id
+          - username
+          - displayName
+          - avatarUrl
+          nullable: true
+          description: Null when unassigned.
+        subtasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupSubtaskResponse'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - groupId
+      - title
+      - description
+      - status
+      - deadline
+      - isOverdue
+      - assignee
+      - subtasks
+      - createdAt
+      - updatedAt
+    Error400:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 400
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+                required:
+                - field
+                - message
+          description: 'Validation failed: errors contains field paths and messages. For other bad requests the value
+            is null.'
+      required:
+      - status
+      - message
+      - data
+    Error401:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 401
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+      required:
+      - status
+      - message
+      - data
+    Error403:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 403
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+      required:
+      - status
+      - message
+      - data
+    Error404:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 404
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+      required:
+      - status
+      - message
+      - data
+    Error409:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 409
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+      required:
+      - status
+      - message
+      - data
+    Error413:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 413
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+      required:
+      - status
+      - message
+      - data
+    Error429:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 429
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+          properties:
+            retryAfter:
+              type: integer
+              minimum: 1
+            limit:
+              type: string
+              enum:
+              - daily
+          description: Draft rate limit payload; the daily limit includes limit=daily.
+      required:
+      - status
+      - message
+      - data
+    Error500:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 500
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+      required:
+      - status
+      - message
+      - data
+    Error503:
+      type: object
+      properties:
+        status:
+          type: integer
+          enum:
+          - 503
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+      required:
+      - status
+      - message
+      - data
+    CreateAiDraftText:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+      required:
+      - text
+      additionalProperties: false
+      description: ' Unknown keys are rejected.'
+    AiDraftResponse:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+                minLength: 1
+              description:
+                type: string
+                nullable: true
+              deadline:
+                type: string
+                format: date-time
+                nullable: true
+              subtasks:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      minLength: 1
+                  required:
+                  - title
+                  additionalProperties: false
+            required:
+            - title
+            - description
+            - deadline
+            - subtasks
+            additionalProperties: false
+      required:
+      - tasks
+      additionalProperties: false
+    ConfirmAiDraft:
+      type: object
+      properties:
+        tasks:
+          minItems: 1
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+                minLength: 1
+              description:
+                type: string
+                nullable: true
+              deadline:
+                type: string
+                format: date-time
+                nullable: true
+              assigneeId:
+                type: string
+                format: uuid
+                nullable: true
+              subtasks:
+                default: []
+                type: array
+                items:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      minLength: 1
+                  required:
+                  - title
+                  additionalProperties: false
+            required:
+            - title
+            additionalProperties: false
+      required:
+      - tasks
+      additionalProperties: false
+      description: ' Unknown keys are rejected.'
+    AiConfirmResult:
+      type: object
+      properties:
+        taskIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        createdTasks:
+          type: integer
+        createdSubtasks:
+          type: integer
+      required:
+      - taskIds
+      - createdTasks
+      - createdSubtasks
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          format: email
+          description: Trimmed and converted to lowercase before validation.
+      required:
+      - email
+      additionalProperties: false
+      description: ' Unknown keys are rejected.'
+    Accepted:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+          enum:
+          - true
+      required:
+      - accepted
+    ResetRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        password:
+          type: string
+          minLength: 6
+          maxLength: 128
+          description: 6–128 characters, including a Unicode uppercase letter and punctuation or symbol. Tested using
+            Unicode property escapes in the backend.
+      required:
+      - token
+      - password
+      additionalProperties: false
+      description: ' Unknown keys are rejected.'
+    Reset:
+      type: object
+      properties:
+        reset:
+          type: boolean
+          enum:
+          - true
+      required:
+      - reset
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          format: email
+          description: Trimmed and converted to lowercase before validation.
+        password:
+          type: string
+          minLength: 6
+          maxLength: 128
+          description: 6–128 characters, including a Unicode uppercase letter and punctuation or symbol. Tested using
+            Unicode property escapes in the backend.
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Trimmed before checking length.
+      required:
+      - email
+      - password
+      - fullName
+      additionalProperties: false
+      description: ' Unknown keys are rejected.'
+    Registration:
+      type: object
+      properties:
+        registered:
+          type: boolean
+          enum:
+          - true
+        authenticated:
+          type: boolean
+          enum:
+          - false
+      required:
+      - registered
+      - authenticated
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          format: email
+          description: Trimmed and converted to lowercase before validation.
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - email
+      - password
+      additionalProperties: false
+      description: ' Unknown keys are rejected.'
+    CurrentUserResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/AuthUser'
+      required:
+      - user
+    AssignedList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/GroupTaskResponse'
+            - type: object
+              properties:
+                groupName:
+                  type: string
+              required:
+              - groupName
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              minimum: 1
+            limit:
+              type: integer
+              minimum: 1
+              enum:
+              - 20
+            total:
+              type: integer
+              minimum: 0
+          required:
+          - page
+          - limit
+          - total
+      required:
+      - items
+      - pagination
+    CreateGroup:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+        description:
+          default: ''
+          type: string
+          maxLength: 2000
+      required:
+      - name
+      additionalProperties: false
+    GroupResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        hostId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+      - description
+      - hostId
+      - createdAt
+      - updatedAt
+    GroupSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        hostId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        role:
+          type: string
+          enum:
+          - HOST
+          - WORKER
+        joinedAt:
+          type: string
+          format: date-time
+        memberCount:
+          type: integer
+          minimum: 0
+        openTaskCount:
+          type: integer
+          minimum: 0
+        members:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              username:
+                type: string
+                nullable: true
+              displayName:
+                type: string
+              avatarUrl:
+                type: string
+                nullable: true
+            required:
+            - id
+            - username
+            - displayName
+            - avatarUrl
+        stats:
+          type: object
+          properties:
+            total:
+              type: integer
+              minimum: 0
+            done:
+              type: integer
+              minimum: 0
+            inProgress:
+              type: integer
+              minimum: 0
+            overdue:
+              type: integer
+              minimum: 0
+            nextOverdueDeadline:
+              type: string
+              format: date-time
+              nullable: true
+            dueToday:
+              type: integer
+              minimum: 0
+            doneToday:
+              type: integer
+              minimum: 0
+          required:
+          - total
+          - done
+          - inProgress
+          - overdue
+          - nextOverdueDeadline
+          - dueToday
+          - doneToday
+      required:
+      - id
+      - name
+      - description
+      - hostId
+      - createdAt
+      - updatedAt
+      - role
+      - joinedAt
+      - memberCount
+      - openTaskCount
+      - members
+      - stats
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+        dbTime:
+          type: string
+          format: date-time
+      required:
+      - status
+      - dbTime
+    TaskResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+        importance:
+          type: string
+          enum:
+          - NORMAL
+          - IMPORTANT
+        deadline:
+          type: string
+          nullable: true
+          format: date-time
+          description: UTC timestamp or null.
+        isOverdue:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        subtasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubtaskResponse'
+      required:
+      - id
+      - title
+      - description
+      - status
+      - importance
+      - deadline
+      - isOverdue
+      - createdAt
+      - updatedAt
+      - subtasks
+    CreateTask:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+        description:
+          type: string
+          nullable: true
+        importance:
+          default: NORMAL
+          type: string
+          enum:
+          - NORMAL
+          - IMPORTANT
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+        subtasks:
+          default: []
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+                minLength: 1
+              status:
+                default: TODO
+                type: string
+                enum:
+                - TODO
+                - IN_PROGRESS
+                - DONE
+            required:
+            - title
+            additionalProperties: false
+          description: Do not supply existing IDs on creation.
+      required:
+      - title
+      additionalProperties: false
+      description: ' Unknown keys are rejected.'
+    UpdateTask:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+        importance:
+          type: string
+          enum:
+          - NORMAL
+          - IMPORTANT
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+        subtasks:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+                minLength: 1
+              status:
+                default: TODO
+                type: string
+                enum:
+                - TODO
+                - IN_PROGRESS
+                - DONE
+            required:
+            - title
+            additionalProperties: false
+          description: Replaces the list. IDs must be unique and belong to the task.
+      additionalProperties: false
+      minProperties: 1
+      description: ' Unknown keys are rejected.'
+    UpdatePersonalView:
+      type: object
+      properties:
+        personalView:
+          type: string
+          enum:
+          - IMPORTANCE
+          - TIME
+      required:
+      - personalView
+      additionalProperties: false
+      description: ' Unknown keys are rejected.'
+    ViewResult:
+      type: object
+      properties:
+        personalView:
+          type: string
+          enum:
+          - IMPORTANCE
+          - TIME
+      required:
+      - personalView
+    UsernameAvailabilityResponse:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^[a-z0-9_]{3,30}$
+        available:
+          type: boolean
+      required:
+      - username
+      - available
+    ChooseUsernameRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^[a-z0-9_]{3,30}$
+          description: Trim and lowercase before applying the pattern.
+      required:
+      - username
+      additionalProperties: false
+    ChooseUsernameResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/AuthUser'
+      required:
+      - user
+    ChangeUsernameRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^[a-z0-9_]{3,30}$
+          description: Trim and lowercase before applying the pattern.
+      required:
+      - username
+      additionalProperties: false
+    CreateInvitation:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^[a-z0-9_]{3,30}$
+          description: Trim and lowercase before applying the pattern.
+      required:
+      - username
+      additionalProperties: false
+    InvitationCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - status
+      - expiresAt
+    InvitationAction:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - accept
+          - reject
+      required:
+      - action
+      additionalProperties: false
+    InvitationResponse:
+      type: object
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        groupName:
+          type: string
+        status:
+          type: string
+          enum:
+          - ACCEPTED
+          - REJECTED
+      required:
+      - groupId
+      - groupName
+      - status
+    GroupMember:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+          pattern: ^[a-z0-9_]{3,30}$
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+          description: URL or null.
+        role:
+          type: string
+          enum:
+          - HOST
+          - WORKER
+      required:
+      - id
+      - username
+      - displayName
+      - avatarUrl
+      - role
+    GroupTaskListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupTaskResponse'
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              minimum: 1
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 100
+            total:
+              type: integer
+              minimum: 0
+          required:
+          - page
+          - limit
+          - total
+      required:
+      - items
+      - pagination
+    CreateGroupTask:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+        description:
+          type: string
+          nullable: true
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+        assigneeId:
+          type: string
+          format: uuid
+          nullable: true
+        assigneeUsername:
+          type: string
+          pattern: ^[a-z0-9_]{3,30}$
+          nullable: true
+      required:
+      - title
+      additionalProperties: false
+      not:
+        type: object
+        required:
+        - assigneeId
+        - assigneeUsername
+      description: Use at most one of assigneeId and assigneeUsername. The assignee must belong to the group. Unknown
+        keys are rejected.
+    UpdateGroupTask:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+        description:
+          type: string
+          nullable: true
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+        assigneeId:
+          type: string
+          format: uuid
+          nullable: true
+        assigneeUsername:
+          type: string
+          pattern: ^[a-z0-9_]{3,30}$
+          nullable: true
+      additionalProperties: false
+      not:
+        type: object
+        required:
+        - assigneeId
+        - assigneeUsername
+      minProperties: 1
+      description: Use at most one of assigneeId and assigneeUsername. The assignee must belong to the group. Set either
+        to null to unassign. Unknown keys are rejected.
+    UpdateGroupTaskStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+      required:
+      - status
+      additionalProperties: false
+    GroupSubtaskCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+      required:
+      - title
+      additionalProperties: false
+    GroupSubtaskUpdate:
+      type: object
+      properties:
+        titleVersion:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+        status:
+          type: string
+          enum:
+          - TODO
+          - IN_PROGRESS
+          - DONE
+      additionalProperties: false
+      anyOf:
+      - type: object
+        required:
+        - title
+        - titleVersion
+      - type: object
+        required:
+        - status
+        not:
+          type: object
+          anyOf:
+          - required:
+            - title
+          - required:
+            - titleVersion
+      description: Title requires titleVersion. Status alone does not change titleVersion. A stale title returns 409
+        unless the requested result already matches. Unknown keys are rejected.
+    CommentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        author:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            username:
+              type: string
+              nullable: true
+            displayName:
+              type: string
+            avatarUrl:
+              type: string
+              nullable: true
+          required:
+          - id
+          - username
+          - displayName
+          - avatarUrl
+      required:
+      - id
+      - taskId
+      - content
+      - createdAt
+      - author
+    CreateComment:
+      type: object
+      properties:
+        content:
+          type: string
+          minLength: 1
+          description: Trimmed before checking length.
+      required:
+      - content
+      additionalProperties: false
+    PendingInvitationCount:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+      required:
+      - count
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+          description: URL or null.
+        username:
+          type: string
+          nullable: true
+        personalView:
+          type: string
+          enum:
+          - IMPORTANCE
+          - TIME
+      required:
+      - id
+      - email
+      - displayName
+      - avatarUrl
+      - username
+      - personalView
+  responses:
+    Http400:
+      description: 'Invalid body, path, query or business input. Malformed JSON: Invalid JSON body.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error400'
+    Http401:
+      description: Missing or invalid session, or account no longer exists.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error401'
+    Http403:
+      description: Username required or insufficient permissions.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error403'
+    Http404:
+      description: Resource absent or outside the accessible scope.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error404'
+    Http409:
+      description: Conflict with current state.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error409'
+    Http413:
+      description: File exceeds 20 MiB.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error413'
+    Http500:
+      description: Unhandled server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error500'
+    Http503:
+      description: Upstream service unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error503'
+
+# Historical OAuth reference only.
+x-oauth-reference:
+  openapi: 3.1.0
+  info:
+    title: To-do AI Authentication API
+    version: 1.0.0
+    description: |
+      Google OAuth login using Authorization Code flow.
+      After a successful login, the backend stores an application JWT
+      in the HttpOnly `session` cookie.
+
+  servers:
+    - url: http://localhost:4000
+      description: Local development server
+
+  tags:
+    - name: Authentication
+
+  paths:
+    /api/auth/google:
+      get:
+        tags: [Authentication]
+        summary: Start Google login
+        description: |
+          Creates a random OAuth state value, stores it in an HttpOnly cookie,
+          then redirects the browser to Google's account-selection page.
+        responses:
+          "302":
+            description: Redirect to Google OAuth consent/account-selection page.
+            headers:
+              Location:
+                description: Google OAuth authorization URL.
+                schema:
+                  type: string
+                  format: uri
+              Set-Cookie:
+                description: |
+                  Sets a temporary HttpOnly `oauth_state` cookie.
+                  Its path is `/api/auth/google/callback`.
+                schema:
+                  type: string
+          "500":
+            $ref: "#/x-oauth-reference/components/responses/InternalServerError"
+
+    /api/auth/google/callback:
+      get:
+        tags: [Authentication]
+        summary: Handle Google OAuth callback
+        description: |
+          Google redirects the browser to this endpoint after the user chooses
+          an account. The backend verifies `state`, exchanges `code` for tokens,
+          verifies the Google ID token, then creates or updates the user.
+
+          On success, it sets the HttpOnly `session` cookie containing the app JWT
+          and redirects to the frontend.
+        parameters:
+          - name: code
+            in: query
+            required: true
+            description: One-time authorization code issued by Google.
+            schema:
+              type: string
+          - name: state
+            in: query
+            required: true
+            description: Must match the temporary `oauth_state` cookie.
+            schema:
+              type: string
+        responses:
+          "302":
+            description: |
+              Redirect to the frontend after successful login, or redirect with
+              `?authError=invalid_state` when state validation fails.
+            headers:
+              Location:
+                description: Frontend redirect URL.
+                schema:
+                  type: string
+                  format: uri
+              Set-Cookie:
+                description: |
+                  Clears `oauth_state` and, on success, creates the HttpOnly
+                  `session` cookie. The JWT session expires after 7 days.
+                schema:
+                  type: string
+          "500":
+            $ref: "#/x-oauth-reference/components/responses/InternalServerError"
+
+    /api/auth/me:
+      get:
+        tags: [Authentication]
+        summary: Get the currently logged-in user
+        description: |
+          Reads JWT from the `session` cookie, verifies its signature and expiry,
+          then loads the current user from the database.
+        security:
+          - cookieAuth: []
+        responses:
+          "200":
+            description: Current authenticated user.
+            content:
+              application/json:
+                schema:
+                  type: object
+                  required: [user]
+                  properties:
+                    user:
+                      $ref: "#/x-oauth-reference/components/schemas/User"
+                examples:
+                  success:
+                    value:
+                      user:
+                        id: "de305d54-75b4-431b-adb2-eb6b9e546014"
+                        email: "minh@gmail.com"
+                        displayName: "Nguyen Tran Nhat Minh"
+                        avatarUrl: "https://lh3.googleusercontent.com/example"
+          "401":
+            $ref: "#/x-oauth-reference/components/responses/Unauthorized"
+          "500":
+            $ref: "#/x-oauth-reference/components/responses/InternalServerError"
+
+    /api/auth/logout:
+      post:
+        tags: [Authentication]
+        summary: Log out the current user
+        description: Clears the browser's `session` cookie.
+        security:
+          - cookieAuth: []
+        responses:
+          "204":
+            description: Logged out successfully. The `session` cookie is cleared.
+            headers:
+              Set-Cookie:
+                description: Clears the `session` cookie.
+                schema:
+                  type: string
+          "500":
+            $ref: "#/x-oauth-reference/components/responses/InternalServerError"
+
+  components:
+    securitySchemes:
+      cookieAuth:
+        type: apiKey
+        in: cookie
+        name: session
+        description: |
+          HttpOnly cookie containing the application JWT. The cookie is created
+          only after Google authentication succeeds.
+
+    schemas:
+      User:
+        type: object
+        required:
+          - id
+          - email
+          - displayName
+          - avatarUrl
+        properties:
+          id:
+            type: string
+            format: uuid
+            description: Internal PostgreSQL user ID.
+          email:
+            type: string
+            format: email
+          displayName:
+            type: string
+          avatarUrl:
+            type:
+              - string
+              - "null"
+            format: uri
+
+      ErrorResponse:
+        type: object
+        required: [message]
+        properties:
+          message:
+            type: string
+
+    responses:
+      Unauthorized:
+        description: No session cookie, invalid JWT, expired JWT, or deleted user.
+        content:
+          application/json:
+            schema:
+              $ref: "#/x-oauth-reference/components/schemas/ErrorResponse"
+            examples:
+              noSession:
+                value:
+                  message: "Authentication required"
+              invalidToken:
+                value:
+                  message: "Invalid or expired session"
+
+      InternalServerError:
+        description: Unexpected server or database error.
+        content:
+          application/json:
+            schema:
+              $ref: "#/x-oauth-reference/components/schemas/ErrorResponse"
+            example:
+              message: "Internal server error"
+
+# Proposal only. These routes are not deployed.
+x-personal-proposal:
+  openapi: 3.0.3
+  info:
+    title: Personal Task Board API
+    version: 2.0.0
+    description: >-
+      Proposed Personal Mode API. This contract is not implemented in the
+      repository. Group task operations are excluded.
+  servers:
+    - url: /api
+  security:
+    - bearerAuth: []
+  tags:
+    - name: Tasks
+    - name: Subtasks
+    - name: Tags
+    - name: Recurrence
+    - name: AI Sort
+    - name: Personal References
+  paths:
+    /personal/tasks:
+      get:
+        tags: [Tasks]
+        operationId: listPersonalTasks
+        summary: List, filter, search, sort, and paginate top-level personal tasks
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/StatusFilter'
+          - $ref: '#/x-personal-proposal/components/parameters/TagId'
+          - $ref: '#/x-personal-proposal/components/parameters/DueFrom'
+          - $ref: '#/x-personal-proposal/components/parameters/DueTo'
+          - $ref: '#/x-personal-proposal/components/parameters/Search'
+          - $ref: '#/x-personal-proposal/components/parameters/Page'
+          - $ref: '#/x-personal-proposal/components/parameters/PageSize'
+          - name: sort
+            in: query
+            schema:
+              type: string
+              enum: [position, dueDate, createdAt, updatedAt, title]
+              default: position
+          - name: direction
+            in: query
+            schema:
+              type: string
+              enum: [asc, desc]
+              default: asc
+        responses:
+          '200':
+            description: Paginated tasks and current board revision.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/BoardETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/TaskPage'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      post:
+        tags: [Tasks]
+        operationId: createPersonalTask
+        summary: Create a top-level task
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/TaskCreate'
+              example:
+                title: Prepare project demo
+                status: TODO
+                dueDate: '2026-12-01'
+                tagIds: []
+                llmNote: Complete after @{5dd99e39-2fd8-4529-bc0d-b185796a18f1}.
+        responses:
+          '201':
+            description: Task created and appended to its status column.
+            headers:
+              Location:
+                $ref: '#/x-personal-proposal/components/headers/Location'
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/TaskETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/TaskWriteResult'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '422':
+            $ref: '#/x-personal-proposal/components/responses/UnprocessableEntity'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tasks/board:
+      get:
+        tags: [Tasks]
+        operationId: getPersonalTaskBoard
+        summary: Get the complete board grouped by status
+        responses:
+          '200':
+            description: All top-level tasks grouped and ordered within each column.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/BoardETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Board'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tasks/order:
+      put:
+        tags: [Tasks]
+        operationId: reorderPersonalTasks
+        summary: Replace the complete ordering of one status column
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchBoard'
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/ReorderRequest'
+              example:
+                status: TODO
+                taskIds:
+                  - 09fa4231-1b4b-4dd5-b985-a0f813662606
+                  - 58a59948-d6b0-4c3b-922a-a4e8f69dbeb0
+        responses:
+          '200':
+            description: Reorder committed transactionally.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/BoardETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/ReorderResult'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tasks/ai-sort/suggestions:
+      post:
+        tags: [AI Sort]
+        operationId: createTaskSortSuggestion
+        summary: Generate a temporary AI sort suggestion without changing task order
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchBoard'
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+        responses:
+          '200':
+            description: A validated temporary proposal and its exact board snapshot.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/SortSuggestion'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '422':
+            $ref: '#/x-personal-proposal/components/responses/UnprocessableEntity'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '429':
+            $ref: '#/x-personal-proposal/components/responses/RateLimited'
+          '502':
+            $ref: '#/x-personal-proposal/components/responses/BadGateway'
+          '503':
+            $ref: '#/x-personal-proposal/components/responses/Unavailable'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tasks/ai-sort/suggestions/{suggestionId}/accept:
+      post:
+        tags: [AI Sort]
+        operationId: acceptTaskSortSuggestion
+        summary: Validate and atomically accept an AI or user-adjusted order
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/SuggestionId'
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchBoard'
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/SortAcceptRequest'
+        responses:
+          '200':
+            description: Suggestion consumed and ordering committed.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/BoardETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/SortAcceptResult'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '422':
+            $ref: '#/x-personal-proposal/components/responses/UnprocessableEntity'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tasks/{taskId}:
+      parameters:
+        - $ref: '#/x-personal-proposal/components/parameters/TaskId'
+      get:
+        tags: [Tasks]
+        operationId: getPersonalTask
+        summary: Get one top-level personal task
+        responses:
+          '200':
+            description: Task and its current version.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/TaskETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Task'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      patch:
+        tags: [Tasks]
+        operationId: updatePersonalTask
+        summary: Partially update a task or move it between status columns
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchTask'
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/TaskUpdate'
+              example:
+                status: IN_PROGRESS
+                dueDate: null
+                tagIds: []
+        responses:
+          '200':
+            description: Updated task.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/TaskETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/TaskWriteResult'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '422':
+            $ref: '#/x-personal-proposal/components/responses/UnprocessableEntity'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      delete:
+        tags: [Tasks]
+        operationId: deletePersonalTask
+        summary: Delete a task that is not a prerequisite for another task
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchTask'
+        responses:
+          '204':
+            description: Task deleted and affected positions compacted.
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tasks/{taskId}/subtasks:
+      parameters:
+        - $ref: '#/x-personal-proposal/components/parameters/TaskId'
+      get:
+        tags: [Subtasks]
+        operationId: listPersonalSubtasks
+        summary: List subtasks of an owned top-level task
+        responses:
+          '200':
+            description: Subtasks ordered by position and ID.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/SubtaskList'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      post:
+        tags: [Subtasks]
+        operationId: createPersonalSubtask
+        summary: Create a subtask under an owned top-level task
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/SubtaskCreate'
+        responses:
+          '201':
+            description: Subtask created at the end of its parent list.
+            headers:
+              Location:
+                $ref: '#/x-personal-proposal/components/headers/Location'
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/SubtaskETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Subtask'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tasks/{taskId}/subtasks/{subtaskId}:
+      parameters:
+        - $ref: '#/x-personal-proposal/components/parameters/TaskId'
+        - name: subtaskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      patch:
+        tags: [Subtasks]
+        operationId: updatePersonalSubtask
+        summary: Update an owned subtask
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchSubtask'
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/SubtaskUpdate'
+        responses:
+          '200':
+            description: Updated subtask.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/SubtaskETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Subtask'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      delete:
+        tags: [Subtasks]
+        operationId: deletePersonalSubtask
+        summary: Delete an owned subtask
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchSubtask'
+        responses:
+          '204':
+            description: Subtask deleted and sibling positions compacted.
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tags:
+      get:
+        tags: [Tags]
+        operationId: listPersonalTags
+        summary: List predefined and current-user custom tags
+        responses:
+          '200':
+            description: Both tag sources, distinguished by source.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/TagList'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      post:
+        tags: [Tags]
+        operationId: createPersonalTag
+        summary: Create a custom tag
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/TagCreate'
+        responses:
+          '201':
+            description: Custom tag created.
+            headers:
+              Location:
+                $ref: '#/x-personal-proposal/components/headers/Location'
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/TagETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Tag'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/tags/{tagId}:
+      parameters:
+        - name: tagId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      patch:
+        tags: [Tags]
+        operationId: renamePersonalTag
+        summary: Rename an owned custom tag
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchTag'
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/TagUpdate'
+        responses:
+          '200':
+            description: Custom tag renamed.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/TagETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Tag'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '403':
+            $ref: '#/x-personal-proposal/components/responses/Forbidden'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      delete:
+        tags: [Tags]
+        operationId: deletePersonalTag
+        summary: Delete an owned custom tag and detach its task associations
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchTag'
+        responses:
+          '204':
+            description: Tag deleted and detached; tasks remain.
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '403':
+            $ref: '#/x-personal-proposal/components/responses/Forbidden'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/recurrences:
+      get:
+        tags: [Recurrence]
+        operationId: listPersonalRecurrences
+        summary: List recurrence series
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/Page'
+          - $ref: '#/x-personal-proposal/components/parameters/PageSize'
+        responses:
+          '200':
+            description: Paginated current-scope recurrence series.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/RecurrencePage'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      post:
+        tags: [Recurrence]
+        operationId: createPersonalRecurrence
+        summary: Create a recurrence series and task template
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/RecurrenceCreate'
+        responses:
+          '201':
+            description: Series created; first task will be generated on startsOn.
+            headers:
+              Location:
+                $ref: '#/x-personal-proposal/components/headers/Location'
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/RecurrenceETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Recurrence'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '422':
+            $ref: '#/x-personal-proposal/components/responses/UnprocessableEntity'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/recurrences/{recurrenceId}:
+      parameters:
+        - name: recurrenceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      get:
+        tags: [Recurrence]
+        operationId: getPersonalRecurrence
+        summary: Get one recurrence series
+        responses:
+          '200':
+            description: Series configuration and template.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/RecurrenceETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Recurrence'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      patch:
+        tags: [Recurrence]
+        operationId: updatePersonalRecurrence
+        summary: Update a recurrence rule or future-instance template
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchRecurrence'
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/RecurrenceUpdate'
+        responses:
+          '200':
+            description: Series updated; already generated tasks are unchanged.
+            headers:
+              ETag:
+                $ref: '#/x-personal-proposal/components/headers/RecurrenceETag'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/Recurrence'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '422':
+            $ref: '#/x-personal-proposal/components/responses/UnprocessableEntity'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      delete:
+        tags: [Recurrence]
+        operationId: deactivatePersonalRecurrence
+        summary: Deactivate a series without deleting generated tasks
+        parameters:
+          - $ref: '#/x-personal-proposal/components/parameters/IfMatchRecurrence'
+        responses:
+          '204':
+            description: Series deactivated.
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '428':
+            $ref: '#/x-personal-proposal/components/responses/PreconditionRequired'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/task-references:
+      get:
+        tags: [Personal References]
+        operationId: listPersonalTaskReferences
+        summary: List links from Personal Mode to visible Group tasks
+        responses:
+          '200':
+            description: Links only; Group task summaries are returned only when authorized.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/TaskReferenceList'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '503':
+            $ref: '#/x-personal-proposal/components/responses/Unavailable'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+      post:
+        tags: [Personal References]
+        operationId: createPersonalTaskReference
+        summary: Link a visible Group task without copying it
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/x-personal-proposal/components/schemas/TaskReferenceCreate'
+        responses:
+          '201':
+            description: Personal link created; Group task remains authoritative.
+            headers:
+              Location:
+                $ref: '#/x-personal-proposal/components/headers/Location'
+            content:
+              application/json:
+                schema:
+                  $ref: '#/x-personal-proposal/components/schemas/TaskReference'
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '409':
+            $ref: '#/x-personal-proposal/components/responses/Conflict'
+          '415':
+            $ref: '#/x-personal-proposal/components/responses/UnsupportedMediaType'
+          '503':
+            $ref: '#/x-personal-proposal/components/responses/Unavailable'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+    /personal/task-references/{referenceId}:
+      parameters:
+        - name: referenceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      delete:
+        tags: [Personal References]
+        operationId: deletePersonalTaskReference
+        summary: Remove the Personal link only
+        responses:
+          '204':
+            description: Link removed; Group task is unchanged.
+          '400':
+            $ref: '#/x-personal-proposal/components/responses/BadRequest'
+          '401':
+            $ref: '#/x-personal-proposal/components/responses/Unauthorized'
+          '404':
+            $ref: '#/x-personal-proposal/components/responses/NotFound'
+          '500':
+            $ref: '#/x-personal-proposal/components/responses/ServerError'
+  components:
+    securitySchemes:
+      bearerAuth:
+        type: http
+        scheme: bearer
+        bearerFormat: JWT
+    headers:
+      Location:
+        description: URI of the created resource.
+        schema:
+          type: string
+      TaskETag:
+        description: Strong ETag encoding the current task version.
+        schema:
+          type: string
+          example: '"task:1"'
+      SubtaskETag:
+        description: Strong ETag encoding the current subtask version.
+        schema:
+          type: string
+          example: '"subtask:1"'
+      TagETag:
+        description: Strong ETag encoding the current custom tag version.
+        schema:
+          type: string
+          example: '"tag:2"'
+      RecurrenceETag:
+        description: Strong ETag encoding the current recurrence version.
+        schema:
+          type: string
+          example: '"recurrence:1"'
+      BoardETag:
+        description: Strong ETag encoding the current Personal board revision.
+        schema:
+          type: string
+          example: '"board:17"'
+    parameters:
+      TaskId:
+        name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      SuggestionId:
+        name: suggestionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      StatusFilter:
+        name: status
+        in: query
+        description: Comma-separated status values; all values must be valid.
+        schema:
+          type: string
+          pattern: '^(TODO|IN_PROGRESS|DONE)(,(TODO|IN_PROGRESS|DONE))*$'
+          example: TODO,IN_PROGRESS
+      TagId:
+        name: tagId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      DueFrom:
+        name: dueFrom
+        in: query
+        description: Inclusive due-date lower bound.
+        schema:
+          type: string
+          format: date
+      DueTo:
+        name: dueTo
+        in: query
+        description: Inclusive due-date upper bound.
+        schema:
+          type: string
+          format: date
+      Search:
+        name: q
+        in: query
+        schema:
+          type: string
+          maxLength: 200
+      Page:
+        name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      PageSize:
+        name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      IfMatchTask:
+        name: If-Match
+        in: header
+        required: true
+        description: Current task ETag, for example "task:4".
+        schema:
+          type: string
+          pattern: '^"task:[1-9][0-9]*"$'
+      IfMatchSubtask:
+        name: If-Match
+        in: header
+        required: true
+        description: Current subtask ETag, for example "subtask:4".
+        schema:
+          type: string
+          pattern: '^"subtask:[1-9][0-9]*"$'
+      IfMatchTag:
+        name: If-Match
+        in: header
+        required: true
+        description: Current custom tag ETag, for example "tag:4".
+        schema:
+          type: string
+          pattern: '^"tag:[1-9][0-9]*"$'
+      IfMatchRecurrence:
+        name: If-Match
+        in: header
+        required: true
+        description: Current recurrence ETag, for example "recurrence:4".
+        schema:
+          type: string
+          pattern: '^"recurrence:[1-9][0-9]*"$'
+      IfMatchBoard:
+        name: If-Match
+        in: header
+        required: true
+        description: Current board ETag, for example "board:17".
+        schema:
+          type: string
+          pattern: '^"board:[1-9][0-9]*"$'
+    responses:
+      BadRequest:
+        description: Malformed JSON, invalid UUID, or invalid request field/query.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      Unauthorized:
+        description: Missing, expired, or invalid bearer token.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      Forbidden:
+        description: A visible predefined tag is read-only.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      NotFound:
+        description: Resource absent, not owned by caller, or suggestion expired.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      Conflict:
+        description: Stale version, duplicate, or dependency-in-use conflict.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      UnsupportedMediaType:
+        description: A JSON request body was required.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      UnprocessableEntity:
+        description: Semantic validation failed, such as unresolved or cyclic dependencies.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      PreconditionRequired:
+        description: Required If-Match header is absent.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      RateLimited:
+        description: A configured AI usage limit was exceeded.
+        headers:
+          Retry-After:
+            schema:
+              type: integer
+              minimum: 1
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      BadGateway:
+        description: AI provider failure or invalid upstream output.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      Unavailable:
+        description: AI provider or future Group authorization service is unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+      ServerError:
+        description: Unexpected server failure; internal details are not exposed.
+        content:
+          application/json:
+            schema:
+              $ref: '#/x-personal-proposal/components/schemas/ApiError'
+    schemas:
+      ApiError:
+        type: object
+        additionalProperties: false
+        required: [error]
+        properties:
+          error:
+            type: object
+            additionalProperties: false
+            required: [code, message]
+            properties:
+              code:
+                type: string
+                example: STALE_VERSION
+              message:
+                type: string
+              details:
+                $ref: '#/x-personal-proposal/components/schemas/ApiErrorDetails'
+              requestId:
+                type: string
+      ApiErrorDetails:
+        type: object
+        additionalProperties: false
+        properties:
+          currentVersion:
+            type: integer
+            format: int64
+            minimum: 1
+          currentETag:
+            type: string
+          fieldErrors:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/FieldError'
+          candidates:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/TaskReferenceCandidate'
+          dependencyIssues:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/DependencyIssue'
+      FieldError:
+        type: object
+        additionalProperties: false
+        required: [field, code, message]
+        properties:
+          field:
+            type: string
+          code:
+            type: string
+          message:
+            type: string
+      TaskReferenceCandidate:
+        type: object
+        additionalProperties: false
+        required: [taskId, title, status]
+        properties:
+          taskId:
+            type: string
+            format: uuid
+          title:
+            type: string
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+      DependencyIssue:
+        type: object
+        additionalProperties: false
+        required: [code, taskId]
+        properties:
+          code:
+            type: string
+            enum:
+              - TASK_REFERENCE_NOT_FOUND
+              - TASK_REFERENCE_AMBIGUOUS
+              - SELF_DEPENDENCY
+              - DEPENDENCY_CYCLE
+              - DEPENDENCY_ORDER_CONFLICT
+          taskId:
+            type: string
+            format: uuid
+          dependsOnTaskId:
+            type: string
+            format: uuid
+      Status:
+        type: string
+        enum: [TODO, IN_PROGRESS, DONE]
+      TagSource:
+        type: string
+        enum: [PREDEFINED, CUSTOM]
+      Frequency:
+        type: string
+        enum: [DAILY, WEEKLY, MONTHLY]
+      TagRef:
+        type: object
+        additionalProperties: false
+        required: [id, name, source]
+        properties:
+          id:
+            type: string
+            format: uuid
+          name:
+            type: string
+          source:
+            $ref: '#/x-personal-proposal/components/schemas/TagSource'
+      TaskDependency:
+        type: object
+        additionalProperties: false
+        required: [taskId, title, status]
+        properties:
+          taskId:
+            type: string
+            format: uuid
+          title:
+            type: string
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+      Task:
+        type: object
+        additionalProperties: false
+        required:
+          - id
+          - parentTaskId
+          - title
+          - description
+          - status
+          - dueDate
+          - tags
+          - llmNote
+          - dependencies
+          - position
+          - version
+          - recurrenceSeriesId
+          - occurrenceDate
+          - subtaskCount
+          - createdAt
+          - updatedAt
+        properties:
+          id:
+            type: string
+            format: uuid
+          parentTaskId:
+            type: string
+            format: uuid
+            nullable: true
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description:
+            type: string
+            nullable: true
+            maxLength: 5000
+            default: null
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+          dueDate:
+            type: string
+            format: date
+            nullable: true
+          tags:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/TagRef'
+          llmNote:
+            type: string
+            nullable: true
+            maxLength: 5000
+          dependencies:
+            type: array
+            description: Prerequisite tasks; each must be completed before this task.
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/TaskDependency'
+          position:
+            type: integer
+            minimum: 0
+          version:
+            type: integer
+            format: int64
+            minimum: 1
+          recurrenceSeriesId:
+            type: string
+            format: uuid
+            nullable: true
+          occurrenceDate:
+            type: string
+            format: date
+            nullable: true
+          subtaskCount:
+            type: integer
+            minimum: 0
+          createdAt:
+            type: string
+            format: date-time
+          updatedAt:
+            type: string
+            format: date-time
+      TaskCreate:
+        type: object
+        additionalProperties: false
+        required: [title]
+        properties:
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description:
+            type: string
+            nullable: true
+            maxLength: 5000
+            default: null
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+            default: TODO
+          dueDate:
+            type: string
+            format: date
+            nullable: true
+            default: null
+          tagIds:
+            type: array
+            uniqueItems: true
+            default: []
+            items:
+              type: string
+              format: uuid
+          llmNote:
+            type: string
+            nullable: true
+            maxLength: 5000
+            default: null
+      TaskUpdate:
+        type: object
+        additionalProperties: false
+        minProperties: 1
+        properties:
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description:
+            type: string
+            nullable: true
+            maxLength: 5000
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+          dueDate:
+            type: string
+            format: date
+            nullable: true
+          tagIds:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              format: uuid
+          llmNote:
+            type: string
+            nullable: true
+            maxLength: 5000
+      TaskWriteResult:
+        type: object
+        additionalProperties: false
+        required: [task, boardVersion]
+        properties:
+          task:
+            $ref: '#/x-personal-proposal/components/schemas/Task'
+          boardVersion:
+            type: integer
+            format: int64
+            minimum: 1
+      Pagination:
+        type: object
+        additionalProperties: false
+        required: [page, pageSize, total, totalPages]
+        properties:
+          page:
+            type: integer
+            minimum: 1
+          pageSize:
+            type: integer
+            minimum: 1
+            maximum: 100
+          total:
+            type: integer
+            minimum: 0
+          totalPages:
+            type: integer
+            minimum: 0
+      TaskPage:
+        type: object
+        additionalProperties: false
+        required: [data, pagination, boardVersion]
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/Task'
+          pagination:
+            $ref: '#/x-personal-proposal/components/schemas/Pagination'
+          boardVersion:
+            type: integer
+            format: int64
+            minimum: 1
+      Board:
+        type: object
+        additionalProperties: false
+        required: [boardVersion, columns]
+        properties:
+          boardVersion:
+            type: integer
+            format: int64
+            minimum: 1
+          columns:
+            type: object
+            additionalProperties: false
+            required: [TODO, IN_PROGRESS, DONE]
+            properties:
+              TODO:
+                type: array
+                items:
+                  $ref: '#/x-personal-proposal/components/schemas/Task'
+              IN_PROGRESS:
+                type: array
+                items:
+                  $ref: '#/x-personal-proposal/components/schemas/Task'
+              DONE:
+                type: array
+                items:
+                  $ref: '#/x-personal-proposal/components/schemas/Task'
+      ReorderRequest:
+        type: object
+        additionalProperties: false
+        required: [status, taskIds]
+        properties:
+          status:
+            type: string
+            enum: [TODO, IN_PROGRESS, DONE]
+          taskIds:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              format: uuid
+      ReorderResult:
+        type: object
+        additionalProperties: false
+        required: [status, taskIds, boardVersion]
+        properties:
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+          taskIds:
+            type: array
+            items:
+              type: string
+              format: uuid
+          boardVersion:
+            type: integer
+            format: int64
+            minimum: 1
+      Subtask:
+        type: object
+        additionalProperties: false
+        required: [id, parentTaskId, title, description, status, position, version, createdAt, updatedAt]
+        properties:
+          id:
+            type: string
+            format: uuid
+          parentTaskId:
+            type: string
+            format: uuid
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description:
+            type: string
+            nullable: true
+            maxLength: 5000
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+          position:
+            type: integer
+            minimum: 0
+          version:
+            type: integer
+            format: int64
+            minimum: 1
+          createdAt:
+            type: string
+            format: date-time
+          updatedAt:
+            type: string
+            format: date-time
+      SubtaskCreate:
+        type: object
+        additionalProperties: false
+        required: [title]
+        properties:
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description:
+            type: string
+            nullable: true
+            maxLength: 5000
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+      SubtaskUpdate:
+        type: object
+        additionalProperties: false
+        minProperties: 1
+        properties:
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description:
+            type: string
+            nullable: true
+            maxLength: 5000
+          status:
+            $ref: '#/x-personal-proposal/components/schemas/Status'
+      SubtaskList:
+        type: object
+        additionalProperties: false
+        required: [data]
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/Subtask'
+      Tag:
+        type: object
+        additionalProperties: false
+        required: [id, name, source, version]
+        properties:
+          id:
+            type: string
+            format: uuid
+          name:
+            type: string
+            minLength: 1
+            maxLength: 50
+          source:
+            $ref: '#/x-personal-proposal/components/schemas/TagSource'
+          version:
+            type: integer
+            format: int64
+            minimum: 1
+      TagList:
+        type: object
+        additionalProperties: false
+        required: [data]
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/Tag'
+      TagCreate:
+        type: object
+        additionalProperties: false
+        required: [name]
+        properties:
+          name:
+            type: string
+            minLength: 1
+            maxLength: 50
+      TagUpdate:
+        type: object
+        additionalProperties: false
+        required: [name]
+        properties:
+          name:
+            type: string
+            minLength: 1
+            maxLength: 50
+      RecurrenceCreate:
+        type: object
+        additionalProperties: false
+        required: [title, frequency, interval, startsOn]
+        properties:
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description:
+            type: string
+            nullable: true
+            maxLength: 5000
+            default: null
+          tagIds:
+            type: array
+            uniqueItems: true
+            default: []
+            items:
+              type: string
+              format: uuid
+          llmNote:
+            type: string
+            nullable: true
+            maxLength: 5000
+            default: null
+          frequency:
+            $ref: '#/x-personal-proposal/components/schemas/Frequency'
+          interval:
+            type: integer
+            minimum: 1
+            maximum: 365
+          startsOn:
+            type: string
+            format: date
+          endsOn:
+            type: string
+            format: date
+            nullable: true
+            default: null
+      RecurrenceUpdate:
+        type: object
+        additionalProperties: false
+        minProperties: 1
+        properties:
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description:
+            type: string
+            nullable: true
+            maxLength: 5000
+          tagIds:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              format: uuid
+          llmNote:
+            type: string
+            nullable: true
+            maxLength: 5000
+          frequency:
+            $ref: '#/x-personal-proposal/components/schemas/Frequency'
+          interval:
+            type: integer
+            minimum: 1
+            maximum: 365
+          endsOn:
+            type: string
+            format: date
+            nullable: true
+          active:
+            type: boolean
+      Recurrence:
+        type: object
+        additionalProperties: false
+        required:
+          - id
+          - title
+          - description
+          - tagIds
+          - llmNote
+          - frequency
+          - interval
+          - startsOn
+          - endsOn
+          - timezone
+          - nextOccurrenceOn
+          - active
+          - version
+        properties:
+          id:
+            type: string
+            format: uuid
+          title:
+            type: string
+          description:
+            type: string
+            nullable: true
+          tagIds:
+            type: array
+            items:
+              type: string
+              format: uuid
+          llmNote:
+            type: string
+            nullable: true
+          frequency:
+            $ref: '#/x-personal-proposal/components/schemas/Frequency'
+          interval:
+            type: integer
+            minimum: 1
+            maximum: 365
+          startsOn:
+            type: string
+            format: date
+          endsOn:
+            type: string
+            format: date
+            nullable: true
+          timezone:
+            type: string
+            enum: [UTC]
+          nextOccurrenceOn:
+            type: string
+            format: date
+            nullable: true
+          active:
+            type: boolean
+          version:
+            type: integer
+            format: int64
+            minimum: 1
+      RecurrencePage:
+        type: object
+        additionalProperties: false
+        required: [data, pagination]
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/Recurrence'
+          pagination:
+            $ref: '#/x-personal-proposal/components/schemas/Pagination'
+      SortOrders:
+        type: object
+        additionalProperties: false
+        required: [TODO, IN_PROGRESS]
+        properties:
+          TODO:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              format: uuid
+          IN_PROGRESS:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              format: uuid
+      SortSuggestion:
+        type: object
+        additionalProperties: false
+        required: [suggestionId, expiresAt, snapshotBoardVersion, orders]
+        properties:
+          suggestionId:
+            type: string
+            format: uuid
+          expiresAt:
+            type: string
+            format: date-time
+          snapshotBoardVersion:
+            type: integer
+            format: int64
+            minimum: 1
+          orders:
+            $ref: '#/x-personal-proposal/components/schemas/SortOrders'
+      SortAcceptRequest:
+        type: object
+        additionalProperties: false
+        required: [orders]
+        properties:
+          orders:
+            $ref: '#/x-personal-proposal/components/schemas/SortOrders'
+      SortAcceptResult:
+        type: object
+        additionalProperties: false
+        required: [accepted, orders, boardVersion]
+        properties:
+          accepted:
+            type: boolean
+            enum: [true]
+          orders:
+            $ref: '#/x-personal-proposal/components/schemas/SortOrders'
+          boardVersion:
+            type: integer
+            format: int64
+            minimum: 1
+      TaskReferenceCreate:
+        type: object
+        additionalProperties: false
+        required: [groupTaskId]
+        properties:
+          groupTaskId:
+            type: string
+            format: uuid
+      TaskReference:
+        type: object
+        additionalProperties: false
+        required: [referenceId, groupTaskId, availability, groupTask, createdAt]
+        properties:
+          referenceId:
+            type: string
+            format: uuid
+          groupTaskId:
+            type: string
+            format: uuid
+          availability:
+            type: string
+            enum: [AVAILABLE, ACCESS_REVOKED]
+          groupTask:
+            type: object
+            nullable: true
+            readOnly: true
+            additionalProperties: false
+            required: [id, title, status, dueDate]
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+              status:
+                $ref: '#/x-personal-proposal/components/schemas/Status'
+              dueDate:
+                type: string
+                format: date
+                nullable: true
+          createdAt:
+            type: string
+            format: date-time
+      TaskReferenceList:
+        type: object
+        additionalProperties: false
+        required: [data]
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/x-personal-proposal/components/schemas/TaskReference'

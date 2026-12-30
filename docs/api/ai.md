@@ -1,17 +1,83 @@
-# SDD — UC-027: AI Task Suggestion
+# AI Task Suggestion
 
-Các service của tính năng nằm trong [backend/src/services/ai/](../../backend/src/services/ai/).
+## API
+
+Host tạo bản nháp từ văn bản hoặc tài liệu và xác nhận sau khi chỉnh sửa. Phản hồi dùng status/message/data. Xem [UC-027](../../specs/ai-feature/use-cases.md).
+
+Body dạng đối tượng dùng JSON, riêng upload dùng multipart/form-data. Mã 500 áp dụng khi server gặp lỗi ngoài dự kiến. HTTP 204 không trả body.
+
+Yêu cầu cookie `session` hợp lệ (401). Tài khoản chưa chọn username nhận 403.
+
+Đối chiếu [OpenAPI](../design/openapi.yaml) để xem ràng buộc và giá trị mặc định. Dấu `?` chỉ trường tùy chọn. Với JSON thành công, dòng kết quả mô tả `data` trong `{status, message, data}`. Lỗi JSON dùng cùng cấu trúc. Khi backend trả `Validation failed`, `data.errors[]` có `field` và `message`. Các mã bên dưới áp dụng cho từng thao tác, ngoài lỗi JSON sai cú pháp (400) do middleware chung xử lý.
+
+### `POST /api/groups/{groupId}/ai/draft/text` — Tạo nháp từ văn bản
+
+**Quyền:** Host của nhóm.
+
+- Đầu vào: `path: groupId {text: string}`
+- Kết quả: `200 {tasks: [{title: string, description: string/null, deadline: date-time/null, subtasks: [{title: string}]}]}`
+- Mã lỗi: 400, 401, 403, 404, 429, 500, 503.
+
+Text draft request:
+
+```json
+{
+  "text": "Meeting notes and action items..."
+}
+```
+
+### `POST /api/groups/{groupId}/ai/draft/file` — Tạo nháp từ PDF hoặc DOCX
+
+**Quyền:** Host của nhóm.
+
+- Đầu vào: `path: groupId; multipart/form-data {file: binary}`
+- Kết quả: `200 {tasks: [{title: string, description: string/null, deadline: date-time/null, subtasks: [{title: string}]}]}`
+- Mã lỗi: 400, 401, 403, 404, 413, 429, 500, 503.
+
+Gửi một tệp PDF hoặc DOCX tối đa 20 MiB trong trường `file` (multipart/form-data).
+
+### `POST /api/groups/{groupId}/ai/confirm` — Xác nhận và lưu bản đã chỉnh sửa
+
+**Quyền:** Host của nhóm.
+
+- Đầu vào: `path: groupId {tasks: [{title: string, description?: string/null, deadline?: date-time/null, assigneeId?: uuid/null, subtasks?: [{title: string}]}]}`
+- Kết quả: `201 {taskIds: [uuid], createdTasks: integer, createdSubtasks: integer}`
+- Mã lỗi: 400, 401, 403, 404, 500.
+
+#### Xử lý lỗi tạo nháp
+
+- 400: dữ liệu sai, file không đọc được hoặc không có chữ hay số. 413: file lớn hơn 20 MiB. 503: provider lỗi hoặc phản hồi không thể sử dụng. Mảng tasks rỗng hợp lệ vẫn trả 200.
+- 429: đọc `Retry-After` và `data.retryAfter` theo giây. Nếu chạm hạn mức ngày có thêm `X-AI-Limit: daily` và `data.limit: "daily"`. Giới hạn ngắn hạn chỉ có retryAfter trong data.
+- Confirm trả 400 khi danh sách rỗng hoặc assignee không thuộc nhóm. Confirm không trừ lượt và không chịu giới hạn tạo nháp.
+
+Host xác nhận ít nhất một task. Backend lưu toàn bộ task và subtask trong cùng transaction.
+
+## Technical
+
+Task nháp gồm title, description, deadline ISO hoặc null và subtasks [{title}]. Confirm nhận thêm assigneeId UUID hoặc null. Thiếu quyền Host trả 403, người ngoài 404, sai đầu vào 400, file quá lớn 413, chưa cấu hình AI 503. Xem [Technical](#technical).
+
+Phản hồi khi thiếu cấu hình AI, lỗi kết nối hoặc dữ liệu từ provider không hợp lệ là 503. Ví dụ quota ngày: `{"status":429,"message":"This team has used all 3 AI requests for today.","data":{"retryAfter":3600,"limit":"daily"}}`.
+
+Bản nháp chỉ tồn tại trong bộ nhớ. Khi xác nhận, backend kiểm tra tiêu đề, deadline, subtask và tư cách thành viên của người được giao trước khi lưu. Xem [OpenAPI](../design/openapi.yaml) và [các giới hạn còn chờ chốt](../../specs/ai-feature/open-questions.md#oq-ai-08-giới-hạn-đầu-vào-và-số-task-cho-ai-tạo-task-là-bao-nhiêu).
+
+Chạy `npm ci` tại backend. 20 MiB là giới hạn tệp tải lên, không phải giới hạn độ dài văn bản sau trích xuất. Gemini là mặc định. Chỉ cần cấu hình AI_API_KEY và AI_MODEL (nếu dùng OpenAI, thêm AI_PROVIDER=openai) trong backend/.env rồi restart. Chỉ Host có session và username. Không đưa khóa lên frontend.
+
+### Trạng thái popup
+
+API tạo nháp từ văn bản hoặc tệp trả 200 với `data.tasks: []` khi AI không tìm thấy công việc. Popup giữ đầu vào và gợi ý bổ sung chi tiết. Nếu Host xóa hết task ở Review, popup cảnh báo và khóa Confirm. API confirm trả 400 nếu nhận `tasks: []`. Khi xác nhận thất bại, giao diện giữ bản nháp. Xem [các quyết định còn mở](../../specs/ai-feature/open-questions.md).
+
+Các service của tính năng nằm trong [backend/src/services/ai/](../../backend/src/services/ai).
 
 GroupTasksPage mở AiTaskSuggestionModal cho Host theo groupId. Bước Input chọn Paste Text hoặc Upload File. Bước Review giữ draft trong React state; đổi nhóm tạo lại modal. Back cho phép Resume draft; tạo nháp mới cần xác nhận thay thế. Host sửa tiêu đề, mô tả, deadline UTC+7, người nhận và subtask. Chỉ Confirm & Create mới ghi DB.
 
-## Hai trường hợp danh sách task rỗng
+### Hai trường hợp danh sách task rỗng
 
 - **Input (BR-AI-10):** API tạo nháp trả 200 với `data.tasks: []`. AiTaskSuggestionModal giữ văn bản hoặc tệp đã chọn và hướng dẫn bổ sung nội dung ngay tại Input. Lượt gọi LLM vẫn tính theo BR-AI-09.
 - **Review (BR-AI-11):** Khi Host xóa task cuối, popup hiện “Add at least one task to enable Confirm.” phía trên hàng nút, dùng màu vàng theo theme và `role="status"`. Confirm bị khóa nên không gửi yêu cầu lưu. + Add Task ẩn cảnh báo và bật lại Confirm, Back quay về Input. Nếu gọi trực tiếp với danh sách rỗng, API confirm trả 400 trước khi ghi DB. Cả hai luồng đều không phát SSE.
 
 Xem [AC-027-25 và AC-027-28](../../specs/ai-feature/acceptance-criteria.md).
 
-## Xử lý phía backend
+### Xử lý phía backend
 
 aiRoutes → aiController → documentService (PDF.js hoặc Mammoth và Turndown) → aiDraftService → llmService (kiểm tra và che email, ID nhận diện được) → aiOutputValidationService và deadlineService. Văn bản dán bỏ qua bước đọc tệp. Không OCR. Bản nháp không có người được giao do AI chọn.
 
@@ -44,7 +110,6 @@ Nhãn gồm ID, user/group/member/task ID, CCCD, CMND, căn cước (công dân)
 
 [Kiểm thử bộ lọc](../../backend/tests/privacyService.test.ts) bao gồm văn bản Markdown, giữ nguyên ngày và nội dung task, và lọc lặp lại.
 
-
 ### Kiểm tra đầu ra trước khi hiển thị Review
 
 1. [llmService](../../backend/src/services/ai/llmService.ts) kiểm tra phản hồi của nhà cung cấp và phân tích JSON. Nếu thiếu nội dung, kết quả bị cắt do giới hạn độ dài hoặc JSON không đọc được, backend trả 503. Popup giữ bước Input (AC-027-26).
@@ -61,16 +126,14 @@ Kiểm tra cấu trúc không xác minh từng đề xuất có đúng với tà
 
 aiConfirmService kiểm tra Host, validate danh sách không rỗng. aiConfirmRepo kiểm tra lại Host và thành viên, ghi tasks và subtasks trong cùng transaction. Sau COMMIT, phát task.changed theo task cho nhóm và assigned-tasks.changed một lần cho mỗi assignee khác nhau. Client tải lại dữ liệu theo bộ lọc, trang và khoảng ngày. Rollback không phát sự kiện. Các kết nối SSE nằm trong một process.
 
-Kiểm thử: backend/tests/aiApiIntegration.test.ts và aiFileApiIntegration.test.ts dùng LLM giả lập, commentIntegration.test.ts kiểm tra DB và SSE. Xem [API](../api/ai/README.md).
+Kiểm thử: backend/tests/aiApiIntegration.test.ts và aiFileApiIntegration.test.ts dùng LLM giả lập, commentIntegration.test.ts kiểm tra DB và SSE. Xem [API](.).
 
-
-### BR-AI-09: Giới hạn tạo nháp
+### Giới hạn tạo nháp
 
 Host có tối đa 3 lượt tích lũy, hồi 1 lượt mỗi 20 giây theo token bucket. Văn bản, PDF và DOCX dùng chung hạn mức theo Host trên mọi nhóm. Chỉ trừ lượt ngay trước khi gọi LLM, kể cả khi provider trả lỗi. Xác nhận lưu không trừ lượt. Khi hết lượt, backend trả 429 với Retry-After theo giây; popup giữ đầu vào, hiển thị đếm ngược màu đỏ trên hàng nút và khóa Generate Suggestions đến hết thời gian chờ.
 Bộ đếm nằm trong RAM từng process, mất khi khởi động lại. Giới hạn này độc lập với hạn mức nhóm tại BR-AI-12.
 
-
-### BR-AI-12: Hạn mức tạo nháp theo nhóm
+### Hạn mức tạo nháp theo nhóm
 
 Mỗi nhóm được gọi AI tối đa 3 lần trong một ngày theo giờ Việt Nam (00:00 đến trước 00:00 hôm sau). Host dùng chung 3 lượt cho văn bản, PDF và DOCX trong nhóm. Nhóm khác có hạn mức ngày riêng. Không cộng dồn lượt thừa. Tính lượt ngay trước khi gọi nhà cung cấp, kể cả phản hồi rỗng hoặc lỗi. Đầu vào bị từ chối, yêu cầu bị chặn và Confirm không trừ lượt.
 

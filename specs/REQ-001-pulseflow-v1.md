@@ -13,16 +13,16 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
 | Vai trò | Mô tả |
 |---|---|
 | Người dùng cá nhân | Dùng Personal Mode, quản lý task riêng |
-| Host | Người tạo nhóm. Mỗi nhóm có đúng một Host. Là người duy nhất được thêm, sửa, xóa, giao task, nhắc việc và dùng AI tạo task từ văn bản. Cũng có thể đổi trạng thái và bình luận như Worker |
+| Host | Người tạo nhóm. Mỗi nhóm có đúng một Host. Là người duy nhất được thêm, sửa, xóa, giao task, nhắc việc và dùng AI tạo task từ văn bản hoặc tệp. Quyền nhắc việc thuộc UC-024 (Planned). Cũng có thể đổi trạng thái và bình luận như Worker |
 | Worker | Thành viên của nhóm không phải Host. Xem toàn bộ task, đổi trạng thái, quản lý subtask và bình luận trên **bất kỳ** task nào, không phụ thuộc task có được giao cho mình hay không |
 | Người được giao | Không phải một vai trò quyền hạn, chỉ là thuộc tính của task: thành viên (Host hoặc Worker) chịu trách nhiệm chính cho task đó |
 | Hệ thống | Gửi email, gọi LLM |
 
-**Phân quyền trong nhóm (tóm tắt):** Host được thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản bằng AI) và nhắc việc. Mọi thành viên được đổi trạng thái task, quản lý subtask và bình luận; cùng thấy danh sách task và bộ lọc.
+**Phân quyền trong nhóm (tóm tắt):** Host được thêm, sửa, xóa, giao task (kể cả tạo hàng loạt từ văn bản, PDF hoặc DOCX bằng AI) và nhắc việc (UC-024, Planned). Mọi thành viên được đổi trạng thái task, quản lý subtask và bình luận; cùng thấy danh sách task và bộ lọc.
 
 ## Success Metrics (đề xuất)
 - 100% tiêu chí chấp nhận của phạm vi hiện tại có ít nhất một test tự động.
-- Mọi hành động ngoài quyền của Worker (thêm, sửa, xóa task, giao việc, nhắc việc, tạo bản nháp và chốt task từ văn bản) đều bị từ chối trong test.
+- Mọi hành động ngoài quyền của Worker (thêm, sửa, xóa task, giao việc, nhắc việc, tạo bản nháp từ văn bản hoặc tệp và chốt task) đều bị từ chối trong test.
 - Tệp không trích được văn bản, văn bản rỗng hoặc vượt giới hạn thì không gọi LLM (0 lần gọi, kiểm tra bằng test).
 - Bản nháp task không được lưu vào cơ sở dữ liệu cho đến khi Host chốt; đóng popup mà không chốt thì 0 task được tạo (kiểm tra bằng test).
 - Chốt bản nháp là một giao dịch: tạo đủ toàn bộ task và subtask, hoặc không tạo gì.
@@ -40,7 +40,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong một ứng dụng
   - **Bộ lọc dùng chung:** mọi thành viên lọc theo người được giao và trạng thái; kết quả được phân trang.
   - **Task nhóm được giao:** người dùng xem tập trung task được giao từ các nhóm mình tham gia theo deadline, lọc theo khoảng ngày và phân trang. Task có deadline cũng xuất hiện trên Calendar cá nhân. Người dùng điều hướng tới nhóm chứa task; xem [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao).
   - **Quyền:** chỉ Host thêm, sửa, xóa, giao task. Mọi thành viên đổi trạng thái task, quản lý subtask và bình luận trên mọi task.
-  - **Xóa task nhóm:** xóa toàn bộ dữ liệu gắn với task (subtask, bình luận, lịch sử nhắc việc).
+  - **Xóa task nhóm:** xóa toàn bộ dữ liệu gắn với task (subtask, bình luận, lịch sử nhắc việc khi UC-024 được triển khai).
 - **AI (Group Mode, chỉ Host):**
   - **Tạo task từ văn bản:**
     - Đầu vào: văn bản dán trực tiếp, hoặc một tệp PDF hoặc DOCX có chứa văn bản. Backend trích văn bản từ tệp; LLM không đọc tệp.
@@ -56,7 +56,8 @@ Các mục ngoài phạm vi được quản lý theo feature: [auth](auth-featur
 ## Ràng buộc
 - LLM không nhận ID hay email; phải ẩn cả ID/email có trong văn bản trước khi gửi. Văn bản sau xử lý và nội dung task được gửi như dữ liệu, không phải chỉ thị (BR-AI-06). Hệ thống không bổ sung tên hoặc danh sách thành viên khi tạo task từ văn bản.
 - Tạo task từ văn bản: LLM bắt buộc trả kết quả theo cấu trúc cố định, backend loại bỏ mọi mục không đúng cấu trúc. Backend trích văn bản từ tệp và đổi deadline tương đối ra ngày cụ thể; LLM không tính ngày (BR-AI-03, BR-AI-05).
-- Giới hạn đầu vào và số task trong bản nháp chưa chốt; xem [OQ-AI-08](ai-feature/open-questions.md).
+- Tạo nháp áp dụng đồng thời giới hạn ngắn hạn theo Host và hạn mức ngày theo nhóm. Xem [BR-AI-09 và BR-AI-12](ai-feature/business-rules.md).
+- Tệp tối đa 20 MiB. Giới hạn văn bản sau trích xuất và số task trong bản nháp chưa chốt; xem [OQ-AI-08](ai-feature/open-questions.md).
 - Tài khoản dùng `users.id` làm định danh nội bộ. Đăng nhập Google nhận diện bằng `google_id`, đăng nhập mật khẩu dùng email chuẩn hóa. Mỗi email chỉ thuộc một tài khoản (BR-AUTH-01).
 
 **BR-AUTH-01:** Mật khẩu mới khi đăng ký hoặc đặt lại dài 6–128 ký tự (đơn vị UTF-16), có ít nhất một chữ hoa và một dấu câu hoặc ký hiệu Unicode (ví dụ !, @, #). Khoảng trắng không tính là ký tự đặc biệt. Đăng nhập vẫn chấp nhận mật khẩu cũ.

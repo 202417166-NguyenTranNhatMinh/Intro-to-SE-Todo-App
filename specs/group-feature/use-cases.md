@@ -24,6 +24,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-015: Mời thành viên vào nhóm
+**Trạng thái:** Đã triển khai gửi lời mời. Xem trạng thái từng lời mời đã gửi và thu hồi là Planned. Đếm lời mời đến còn hiệu lực đã triển khai.
 **Liên quan:** US-17, US-18, US-19 · BR-GRP-06, BR-GRP-08
 **Tác nhân:** Host
 **Điều kiện tiên quyết:** Nhóm đã được tạo.
@@ -34,7 +35,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 3. Hệ thống tạo lời mời Pending có hạn 6 ngày và gửi email cho người được mời; email người nhận không được trả cho Host.
 4. Host nhận thông báo lời mời đã được gửi.
 
-**Planned:** Host xem trạng thái lời mời đã gửi và thu hồi lời mời Pending.
+Host chỉ được thu hồi lời mời Pending khi chức năng này được triển khai (BR-GRP-06).
 
 **Luồng thay thế**
 - Username không tồn tại: hệ thống không tạo lời mời và thông báo cho Host.
@@ -143,7 +144,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 
 ## UC-022: Quản lý subtask nhóm
 
-**Liên quan:** US-27 · BR-GRP-12, BR-TASK-03, BR-TASK-04
+**Liên quan:** US-27 · BR-GRP-12, BR-GRP-21, BR-GRP-22, BR-TASK-03, BR-TASK-04
 
 **Tác nhân:** Host hoặc Worker
 **Điểm bắt đầu:** Thành viên mở subtask của một task nhóm.
@@ -164,6 +165,8 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 - Người ngoài nhóm không được xem hoặc quản lý subtask.
 - Task hoặc subtask không tồn tại, hoặc subtask không thuộc task đã chọn: từ chối thao tác.
 - Tiêu đề subtask rỗng: không tạo hoặc lưu thay đổi.
+- Người khác đổi tiêu đề khi đang nhập: giữ nguyên bản sửa cho đến lúc xác nhận. Nếu xung đột, hiển thị tiêu đề mới nhất và cho chọn lấy bản mới hoặc lưu bản đang gõ theo [BR-GRP-21](business-rules.md). Trường hợp cùng kết quả hoặc chỉ đổi trạng thái không chặn lưu tiêu đề.
+- Người khác xóa subtask trong lúc sửa hoặc xác nhận xóa: gỡ dòng và thông báo theo [BR-GRP-21 và BR-GRP-22](business-rules.md).
 
 **Ghi chú:** Thay đổi được đồng bộ tới các thành viên đang mở nhóm.
 

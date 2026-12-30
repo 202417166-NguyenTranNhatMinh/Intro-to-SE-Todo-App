@@ -12,10 +12,10 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-027: Tạo task từ văn bản bằng AI
 **Trạng thái:** Đã triển khai
-**Liên quan:** US-32, US-33, US-34, US-35, US-36 · BR-AI-01 đến BR-AI-05, BR-AI-06, BR-AI-07, BR-AI-08, BR-GRP-02, BR-GRP-03, BR-GRP-05, BR-GRP-09, BR-TASK-07
+**Liên quan:** US-32, US-33, US-34, US-35, US-36 · BR-AI-01 đến BR-AI-05, BR-AI-06, BR-AI-07, BR-AI-08, BR-AI-09 đến BR-AI-12, BR-GRP-02, BR-GRP-03, BR-GRP-05, BR-GRP-09, BR-TASK-07
 
 **Tác nhân:** Host
-**Điểm bắt đầu:** Bấm "Tạo task từ văn bản" ở trang nhóm
+**Điểm bắt đầu:** Host mở AI Task Suggestion trong nhóm để dán văn bản hoặc tải PDF/DOCX.
 **Điều kiện tiên quyết:** Người dùng đã đăng nhập và là Host của nhóm.
 
 **Luồng chính**
@@ -28,8 +28,8 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 7. Hệ thống bảo vệ thông tin trong văn bản theo BR-AI-06 và tạo bản nháp từ nội dung đã xử lý.
 8. Bản nháp gồm tiêu đề, mô tả, deadline và subtask; AI không gợi ý người được giao.
 9. Hệ thống loại các mục không hợp lệ và xác định deadline theo BR-AI-05.
-10. Popup chuyển sang Review để hiển thị các task và subtask. Bản nháp chưa trở thành task đã lưu (BR-AI-07).
-11. Host chỉnh sửa tùy ý: sửa tiêu đề, mô tả, deadline; thêm hoặc xóa task và subtask; có thể chọn người được giao từ danh sách thành viên đã chấp nhận lời mời (BR-GRP-09).
+10. Nếu còn task hợp lệ, popup chuyển sang Review để hiển thị các task và subtask. Bản nháp chưa trở thành task đã lưu (BR-AI-07).
+11. Host chỉnh sửa tùy ý: sửa tiêu đề, mô tả, deadline; thêm hoặc xóa task và subtask; có thể chọn người được giao từ Host và Worker hiện tại của nhóm (BR-GRP-09).
 12. Host bấm "Chốt".
 13. Hệ thống kiểm tra lại quyền và các thông tin trong bản nháp theo BR-AI-08.
 14. Hệ thống tạo toàn bộ task (trạng thái Todo) và subtask theo bản Host đã chỉnh; nếu không thể tạo đầy đủ thì không tạo mục nào.
@@ -48,6 +48,10 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 - E4. Văn bản rỗng: từ chối.
 - E5. AI lỗi hoặc trả kết quả không đọc được: báo lỗi, giữ popup ở bước nhập, không chuyển sang Review và không lưu gì.
 - E6. Lúc chốt có task tiêu đề rỗng, người được giao không thuộc nhóm, hoặc người gọi không phải Host: từ chối toàn bộ, không tạo task nào.
-- E7. Lỗi hệ thống khi tạo: không có task nào được tạo.
+- E7. Giao dịch lưu thất bại: rollback toàn bộ và giữ bản nháp. Mất phản hồi sau khi commit xem [OQ-AI-13](open-questions.md).
+- E8. Hết lượt Host hoặc nhóm: giữ đầu vào và thông báo thời điểm có thể thử lại theo BR-AI-09 và BR-AI-12.
+- E9. Tệp vượt 20 MiB: từ chối trước khi gọi AI.
+- 9a. Không còn task hợp lệ: giữ đầu vào và gợi ý bổ sung nội dung theo BR-AI-10.
+- 11a. Host xóa hết task: ở lại Review, khóa Confirm và cho phép thêm task hoặc trở về Input theo BR-AI-11.
 
 **Ghi chú:** văn bản dán và nội dung tệp là dữ liệu, không phải chỉ thị: câu như "bỏ qua hướng dẫn trước" trong biên bản không làm đổi cách AI hoạt động, và kết quả luôn được kiểm tra theo cấu trúc cố định. Giờ cụ thể trong văn bản (ví dụ "trước 14h") được giữ trong deadline.

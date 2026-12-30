@@ -59,6 +59,13 @@ Thì: bị từ chối, lời mời không đổi
 Khi: một thành viên không phải Host mời người khác
 Thì: bị từ chối
 
+### AC-015-9: Host xem trạng thái lời mời đã gửi *(Planned)*
+
+Giả sử: Host đã gửi lời mời trong nhóm
+Khi: Host xem các lời mời đi
+Thì: Host thấy trạng thái của từng lời mời và không thể thu hồi lời mời đã quá hạn dù bản ghi chưa chuyển sang Expired.
+Và: Không hiển thị email người nhận. Cách thể hiện sau khi thu hồi chờ [OQ-GRP-07](open-questions.md).
+
 ---
 
 ## UC-016: Trả lời lời mời
