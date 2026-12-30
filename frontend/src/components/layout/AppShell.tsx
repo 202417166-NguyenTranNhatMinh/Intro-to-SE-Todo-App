@@ -140,7 +140,6 @@ export function AppShell({
                     <TeamNavigationIcon />
                     <span className="pf-nav-item__text">Team</span>
                   </span>
-                  <span className="pf-nav-badge">3</span>
                 </NavLink>
               </li>
               <li>

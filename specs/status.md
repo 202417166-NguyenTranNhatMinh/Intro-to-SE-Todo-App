@@ -2,7 +2,7 @@
 
 Các mục dưới đây đã có luồng chính trong ứng dụng. Danh sách không khẳng định mọi trường hợp trong acceptance criteria đã được kiểm thử đầy đủ.
 
-- **[Auth](auth-feature/use-cases.md):** Khôi phục mật khẩu qua email (UC-029), đăng ký, đăng nhập bằng email và mật khẩu, đăng nhập bằng Google, đăng xuất; chọn và đổi username.
+- **[Auth](auth-feature/use-cases.md):** Khôi phục mật khẩu qua email (UC-029), đăng ký và xác minh email, đăng nhập bằng email và mật khẩu, đăng nhập bằng Google, đăng xuất; chọn và đổi username.
 - **[Personal](personal-feature/use-cases.md):** Tạo, sửa, xóa và đổi trạng thái task cá nhân; quản lý subtask và xem task có deadline trên Calendar.
 - **[Group](group-feature/use-cases.md):** Tạo nhóm, mời thành viên qua email, chấp nhận hoặc từ chối lời mời; quản lý task, subtask và bình luận theo quyền trong nhóm.
 

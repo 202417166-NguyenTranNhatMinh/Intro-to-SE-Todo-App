@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import {
-  register, login, requestReset, confirmReset,
+  register, login, requestReset, confirmReset, confirmEmail,
   getCurrentUser,
   googleCallback,
   logout,
@@ -27,6 +27,7 @@ const limitAuth: RequestHandler = (req, res, next) => {
 };
 
 router.post("/register", limitAuth, register);
+router.post("/verify-email", limitAuth, confirmEmail);
 router.post("/login", limitAuth, login);
 router.post("/forgot-password", limitAuth, requestReset);
 router.post("/reset-password", limitAuth, confirmReset);

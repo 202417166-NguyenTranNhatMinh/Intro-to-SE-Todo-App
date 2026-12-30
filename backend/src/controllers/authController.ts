@@ -1,6 +1,6 @@
-import { emailRequest, resetRequest, loginRequest, registerRequest } from "../contracts/auth";
+import { emailRequest, resetRequest, loginRequest, registerRequest, verifyEmailRequest } from "../contracts/auth";
 import { validate } from "../utils/validate";
-import { forgotPassword, resetPassword, loginAccount, registerAccount } from "../services/auth/authService";
+import { forgotPassword, resetPassword, loginAccount, registerAccount, verifyEmail } from "../services/auth/authService";
 import { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import { env } from "../config/env";
@@ -97,7 +97,13 @@ export function logout(req: Request, res: Response) {
 export async function register(req: Request, res: Response) {
   const { email, fullName, password } = validate(registerRequest, req.body);
   await registerAccount(email, fullName, password);
-  return sendSuccess(res, { registered: true, authenticated: false }, "Account created", 201);
+  return sendSuccess(res, { registered: true, authenticated: false }, "Verification email sent", 201);
+}
+
+export async function confirmEmail(req: Request, res: Response) {
+  const { token } = validate(verifyEmailRequest, req.body);
+  await verifyEmail(token);
+  return sendSuccess(res, { verified: true }, "Email verified");
 }
 
 export async function login(req: Request, res: Response) {
