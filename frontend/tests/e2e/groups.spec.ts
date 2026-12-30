@@ -388,17 +388,32 @@ test("[AC-026-6] Assigned task date filter and pagination use the frontend API q
     const allTasks = Array.from({ length: 21 }, (_, index) =>
       assignedTask(index + 1),
     );
-    const items = currentPage === 1 ? allTasks.slice(0, 20) : allTasks.slice(20);
+    const start = url.searchParams.get("startDate");
+    const end = url.searchParams.get("endDate");
+    const matchingTasks = allTasks.filter((task) => {
+      const date = task.deadline.slice(0, 10);
+      return (!start || date >= start) && (!end || date <= end);
+    });
+    const items = matchingTasks.slice((currentPage - 1) * 20, currentPage * 20);
     await fulfillJson(route, {
       items,
-      pagination: { page: currentPage, limit: 20, total: allTasks.length },
+      pagination: { page: currentPage, limit: 20, total: matchingTasks.length },
     });
   });
 
   // When
   await page.goto("/group-tasks");
-  await page.getByLabel("Start date").fill("2026-12-01");
-  await page.getByLabel("End date").fill("2026-12-31");
+  // DateField is a button with a calendar popover, not a native date input.
+  for (const [label, date] of [["Start date", "2027-01-01"], ["End date", "2027-01-31"]]) {
+    const field = page.getByRole("button", { name: label, exact: true });
+    await field.click();
+    const picker = page.getByRole("dialog", { name: label, exact: true });
+    await picker.getByLabel("Year").fill(date.slice(0, 4));
+    await picker.getByLabel("Year").press("Tab");
+    await picker.getByLabel("Month").selectOption(String(Number(date.slice(5, 7))));
+    await picker.getByRole("button", { name: date, exact: true }).click();
+    await expect(field).toContainText(date.split("-").reverse().join("/"));
+  }
   await page.getByRole("button", { name: "Search" }).click();
 
   // Then
@@ -412,8 +427,8 @@ test("[AC-026-6] Assigned task date filter and pagination use the frontend API q
     .poll(() =>
       requests.some(
         (url) =>
-          url.searchParams.get("startDate") === "2026-12-01" &&
-          url.searchParams.get("endDate") === "2026-12-31" &&
+          url.searchParams.get("startDate") === "2027-01-01" &&
+          url.searchParams.get("endDate") === "2027-01-31" &&
           url.searchParams.get("page") === "1",
       ),
     )
@@ -436,8 +451,8 @@ test("[AC-026-6] Assigned task date filter and pagination use the frontend API q
     .poll(() =>
       requests.some(
         (url) =>
-          url.searchParams.get("startDate") === "2026-12-01" &&
-          url.searchParams.get("endDate") === "2026-12-31" &&
+          url.searchParams.get("startDate") === "2027-01-01" &&
+          url.searchParams.get("endDate") === "2027-01-31" &&
           url.searchParams.get("page") === "2",
       ),
     )

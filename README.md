@@ -134,6 +134,26 @@ The test commands still select tests by testing level, independently of the feat
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm start` | Run the compiled build from `dist/` |
 
+## Frontend testing
+
+All frontend tests live under `frontend/tests/`:
+
+- `unit/` — Vitest unit tests for API clients, validation, utilities and hooks.
+- `integration/` — Vitest + React Testing Library tests for component/page flows.
+- `e2e/` — Playwright browser tests, including browser-level integration scenarios with mocked API responses.
+
+Run these commands from `frontend/`:
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Run unit and integration tests with Vitest |
+| `npm run test:unit` | Run only unit tests |
+| `npm run test:integration` | Run only React integration tests |
+| `npm run test:e2e` | Run all Playwright browser tests on Chromium |
+| `npm run test:e2e:ui` | Open Playwright's interactive test runner |
+
+Install Chromium once with `npx playwright install chromium` if needed. Playwright starts the Vite dev server (or reuses it locally). Because the browser tests mock API responses, they do not verify the real backend/database; run backend tests separately.
+
 ## Team workflow
 
 - Never push directly to `main`. Create a branch (`feature/auth`, `fix/task-order`), open a pull request, and get at least one review.
