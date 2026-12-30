@@ -184,12 +184,12 @@ export function fetchAssignedTasks(page: number, startDate: string, endDate: str
 }
 
 export class DraftLimitError extends Error {
-  constructor(readonly seconds: number) {
+  constructor(readonly seconds: number, readonly daily: boolean) {
     super("Too many AI draft requests.");
   }
 }
 
 function checkDraftLimit(response: Response) {
   const seconds = Number(response.headers.get("Retry-After"));
-  if (response.status === 429 && seconds > 0) throw new DraftLimitError(seconds);
+  if (response.status === 429 && seconds > 0) throw new DraftLimitError(seconds, response.headers.get("X-AI-Limit") === "daily");
 }

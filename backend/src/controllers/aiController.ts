@@ -1,4 +1,4 @@
-import { consumeDraftToken } from "../services/ai/aiDraftLimit";
+import { consumeGroupDraft } from "../services/ai/aiDraftLimit";
 import { confirmAiDraftForUser } from "../services/ai/aiConfirmService";
 import { extractDocumentToMarkdown } from "../services/ai/documentService";
 import { AppError } from "../utils/AppError";
@@ -41,7 +41,7 @@ export async function createAiTextDraft(
     req.body,
   );
 
-  const draft = await generateLimitedDraft(text, req.userId!, res);
+  const draft = await generateLimitedDraft(text, req.userId!, groupId, res);
 
   return sendSuccess(
     res,
@@ -79,7 +79,7 @@ export async function createAiFileDraft(
     req.file,
   );
 
-  const draft = await generateLimitedDraft(text, req.userId!, res);
+  const draft = await generateLimitedDraft(text, req.userId!, groupId, res);
 
   return sendSuccess(
     res,
@@ -115,12 +115,15 @@ export async function confirmAiDraft(
   );
 }
 
-async function generateLimitedDraft(text: string, userId: string, res: Response) {
-  return generateAiDraft(text, () => {
+async function generateLimitedDraft(text: string, userId: string, groupId: string, res: Response) {
+  return generateAiDraft(text, async () => {
     try {
-      consumeDraftToken(userId);
+      await consumeGroupDraft(userId, groupId);
     } catch (error) {
       if (error instanceof AppError && error.status === 429) {
+        if ((error.data as { limit?: string }).limit === "daily") {
+          res.setHeader("X-AI-Limit", "daily");
+        }
         res.setHeader("Retry-After", String((error.data as { retryAfter: number }).retryAfter));
       }
       throw error;

@@ -8,6 +8,12 @@ erDiagram
     users o|--o{ tasks : owns
     groups o|--o{ tasks : contains
     group_members o|--o{ tasks : assigned
+    groups ||--o| group_ai_usage : tracks
+    group_ai_usage {
+        uuid group_id PK,FK
+        date usage_day
+        integer calls
+    }
     tasks ||--o{ subtasks : contains
     users ||--o{ comments : writes
     tasks ||--o{ comments : has

@@ -24,6 +24,7 @@ const app = express();
 app.use(
   cors({
     origin: env.frontendUrl,
+    exposedHeaders: ["Retry-After", "X-AI-Limit"],
     credentials: true,
   }),
 );

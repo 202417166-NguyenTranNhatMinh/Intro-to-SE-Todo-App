@@ -171,3 +171,10 @@ Khi: Host xóa task đó
 Thì: popup vẫn ở Review, hiển thị cảnh báo cần ít nhất một task và vô hiệu hóa Confirm
 Và: chọn + Add Task sẽ ẩn cảnh báo và bật lại Confirm. Khi xác nhận vẫn phải kiểm tra tiêu đề theo BR-AI-08.
 Và: Host có thể chọn Back để tạo lại. Nếu gọi trực tiếp API confirm với `tasks: []`, hệ thống trả 400, không ghi dữ liệu và không phát SSE.
+
+
+### AC-027-29: Hạn mức ngày của nhóm (BR-AI-12)
+
+- Host dùng 3 lượt kết hợp văn bản, PDF và DOCX. Lần thứ tư trả 429 kể cả khi token bucket đã hồi. Popup giữ đầu vào, khóa Generate Suggestions và hiển thị cảnh báo tiếng Anh màu đỏ trên hàng nút.
+- Khi còn 1 lượt và hai tab cùng gửi, chỉ một yêu cầu được gọi LLM. Khởi động lại backend không làm mới hạn mức ngày.
+- Khi còn token ngắn hạn, Host vẫn tạo nháp được ở nhóm khác. Từ 00:00 UTC+7, nhóm được dùng lại 3 lượt theo giới hạn ngắn hạn hiện hành.

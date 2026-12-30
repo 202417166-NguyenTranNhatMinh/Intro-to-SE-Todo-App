@@ -1,6 +1,6 @@
 # ERD và trạng thái triển khai
 
-[Mã Mermaid của ERD](erd.mmd) phản ánh schema sau khi chạy migrations 001–012 và giữ `reminder_logs_PLANNED` cho tính năng nhắc việc. Bảng này là thiết kế dự kiến, chưa có migration; tên và cấu trúc có thể thay đổi khi triển khai.
+[Mã Mermaid của ERD](erd.mmd) phản ánh schema sau khi chạy migrations 001–014 và giữ `reminder_logs_PLANNED` cho tính năng nhắc việc. Bảng này là thiết kế dự kiến, chưa có migration; tên và cấu trúc có thể thay đổi khi triển khai.
 
 Một số ràng buộc PostgreSQL không thể diễn tả đầy đủ bằng ký hiệu ERD:
 

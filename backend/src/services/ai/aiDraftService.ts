@@ -12,7 +12,7 @@ import { resolveAiDeadline } from "./deadlineService";
 
 export async function generateAiDraft(
   sourceText: string,
-  beforeRequest?: () => void,
+  beforeRequest?: () => void | Promise<void>,
 ): Promise<AiDraftResponse> {
   const rawDraft = await generateRawAiDraft(sourceText, beforeRequest);
 

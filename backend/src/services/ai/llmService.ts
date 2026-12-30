@@ -315,12 +315,12 @@ async function requestLlm(
  */
 export async function generateRawAiDraft(
   sourceText: string,
-  beforeRequest?: () => void,
+  beforeRequest?: () => void | Promise<void>,
 ): Promise<unknown> {
   const safeDocument = prepareAiSourceText(sourceText);
 
   const config = getAiConfig();
 
-  beforeRequest?.();
+  await beforeRequest?.();
   return requestLlm(safeDocument, config);
 }

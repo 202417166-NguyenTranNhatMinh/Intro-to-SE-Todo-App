@@ -380,3 +380,9 @@
   font-weight: 600;
   text-align: right;
 }
+
+.pf-ai-daily-limit {
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
