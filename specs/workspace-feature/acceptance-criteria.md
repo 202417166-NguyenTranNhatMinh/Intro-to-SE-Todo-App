@@ -1,5 +1,7 @@
 # Acceptance Criteria: Workspace
 
+**Truy vết:** [Requirements Index](../requirements-index.md) · [Test AC Index](../../docs/testing/test-ac-index.md).
+
 Các tiêu chí là mô tả hành vi V1, không phải kết quả test đã chạy.
 
 ## UC-030: Thiết lập giao diện Light/Dark

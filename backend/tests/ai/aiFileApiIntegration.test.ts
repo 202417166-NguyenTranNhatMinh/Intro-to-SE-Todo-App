@@ -349,7 +349,7 @@ test("[SUITE] AI File API: upload integration", async (t) => {
       assert.equal(response.status, 400);
       assert.equal(aiCalls, before);
     });
-    await t.test("[AC-027-3] reject files over 20 MiB without calling LLM", async () => {
+    await t.test("[AC-027-30] reject files over 20 MiB without calling LLM", async () => {
       const before = aiCalls;
       const oversizedFile = Buffer.alloc(20 * 1024 * 1024 + 1);
 

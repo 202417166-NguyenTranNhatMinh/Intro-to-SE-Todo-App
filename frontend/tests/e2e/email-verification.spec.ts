@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("[AC-028-4] registration shows check email without a resend action", async ({ page }) => {
+test("[AC-028-1][AC-028-4] registration shows check email without a resend action", async ({ page }) => {
   await page.route("**/api/auth/register", (route) => route.fulfill({
     status: 201,
     json: { status: 201, message: "Verification email sent", data: { registered: true, authenticated: false } },
@@ -16,7 +16,7 @@ test("[AC-028-4] registration shows check email without a resend action", async 
   await expect(page.getByText(/resend/i)).toHaveCount(0);
 });
 
-test("[AC-028-4] valid verification link activates once and offers login", async ({ page }) => {
+test("[AC-035-1] valid verification link activates once and offers login", async ({ page }) => {
   const token = "a".repeat(64);
   let requests = 0;
   await page.route("**/api/auth/verify-email", async (route) => {
@@ -30,7 +30,7 @@ test("[AC-028-4] valid verification link activates once and offers login", async
   expect(requests).toBe(1);
 });
 
-test("[AC-028-4] expired link only offers a fresh registration", async ({ page }) => {
+test("[AC-035-2] expired link only offers a fresh registration", async ({ page }) => {
   await page.route("**/api/auth/verify-email", (route) => route.fulfill({
     status: 400,
     json: { status: 400, message: "Invalid or expired verification link.", data: null },

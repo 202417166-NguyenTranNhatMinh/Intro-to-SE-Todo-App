@@ -1,10 +1,11 @@
 # Use Cases: Workspace
 
+**Truy vết:** [Requirements Index](../requirements-index.md).
+
 Xem [REQ-001](../REQ-001-pulseflow-v1.md), [Business Rules](business-rules.md) và [Acceptance Criteria](acceptance-criteria.md).
 
 ## UC-030: Thiết lập giao diện Light/Dark
 
-**Liên quan:** US-39 · [BR-WS-01](business-rules.md#br-ws-01), [BR-WS-02](business-rules.md#br-ws-02)
 **Tác nhân:** Người dùng đã đăng nhập và có username.
 
 1. Người dùng mở Settings từ sidebar; Appearance hiển thị Light, Dark và lựa chọn hiện tại.
@@ -16,7 +17,6 @@ Nếu không lưu được localStorage, giao diện hiện tại vẫn đổi v
 
 ## UC-031: Tra cứu Help & Docs
 
-**Liên quan:** US-40 · [BR-WS-03](business-rules.md#br-ws-03), [BR-WS-04](business-rules.md#br-ws-04)
 **Tác nhân:** Người dùng đã đăng nhập và có username.
 
 1. Người dùng mở Help & Docs từ sidebar.

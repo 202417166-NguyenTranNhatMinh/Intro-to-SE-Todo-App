@@ -7,4 +7,4 @@ Trong V1 không có:
 - OCR cho PDF scan/hình ảnh, tệp .doc, nhiều tệp trong một lượt.
 - AI soạn thư nhắc việc hoặc tóm tắt bình luận.
 
-Các đề xuất mở rộng vẫn được giữ trong [Open Questions](open-questions.md), không cam kết cho V1.
+Các câu hỏi chưa chốt về UC hiện có được ghi trong [Open Questions](open-questions.md).

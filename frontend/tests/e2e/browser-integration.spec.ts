@@ -932,7 +932,7 @@ test("[AC-020-21] task.changed SSE refreshes the open chat task from the server"
   ).toBeGreaterThan(1);
 });
 
-test("[AC-027-14][AC-027-15][AC-027-16] edited AI text preview is confirmed and appears in GroupTasksPage", async ({
+test("[AC-033-1][AC-034-1][AC-034-2] edited AI text preview is confirmed and appears in GroupTasksPage", async ({
   page,
 }) => {
   // Given

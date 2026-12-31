@@ -186,7 +186,7 @@ test("[SUITE] Auth: HTTP integration with mocked PostgreSQL", async (t) => {
     // 3. AC-028-1
 
     await t.test(
-      "[AC-028-1][AC-028-4][AC-002-1] register, verify email, login, reject wrong password and issue 7-day session",
+      "[AC-028-1][AC-035-1][AC-035-2][AC-036-1][AC-036-2][AC-036-3][AC-002-1] register, verify email, login, reject wrong password and issue 7-day session",
       async () => {
         const register = await post("register", {
           email,

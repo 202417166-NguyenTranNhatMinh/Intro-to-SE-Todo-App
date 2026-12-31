@@ -192,7 +192,7 @@ test(
         status: "DONE",
       });
       assert.equal(forbidden.status, 404);
-      // [AC-009-1][AC-011-4] Update personal task and subtask
+      // [AC-009-3][AC-011-4] Update personal task and subtask
       const patch = await call(`/api/tasks/${created.id}`, a, "PATCH", {
         status: "DONE",
         subtasks: [

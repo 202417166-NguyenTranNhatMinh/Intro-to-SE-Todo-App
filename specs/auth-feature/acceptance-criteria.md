@@ -1,5 +1,7 @@
 # Acceptance Criteria
 
+**Truy vết:** [Requirements Index](../requirements-index.md) · [Test AC Index](../../docs/testing/test-ac-index.md).
+
 - **Business Rules:** [auth](business-rules.md).
 
 - **Quy ước mã:** `AC-<UC>-<số>`, ví dụ AC-001-1 thuộc UC-001. Mỗi test tự động nên mang tên AC mà nó bảo vệ.
@@ -101,42 +103,100 @@ Và: token đã sao chép trước đó không bị thu hồi và vẫn có hi�
 
 ---
 
-## UC-028: Đăng ký và đăng nhập bằng mật khẩu
+## UC-028: Đăng ký tài khoản bằng email
 
-### AC-028-1
-Đăng ký bằng Gmail hoặc email khác gửi link xác minh thành công, chưa tạo user. Mở link hợp lệ tạo tài khoản; đăng nhập đúng tạo phiên 7 ngày, sai mật khẩu trả 401. Đăng nhập đúng mật khẩu trước khi xác minh trả 403. Tài khoản mới cần chọn username.
+### AC-028-1: Tạo đăng ký chờ
 
-### AC-028-2
-Email trùng kể cả khác hoa thường bị từ chối khi đăng ký. Google có cùng email với tài khoản mật khẩu không được tạo tài khoản hoặc đăng nhập vào tài khoản đó.
+Email hợp lệ (Gmail hoặc email khác) và mật khẩu hợp lệ tạo đăng ký chờ, gửi link, hiện Check your email; chưa tạo user hoặc phiên.
+
+### AC-028-2: Từ chối email trùng
+
+Email đã có tài khoản hoặc đăng ký chờ còn hạn bị từ chối, kể cả khác chữ hoa thường.
 
 ### AC-028-3: Mật khẩu mới
-Khi đăng ký, form và API chấp nhận `Abcde!`, từ chối `Abc!1`, `abcdef!`, `Abc123` và `Abc12 `. API trả 400 khi sai quy tắc.
 
-### AC-028-4: Link xác minh
-Token sai, hết hạn hoặc đã dùng trả 400. Đăng ký lại sau 30 phút tạo token và thông tin chờ mới; token cũ mất hiệu lực. Không có chức năng gửi lại link. Lỗi gửi email cho phép đăng ký lại; không tạo user trước xác minh.
+Form và API chấp nhận Abcde!, từ chối Abc!1, abcdef!, Abc123 và Abc12 có dấu cách cuối. API trả 400 khi sai quy tắc BR-AUTH-01.
 
-### AC-028-5: Giới hạn yêu cầu xác thực
-Trong cùng cửa sổ 60 giây, mỗi endpoint register, verify-email và login cho phép tối đa 10 yêu cầu từ cùng IP; yêu cầu tiếp theo nhận 429.
+### AC-028-4: Đăng ký lại để lấy link mới
 
-## UC-029: Khôi phục mật khẩu
+Không có resend. Sau 30 phút, đăng ký lại tạo thông tin chờ và token mới, token cũ mất hiệu lực. Nếu gửi email lỗi, có thể đăng ký lại; chưa tạo user.
 
-### AC-029-0: Form hiện tại
-Forgot Password chỉ yêu cầu email. Link mở form mật khẩu mới và xác nhận. Cancel về /login, giữ nguyên mật khẩu và hiệu lực link. Thành công về /login để đăng nhập lại.
+### AC-028-5: Hạn mức đăng ký
 
-### AC-029-1
-Link hợp lệ thay đổi mật khẩu một lần. Link cũ, hết hạn hoặc đã dùng bị từ chối. Tài khoản chỉ đăng nhập qua Google không thể dùng luồng này để thêm mật khẩu.
+Trong 60 giây, register cho phép 10 yêu cầu từ cùng IP; yêu cầu tiếp theo trả 429.
 
-### AC-029-2: Yêu cầu khôi phục
-Yêu cầu hợp lệ trong hạn mức trả 202 ngay cả khi dịch vụ gửi thư chậm hoặc lỗi cho cả email chưa đăng ký, tài khoản Google và tài khoản mật khẩu. Chỉ tài khoản mật khẩu nhận được link. Sau khi đổi, mật khẩu cũ bị từ chối và mật khẩu mới đăng nhập được.
+## UC-029: Yêu cầu khôi phục mật khẩu
 
+### AC-029-0: Form yêu cầu khôi phục
 
-### AC-029-3
-Mật khẩu mới sai BR-AUTH-01 bị từ chối và link vẫn còn hiệu lực.
+Forgot Password chỉ yêu cầu email.
 
-**UC-029:** Màn hình xác nhận dùng chung. Email Google nhận hướng dẫn về /login và chọn Continue with Google, không có token. Tài khoản mật khẩu nhận nút Reset password. Email chưa đăng ký không nhận thư.
+### AC-029-2: Phản hồi chung và gửi link phù hợp
+
+Yêu cầu hợp lệ trong hạn mức nhận 202 dùng chung cho email chưa đăng ký, tài khoản Google và tài khoản mật khẩu. Chỉ tài khoản mật khẩu nhận link reset; Google nhận hướng dẫn Continue with Google; email chưa đăng ký không nhận thư.
 
 ### AC-029-4: Phản hồi độc lập với việc gửi thư
-Khi Resend chưa phản hồi, client đã nhận 202 và data.accepted=true. Nếu gửi thất bại, server ghi lỗi không kèm email hoặc token. Đăng ký trùng email vẫn trả 409 theo AC-028-2.
 
-### AC-029-5: Giới hạn yêu cầu khôi phục
-Cùng một IP gửi quá 3 yêu cầu forgot-password hoặc quá 10 yêu cầu reset-password trong cửa sổ 60 giây bị trả 429 tại endpoint tương ứng. Đây là giới hạn riêng với phản hồi 202 của yêu cầu khôi phục hợp lệ trong hạn mức.
+Khi Resend chưa phản hồi, client đã nhận 202 và data.accepted=true. Nếu gửi thất bại, server ghi lỗi không kèm email hoặc token.
+
+### AC-029-5: Hạn mức yêu cầu khôi phục
+
+Cùng IP gửi quá 3 yêu cầu forgot-password trong 60 giây nhận 429, thay vì 202.
+
+## UC-035: Xác minh email đăng ký
+
+### AC-035-1: Xác minh thành công
+
+Mở link hợp lệ tạo user và tiêu thụ đăng ký chờ, không tạo phiên; Email verified cho phép Continue to login.
+
+### AC-035-2: Từ chối link không hợp lệ
+
+Token sai, hết hạn hoặc đã dùng trả 400, không tạo user mới; UI chỉ cho phép đăng ký lại, không resend.
+
+### AC-035-3: Hạn mức xác minh
+
+Verify-email cho phép tối đa 10 yêu cầu mỗi IP trong 60 giây; tiếp theo trả 429.
+
+## UC-036: Đăng nhập bằng email và mật khẩu
+
+### AC-036-1: Đăng nhập thành công
+
+Tài khoản mật khẩu đã xác minh đăng nhập đúng tạo phiên 7 ngày; tài khoản chưa có username chuyển đến UC-002.
+
+### AC-036-2: Mật khẩu sai
+
+Đăng nhập sai mật khẩu trả 401, không tạo phiên.
+
+### AC-036-3: Chưa xác minh email
+
+Đăng nhập đúng mật khẩu khi chỉ có đăng ký chờ trả 403, không tạo phiên.
+
+### AC-036-4: Không tự liên kết phương thức
+
+Google có cùng email tài khoản mật khẩu không tạo tài khoản hay đăng nhập vào tài khoản đó; hướng dẫn dùng mật khẩu.
+
+### AC-036-5: Hạn mức đăng nhập
+
+Login cho phép tối đa 10 yêu cầu mỗi IP trong 60 giây; tiếp theo trả 429.
+
+## UC-037: Đặt lại mật khẩu qua link
+
+### AC-037-1: Token dùng một lần
+
+Link hợp lệ cho phép đổi mật khẩu một lần; link cũ, hết hạn hoặc đã dùng bị từ chối, không đổi mật khẩu. Tài khoản chỉ có Google không dùng luồng này để thêm mật khẩu.
+
+### AC-037-2: Form và hủy đặt lại
+
+Link mở form mật khẩu mới và xác nhận. Cancel về /login, giữ mật khẩu và hiệu lực link. Thành công về /login.
+
+### AC-037-3: Đăng nhập sau khi đổi mật khẩu
+
+Sau khi đổi thành công, mật khẩu cũ bị từ chối, mật khẩu mới đăng nhập được.
+
+### AC-037-4: Mật khẩu mới không hợp lệ
+
+Mật khẩu mới sai BR-AUTH-01 bị từ chối, link vẫn còn hiệu lực.
+
+### AC-037-5: Hạn mức đặt lại
+
+Cùng IP gửi quá 10 yêu cầu reset-password trong 60 giây nhận 429.

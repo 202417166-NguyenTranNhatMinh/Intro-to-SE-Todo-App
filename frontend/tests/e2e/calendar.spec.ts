@@ -238,3 +238,36 @@ test.describe("Personal Calendar E2E (UC-012, AC-012-1..6, AC-012-3-G)", () => {
     guards.assertClean();
   });
 });
+
+test("[AC-012-4-G] assigned task deadline changes on the open calendar", async ({ page }) => {
+  const today = getVietnamTodayIso();
+  const state = await installPulseFlowApiMock(page, { groupTasks: [{
+    id: "00000000-0000-4000-8000-000000000081",
+    groupId: "grp-calendar", groupName: "Calendar team", title: "Moving deadline",
+    description: null, status: "TODO", deadline: today + "T23:00:00+07:00",
+    isOverdue: false, createdAt: "2026-12-29T00:00:00Z", updatedAt: "2026-12-29T00:00:00Z",
+    assignee: { id: "u1", displayName: "Hang Le", username: "hang_le" }, subtasks: [],
+  }] });
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/users/me/group-tasks/events", async route => {
+    await gate;
+    await route.fulfill({
+      status: 200,
+      headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+      body: "event: assigned-tasks.changed\ndata: {}\n\n",
+    });
+  });
+  try {
+    await page.goto("/calendar", { waitUntil: "domcontentloaded" });
+    await page.getByRole("tab", { name: "Day" }).click();
+    await expect(page.getByRole("button", { name: /Moving deadline/ })).toBeVisible();
+    // Simulate the Host removing the deadline; task must disappear without navigation.
+    state.groupTasks[0].deadline = null;
+    release();
+    await expect(page.getByRole("button", { name: /Moving deadline/ })).toHaveCount(0);
+    await expect(page.getByLabel("Selected day task summary").getByText("No tasks due")).toBeVisible();
+  } finally {
+    release();
+  }
+});

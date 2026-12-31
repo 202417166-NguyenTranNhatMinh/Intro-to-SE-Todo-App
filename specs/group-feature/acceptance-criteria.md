@@ -1,5 +1,7 @@
 # Acceptance Criteria
 
+**Truy vết:** [Requirements Index](../requirements-index.md) · [Test AC Index](../../docs/testing/test-ac-index.md).
+
 - **Business Rules:** [group](business-rules.md), [task chung](../shared/task-business-rules.md).
 
 - **Quy ước mã:** `AC-<UC>-<số>`, ví dụ AC-001-1 thuộc UC-001. Mỗi test tự động nên mang tên AC mà nó bảo vệ.
@@ -172,6 +174,10 @@ Thì: bị từ chối, T không đổi
 
 ---
 
+### AC-018-5: Sửa nội dung task nhóm
+
+Host sửa tiêu đề, mô tả hoặc deadline hợp lệ; thay đổi được lưu, task xuất hiện đúng trong danh sách nhóm.
+
 ## UC-019: Xóa task nhóm
 
 ### AC-019-1: Xóa task xóa mọi dữ liệu liên quan
@@ -283,10 +289,9 @@ Và: task Done không tính quá hạn; task được mở lại được tính 
 
 ## UC-022: Quản lý subtask nhóm
 
-### AC-022-1: Thành viên quản lý subtask
-Giả sử: Host và Worker B thuộc nhóm có task T, kể cả khi T chưa giao hoặc giao cho người khác
-Khi: Host hoặc B tạo, xem, sửa tiêu đề, đổi trạng thái hoặc xóa subtask của T
-Thì: thao tác hợp lệ được lưu và cập nhật trong danh sách subtask của T
+### AC-022-1: Thành viên tạo subtask
+
+Host hoặc Worker thuộc nhóm có thể tạo subtask của task trong nhóm, kể cả chưa giao hoặc giao cho người khác; subtask được lưu và xuất hiện dưới task đó.
 
 ### AC-022-2: Người ngoài nhóm không được quản lý subtask
 Khi: người ngoài nhóm yêu cầu xem, tạo, sửa hoặc xóa subtask của task nhóm
@@ -315,6 +320,22 @@ Thì: bị từ chối và dữ liệu không thay đổi
 - Nếu thành viên khác xóa trước khi xác nhận, SSE hoặc HTTP 404 khiến dòng biến mất và hiện thông báo như BR-GRP-21.
 
 ---
+
+### AC-022-7: Xem subtask nhóm
+
+Host hoặc Worker mở danh sách subtask của task trong nhóm; chỉ hiển thị subtask của task đó.
+
+### AC-022-8: Sửa tiêu đề subtask nhóm
+
+Host hoặc Worker lưu tiêu đề hợp lệ, tên mới được lưu và hiển thị.
+
+### AC-022-9: Đổi trạng thái subtask nhóm
+
+Host hoặc Worker đổi trạng thái subtask, trạng thái mới được lưu và danh sách cập nhật.
+
+### AC-022-10: Xóa subtask nhóm
+
+Host hoặc Worker xác nhận xóa subtask; mục đã xóa biến mất, các subtask khác không đổi.
 
 ## UC-023: Bình luận trên task nhóm
 
