@@ -308,7 +308,7 @@ test("[AC-027-6] Host sees pf-ai-fab and opens AiTaskSuggestionModal; Worker doe
   ).toHaveCount(0);
 });
 
-test("[AC-027-1][AC-027-5] Paste text generates an unsaved task preview; empty text is rejected", async ({
+test("[AC-027-1][AC-027-5][AC-027-21] Paste text generates an unsaved task preview; empty text is rejected", async ({
   page,
 }) => {
   // Given
@@ -410,7 +410,7 @@ test("[AC-027-2] Host uploads a DOCX from memory and sees the draft preview", as
   expect(state.fileRequests[0].postData).toContain("sample.docx");
 });
 
-test("[AC-027-3][OQ-AI-08][AC-027-24] Unsupported and over-limit files are rejected by current FE validation", async ({
+test("[AC-027-3] Unsupported and over-limit files are rejected by current FE validation", async ({
   page,
 }) => {
   // TODO: update if OQ-AI-08 / AC-027-24 changes
@@ -583,7 +583,7 @@ test("[AC-027-25][AC-027-26] Empty AI results and server errors keep the modal o
   expect(failedState.tasks).toHaveLength(0);
 });
 
-test("[AC-027-27][AC-027-29] Mocked daily quota error shows the FE quota message and keeps input", async ({
+test("[AC-027-29] Mocked daily quota error shows the FE quota message and keeps input", async ({
   page,
 }) => {
   // Given
@@ -620,7 +620,7 @@ test("[AC-027-27][AC-027-29] Mocked daily quota error shows the FE quota message
   expect(state.confirmRequests).toHaveLength(0);
 });
 
-test("[AC-027-17][AC-027-20] A confirm API error keeps the edited preview available for retry", async ({
+test("[UC-027] A confirm API error keeps the edited preview available for retry", async ({
   page,
 }) => {
   // Given

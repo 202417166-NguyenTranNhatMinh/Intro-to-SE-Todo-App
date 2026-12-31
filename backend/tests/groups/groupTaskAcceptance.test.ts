@@ -9,7 +9,7 @@ import { pool } from "../../src/config/db";
 import { env } from "../../src/config/env";
 
 test(
-  "Group Task: Backend Acceptance Criteria",
+  "[SUITE] Group Task: Backend Acceptance Criteria",
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
   async (t) => {
     const hostId = randomUUID();
@@ -181,7 +181,7 @@ test(
       // 5. GROUP TASK STATUS
 
       await t.test(
-        "AC-021-1: Worker completes an assigned task",
+        "[AC-021-1] Worker completes an assigned task",
         async () => {
           const route = `/${assignedToWorker}/status`;
 
@@ -214,7 +214,7 @@ test(
       );
 
       await t.test(
-        "AC-021-2: Worker changes status of another member's task",
+        "[AC-021-2] Worker changes status of another member's task",
         async () => {
           const response = await request(
             workerId,
@@ -244,7 +244,7 @@ test(
       );
 
       await t.test(
-        "AC-021-3: Host changes status of any group task",
+        "[AC-021-3] Host changes status of any group task",
         async () => {
           const response = await request(
             hostId,
@@ -262,7 +262,7 @@ test(
       );
 
       await t.test(
-        "AC-021-4: Worker changes status of unassigned task",
+        "[AC-021-4] Worker changes status of unassigned task",
         async () => {
           const response = await request(
             workerId,
@@ -289,7 +289,7 @@ test(
       );
 
       await t.test(
-        "AC-021-5: outsider cannot change task status",
+        "[AC-021-5] outsider cannot change task status",
         async () => {
           const before = await readStatus(assignedToHost);
 
@@ -313,7 +313,7 @@ test(
       const subtaskRoute = `/${unassigned}/subtasks`;
 
       await t.test(
-        "AC-022-1: Worker creates and updates subtask of unassigned task",
+        "[AC-022-1][AC-022-5] Worker creates and updates subtask of unassigned task",
         async () => {
           const created = await request(
             workerId,
@@ -370,7 +370,7 @@ test(
       );
 
       await t.test(
-        "AC-022-2: outsider cannot access or create subtasks",
+        "[AC-022-2] outsider cannot access or create subtasks",
         async () => {
           const before = await pool.query<{
             count: number;
@@ -419,7 +419,7 @@ test(
       );
 
       await t.test(
-        "AC-022-4: blank subtask titles are rejected without changes",
+        "[AC-022-4] blank subtask titles are rejected without changes",
         async () => {
           for (const title of ["", "   "]) {
             const response = await request(

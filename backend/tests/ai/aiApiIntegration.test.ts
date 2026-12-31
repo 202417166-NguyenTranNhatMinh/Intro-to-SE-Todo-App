@@ -37,7 +37,7 @@ const validDraft = {
 
 // 2. HTTP INTEGRATION TESTS
 
-test("AI API: authentication, permissions and draft generation", async (t) => {
+test("[SUITE] AI API: authentication, permissions and draft generation", async (t) => {
   const originalQuery = pool.query;
   const originalFetch = globalThis.fetch;
 
@@ -219,7 +219,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 6. UNAUTHENTICATED USER
 
-    await t.test("Reject unauthenticated requests", async () => {
+    await t.test("[AC-027-6] Reject unauthenticated requests", async () => {
       const before = aiCalls;
 
       const response = await sendRequest(
@@ -233,7 +233,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 7. INVALID SESSION
 
-    await t.test("Reject invalid session tokens", async () => {
+    await t.test("[AC-027-6] Reject invalid session tokens", async () => {
       const before = aiCalls;
 
       const response = await originalFetch(
@@ -256,7 +256,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 8. USER WITHOUT USERNAME
 
-    await t.test("Reject users without usernames", async () => {
+    await t.test("[AC-002-1] Reject users without usernames", async () => {
       const before = aiCalls;
 
       const response = await sendRequest(
@@ -270,7 +270,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 9. WORKER PERMISSIONS
 
-    await t.test("Reject Worker before calling LLM", async () => {
+    await t.test("[AC-027-6] Reject Worker before calling LLM", async () => {
       const before = aiCalls;
 
       const response = await sendRequest(
@@ -284,7 +284,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 10. OUTSIDER PERMISSIONS
 
-    await t.test("Reject outsider before calling LLM", async () => {
+    await t.test("[AC-027-6] Reject outsider before calling LLM", async () => {
       const before = aiCalls;
 
       const response = await sendRequest(
@@ -298,7 +298,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 11. INVALID GROUP ID
 
-    await t.test("Reject invalid group ID", async () => {
+    await t.test("[TECH] Reject invalid group ID", async () => {
       const before = aiCalls;
       const beforeLookups = roleLookups;
 
@@ -315,7 +315,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 12. INVALID TEXT
 
-    await t.test("Reject empty text without calling LLM", async () => {
+    await t.test("[AC-027-5] Reject empty text without calling LLM", async () => {
       const before = aiCalls;
 
       const response = await sendRequest(
@@ -329,7 +329,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 13. HOST DRAFT GENERATION
 
-    await t.test("Host can generate a valid AI draft", async () => {
+    await t.test("[AC-027-1][AC-027-8][AC-027-22] Host can generate a valid AI draft", async () => {
       const before = aiCalls;
 
       const response = await sendRequest(
@@ -411,7 +411,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 14. PROVIDER ERROR
 
-    await t.test("Handle LLM provider failure", async () => {
+    await t.test("[AC-027-26] Handle LLM provider failure", async () => {
       const before = aiCalls;
       mockedAiStatus = 503;
 
@@ -430,7 +430,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
 
     // 15. INVALID AI OUTPUT
 
-    await t.test("Reject invalid AI output structure", async () => {
+    await t.test("[AC-027-26] Reject invalid AI output structure", async () => {
       mockedAiOutput = {
         invalidField: true,
       };
@@ -447,7 +447,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
       }
     });
 
-    await t.test("Fourth Host request is throttled before the provider call", async () => {
+    await t.test("[AC-027-27] Fourth Host request is throttled before the provider call", async () => {
       const response = await sendRequest(hostId, { text: "Prepare the report" });
       assert.equal(response.status, 429);
       const seconds = Number(response.headers.get("Retry-After"));
@@ -458,7 +458,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
     const originalNow = Date.now;
     const afterRefill = originalNow() + 20001;
     Date.now = () => afterRefill;
-    await t.test("Daily group limit blocks LLM calls without consuming the restored token", async () => {
+    await t.test("[AC-027-29] Daily group limit blocks LLM calls without consuming the restored token", async () => {
       const before = aiCalls;
       dailyFull = true;
       try {
@@ -474,7 +474,7 @@ test("AI API: authentication, permissions and draft generation", async (t) => {
     });
     // 16. EMPTY DRAFT
 
-    await t.test("Return an empty draft when no tasks are found", async () => {
+    await t.test("[AC-027-25] Return an empty draft when no tasks are found", async () => {
       mockedAiOutput = {
         meetingDate: null,
         tasks: [],

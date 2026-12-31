@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { attachRuntimeGuards, getVietnamTodayIso, installPulseFlowApiMock } from "./helpers/mockApi";
 
 test.describe("Personal Tasks E2E (UC-006..UC-011)", () => {
-  test("UC-006..UC-011: CRUD, DeadlineFields clock, subtasks, reopen Completed, Importance toggle & View: Time persistence", async ({
+  test("[AC-006-1][AC-006-2][AC-006-4][AC-007-1][AC-008-1][AC-009-1][AC-010-4][AC-011-1][AC-011-2][AC-011-3] CRUD, DeadlineFields clock, subtasks, reopen Completed, Importance toggle & View: Time persistence", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page);
@@ -152,7 +152,7 @@ test.describe("Personal Tasks E2E (UC-006..UC-011)", () => {
     guards.assertClean();
   });
 
-  test("UC-010 & Tablet/Mobile: recovers from initial load Error via Retry, shows Empty state, and passes Tablet (768x1024) layout", async ({
+  test("[UC-010] recovers from initial load Error via Retry, shows Empty state, and passes Tablet (768x1024) layout", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [500] });
@@ -182,7 +182,7 @@ test.describe("Personal Tasks E2E (UC-006..UC-011)", () => {
     guards.assertClean();
   });
 
-  test("Mobile (390x844): detects pre-existing horizontal overflow defect in PersonalPage CSS", async ({
+  test("[TECH] Mobile (390x844): detects pre-existing horizontal overflow defect in PersonalPage CSS", async ({
     page,
   }, testInfo) => {
     test.fail(true, "Known pre-existing CSS horizontal overflow on PersonalPage at 390x844");

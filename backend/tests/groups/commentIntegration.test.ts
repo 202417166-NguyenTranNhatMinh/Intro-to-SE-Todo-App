@@ -9,7 +9,7 @@ import app from "../../src/app";
 import { pool } from "../../src/config/db";
 import { env } from "../../src/config/env";
 
-test("group comments, assigned tasks and AI confirmation with group and assignee SSE", {
+test("[SUITE] group comments, assigned tasks and AI confirmation with group and assignee SSE", {
   skip: process.env.RUN_DB_INTEGRATION !== "1",
 }, async () => {
   const schema = `test_comments_${crypto.randomBytes(8).toString("hex")}`;
@@ -43,7 +43,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
     )).rows[0].id;
     (pool as any).query = client.query.bind(client);
     (pool as any).connect = async () => ({ query: client.query.bind(client), release() {} });
-    server = await new Promise((resolve) => {
+    server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
       const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
     });
     const address = server.address();
@@ -65,6 +65,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
       SELECT $1, $2, 'Assigned ' || i, NULL, '2026-12-01 23:40+07'::timestamptz + i * interval '1 minute'
       FROM generate_series(0,20) i`, [group, worker]);
     const day = "?startDate=2026-12-01&endDate=2026-12-01";
+    // [AC-026-1][AC-026-2][AC-026-6] Assigned task list and date filter
     const firstDay = (await (await assigned(worker, day)).json()).data;
     assert.equal(firstDay.pagination.total, 20);
     assert.equal(firstDay.items[0].title, "Assigned 0");
@@ -72,6 +73,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
     assert.equal((await (await assigned(worker, "?page=2")).json()).data.items[0].title, "Assigned 20");
     assert.equal((await (await assigned(host, "")).json()).data.pagination.total, 0);
     assert.equal((await assigned(worker, "?startDate=2026-12-02&endDate=2026-12-01")).status, 400);
+    // [AC-020-21][AC-023-7] Group stream access
     assert.equal((await fetch(eventsUrl)).status, 401);
     assert.equal((await fetch(eventsUrl, { headers: { Cookie: cookie(outsider) } })).status, 404);
     const events = await fetch(eventsUrl, { headers: { Cookie: cookie(worker) }, signal: abort.signal });
@@ -88,6 +90,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
       }
       buffer = buffer.slice(buffer.indexOf(`event: ${name}\n`) + name.length + 7);
     }
+    // [AC-023-1][AC-023-2][AC-023-3][AC-023-5] Comment permissions, validation, and content
     assert.equal((await request()).status, 401);
     assert.equal((await request(outsider)).status, 404);
     assert.equal((await request(outsider, { content: "not allowed" })).status, 404);
@@ -101,6 +104,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
     assert.equal(created.data.content, "Hello");
     assert.equal((await request(worker, { content: "Hi" })).status, 201);
     await nextEvent("comment.created");
+    // [AC-020-21] Group status/subtask events
     const statusResponse = await fetch(`http://127.0.0.1:${address.port}/api/groups/${group}/tasks/${task}/status`, {
       method: "PATCH", headers: { Cookie: cookie(worker), "Content-Type": "application/json" }, body: JSON.stringify({ status: "DONE" }),
     });
@@ -126,6 +130,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
         }
       };
     }
+    // [AC-026-7][AC-026-8] Assigned-task stream and subtask changes
     const workerEvent = await listen(worker);
     const hostEvent = await listen(host);
     const patch = (body: object) => fetch(url.replace(/\/comments$/, ""), {
@@ -161,6 +166,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
       body: JSON.stringify({ tasks }), signal: abort.signal,
     });
     const edited = [{ title: "Edited draft", assigneeId: worker, subtasks: [{ title: "Edited child" }] }];
+    // [AC-027-19][AC-027-28][AC-027-15][AC-027-16] AI confirmation
     assert.equal((await confirmAi(worker, edited)).status, 403);
     assert.equal((await confirmAi(host, [])).status, 400);
     const saved = await confirmAi(host, edited);
@@ -170,6 +176,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
     const persisted = await client.query("SELECT t.title, s.title AS child FROM tasks t JOIN subtasks s ON s.task_id=t.id WHERE t.id=$1 AND t.assignee_id=$2", [createdId, worker]);
     assert.deepEqual(persisted.rows, [{ title: "Edited draft", child: "Edited child" }]);
     abort.abort();
+    // [AC-023-4] Comment ordering
     const listed = await request(worker);
     assert.equal(listed.status, 200);
     const body = (await listed.json()) as any;
@@ -195,7 +202,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
 import { Response } from "express";
 import { publishGroupEvent, subscribeToGroup } from "../../src/services/groups/groupEventService";
 
-test("group events only reach subscribers of the correct group", () => {
+test("[AC-020-21][AC-023-7] group events only reach subscribers of the correct group", () => {
   const received: string[] = [];
   const other: string[] = [];
   const response = (messages: string[]) => ({ destroyed: false, writableEnded: false, write: (value: string) => messages.push(value) }) as unknown as Response;

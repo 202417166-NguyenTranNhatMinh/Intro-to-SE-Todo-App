@@ -38,7 +38,7 @@ function makeBlock(overrides: Partial<TimeBlockItem> & Pick<TimeBlockItem, "id" 
 }
 
 describe("calendar date, formatting & time-block layout utilities (Unit)", () => {
-  it("shifts days and months safely including leap-year/month-end clamping", () => {
+  it("[TECH] shifts days and months safely including leap-year/month-end clamping", () => {
     expect(addDays("2026-12-30", 2)).toBe("2027-01-01");
     expect(addDays("2026-01-01", -1)).toBe("2025-12-31");
     expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
@@ -46,7 +46,7 @@ describe("calendar date, formatting & time-block layout utilities (Unit)", () =>
     expect(addMonths("2026-03-31", -1)).toBe("2026-02-28");
   });
 
-  it("computes Monday-anchored 7-day weeks and 42-cell month grids", () => {
+  it("[TECH] computes Monday-anchored 7-day weeks and 42-cell month grids", () => {
     // 2026-12-30 is Wednesday; week is Mon Dec 28 -> Sun Jan 3
     expect(getWeekStartMonday("2026-12-30")).toBe("2026-12-28");
     // Sunday maps back 6 days to Monday Dec 28
@@ -64,7 +64,7 @@ describe("calendar date, formatting & time-block layout utilities (Unit)", () =>
     expect(cells[0].date).toBe("2026-11-29");
   });
 
-  it("formats 12-hour times, compact ranges, durations, and range headings", () => {
+  it("[TECH] formats 12-hour times, compact ranges, durations, and range headings", () => {
     expect(parseTimeToMinutes("09:45")).toBe(585);
     expect(parseTimeToMinutes("invalid")).toBe(0);
     expect(minutesToHHmm(585)).toBe("09:45");
@@ -90,7 +90,7 @@ describe("calendar date, formatting & time-block layout utilities (Unit)", () =>
     expect(formatRangeHeading("week", "2026-12-30", "2026-12-30")).toMatch(/^This Week \(/);
   });
 
-  it("assigns side-by-side columns for overlapping blocks and finds free slots", () => {
+  it("[TECH] assigns side-by-side columns for overlapping blocks and finds free slots", () => {
     const blocks: TimeBlockItem[] = [
       makeBlock({ id: "a", startTime: "08:00", endTime: "09:30" }),
       makeBlock({ id: "b", startTime: "09:00", endTime: "10:00" }),

@@ -8,7 +8,7 @@ import app from "../../src/app";
 import { pool } from "../../src/config/db";
 import { env } from "../../src/config/env";
 
-test("AC-001-5: seven-day session expiry (HTTP integration)", async (t) => {
+test("[SUITE] seven-day session expiry (HTTP integration)", async (t) => {
   const originalQuery = pool.query;
   const userId = randomUUID();
   const now = Math.floor(Date.now() / 1000);
@@ -75,7 +75,7 @@ test("AC-001-5: seven-day session expiry (HTTP integration)", async (t) => {
     const url = `http://127.0.0.1:${address.port}/api/auth/me`;
 
     await t.test(
-      "AC-001-5: expired token is rejected without database access",
+      "[AC-001-5] expired token is rejected without database access",
       async () => {
         const token = createToken(sevenDays + 60);
         const before = dbReads;
@@ -92,7 +92,7 @@ test("AC-001-5: seven-day session expiry (HTTP integration)", async (t) => {
     );
 
     await t.test(
-      "AC-001-5: token within seven days remains valid",
+      "[AC-001-5] token within seven days remains valid",
       async () => {
         const token = createToken(sevenDays - 60);
         const before = dbReads;
@@ -119,7 +119,7 @@ test("AC-001-5: seven-day session expiry (HTTP integration)", async (t) => {
     );
 
     await t.test(
-      "AC-001-5: modified session token is rejected",
+      "[AC-001-5] modified session token is rejected",
       async () => {
         const token = createToken(60);
         const modified =

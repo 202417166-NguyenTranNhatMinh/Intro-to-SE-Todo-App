@@ -74,7 +74,7 @@ async function withMockedLlm(
 
 // 2. VALID DRAFT AND RELATIVE DEADLINE
 
-test("AI Draft: generate valid tasks with relative deadlines", async () => {
+test("[AC-027-1][AC-027-8] AI Draft: generate valid tasks with relative deadlines", async () => {
   const llmOutput = {
     meetingDate: "2026-12-01",
     tasks: [
@@ -116,7 +116,7 @@ test("AI Draft: generate valid tasks with relative deadlines", async () => {
 
 // 3. EXPLICIT DEADLINE
 
-test("AI Draft: preserve explicit date and time", async () => {
+test("[AC-027-11] AI Draft: preserve explicit date and time", async () => {
   await withMockedLlm(
     async () =>
       createCompletion({
@@ -144,7 +144,7 @@ test("AI Draft: preserve explicit date and time", async () => {
 
 // 4. MISSING MEETING DATE
 
-test("AI Draft: unresolved relative deadline becomes null", async () => {
+test("[AC-027-9] AI Draft: unresolved relative deadline becomes null", async () => {
   await withMockedLlm(
     async () =>
       createCompletion({
@@ -169,7 +169,7 @@ test("AI Draft: unresolved relative deadline becomes null", async () => {
 
 // 5. INVALID TASKS AND SUBTASKS
 
-test("AI Draft: discard invalid items and retain valid items", async () => {
+test("[AC-027-23] AI Draft: discard invalid items and retain valid items", async () => {
   await withMockedLlm(
     async () =>
       createCompletion({
@@ -216,7 +216,7 @@ test("AI Draft: discard invalid items and retain valid items", async () => {
 
 // 6. UNKNOWN AND FORBIDDEN FIELDS
 
-test("AI Draft: remove assignees, importance and unknown fields", async () => {
+test("[AC-027-7][AC-027-23] AI Draft: remove assignees, importance and unknown fields", async () => {
   await withMockedLlm(
     async () =>
       createCompletion({
@@ -264,7 +264,7 @@ test("AI Draft: remove assignees, importance and unknown fields", async () => {
 
 // 7. EMPTY TASK LIST
 
-test("AI Draft: allow empty task draft", async () => {
+test("[AC-027-25] AI Draft: allow empty task draft", async () => {
   await withMockedLlm(
     async () =>
       createCompletion({
@@ -285,7 +285,7 @@ test("AI Draft: allow empty task draft", async () => {
 
 // 8. PRIVACY AND SINGLE LLM CALL
 
-test("AI Draft: redact private information and call LLM once", async () => {
+test("[AC-027-22] AI Draft: redact private information and call LLM once", async () => {
   let callCount = 0;
 
   await withMockedLlm(
@@ -365,7 +365,7 @@ test("AI Draft: redact private information and call LLM once", async () => {
 
 // 9. INVALID LLM JSON
 
-test("AI Draft: reject invalid JSON from LLM", async () => {
+test("[AC-027-26] AI Draft: reject invalid JSON from LLM", async () => {
   await withMockedLlm(
     async () =>
       Response.json({
@@ -389,7 +389,7 @@ test("AI Draft: reject invalid JSON from LLM", async () => {
 
 // 10. INVALID LLM STRUCTURE
 
-test("AI Draft: reject invalid task draft structure", async () => {
+test("[AC-027-26] AI Draft: reject invalid task draft structure", async () => {
   await withMockedLlm(
     async () =>
       createCompletion({
@@ -407,7 +407,7 @@ test("AI Draft: reject invalid task draft structure", async () => {
 
 // 11. PROVIDER ERROR
 
-test("AI Draft: propagate provider errors safely", async () => {
+test("[AC-027-26] AI Draft: propagate provider errors safely", async () => {
   await withMockedLlm(
     async () =>
       Response.json(
@@ -425,7 +425,7 @@ test("AI Draft: propagate provider errors safely", async () => {
 
 // 12. INVALID SOURCE INPUT
 
-test("AI Draft: reject empty input without calling LLM", async () => {
+test("[AC-027-5] AI Draft: reject empty input without calling LLM", async () => {
   let callCount = 0;
 
   await withMockedLlm(

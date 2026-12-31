@@ -11,7 +11,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-001: Đăng nhập bằng Google
-**Liên quan:** US-01 · BR-AUTH-01 đến BR-AUTH-03
+**Liên quan:** US-01 · [BR-AUTH-01](business-rules.md#br-auth-01), [BR-AUTH-02](business-rules.md#br-auth-02), [BR-AUTH-03](business-rules.md#br-auth-03), [BR-AUTH-05](business-rules.md#br-auth-05), [BR-AUTH-09](business-rules.md#br-auth-09)
 
 **Tác nhân:** Người dùng
 **Điểm bắt đầu:** Chọn Get Started → Welcome back → Continue with Google
@@ -39,7 +39,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-002: Chọn username lần đầu
 
-**Liên quan:** US-02 · BR-AUTH-05, BR-AUTH-06
+**Liên quan:** US-02 · [BR-AUTH-02](business-rules.md#br-auth-02), [BR-AUTH-05](business-rules.md#br-auth-05), [BR-AUTH-06](business-rules.md#br-auth-06)
 **Tác nhân:** Người dùng đã đăng nhập nhưng chưa có username.
 
 **Luồng chính**
@@ -63,7 +63,7 @@ Người dùng mở Profile để xem tên hiển thị, email, ảnh đại di�
 
 ## UC-004: Đổi username
 
-**Liên quan:** US-04 · BR-AUTH-05, BR-AUTH-06
+**Liên quan:** US-04 · [BR-AUTH-05](business-rules.md#br-auth-05), [BR-AUTH-06](business-rules.md#br-auth-06)
 **Tác nhân:** Người dùng đã đăng nhập và đã chọn username.
 **Điểm bắt đầu:** Người dùng chọn đổi username trong Profile.
 
@@ -84,7 +84,7 @@ Username dùng để hiển thị và tìm thành viên; việc đổi username 
 
 ## UC-005: Đăng xuất
 
-**Liên quan:** US-05 · BR-AUTH-04
+**Liên quan:** US-05 · [BR-AUTH-04](business-rules.md#br-auth-04)
 **Tác nhân:** Người dùng đã đăng nhập.
 
 **Luồng chính**
@@ -92,13 +92,13 @@ Người dùng bấm "Đăng xuất"; hệ thống xóa cookie phiên trên thi�
 
 ## UC-028: Đăng ký và đăng nhập bằng mật khẩu
 
-**Liên quan:** US-37 · BR-AUTH-01, BR-AUTH-02, BR-AUTH-05, BR-AUTH-09
+**Liên quan:** US-37 · [BR-AUTH-01](business-rules.md#br-auth-01), [BR-AUTH-02](business-rules.md#br-auth-02), [BR-AUTH-05](business-rules.md#br-auth-05), [BR-AUTH-08](business-rules.md#br-auth-08), [BR-AUTH-09](business-rules.md#br-auth-09), [BR-AUTH-10](business-rules.md#br-auth-10)
 
 **Luồng chính:** Get Started mở Welcome back. Người dùng chọn Create an account, nhập tên, email, mật khẩu và xác nhận trên form. Sau khi gửi form, hệ thống lưu đăng ký chờ và gửi link qua email; màn hình Check your email hướng dẫn xác minh. Người dùng mở link, hệ thống xác minh token còn hạn và tạo tài khoản, sau đó hiển thị Email verified. Người dùng chọn Continue to login, đăng nhập rồi chọn username nếu thiếu. Link hết hạn hoặc không hợp lệ dẫn đến đăng ký lại (không gửi lại link). Đăng nhập đúng mật khẩu khi đăng ký còn chờ xác minh bị từ chối; sau khi đăng nhập thành công, tài khoản chưa có username chuyển đến UC-002. Các yêu cầu xác thực chịu giới hạn BR-AUTH-10. Email đã có tài khoản hoặc đăng ký chờ còn hạn bị từ chối. Google callback gặp email của tài khoản mật khẩu sẽ quay về Welcome back và hướng dẫn đăng nhập bằng mật khẩu.
 
 ## UC-029: Khôi phục mật khẩu
 
-**Liên quan:** US-38 · BR-AUTH-08, BR-AUTH-07, BR-AUTH-04
+**Liên quan:** US-38 · [BR-AUTH-01](business-rules.md#br-auth-01), [BR-AUTH-07](business-rules.md#br-auth-07), [BR-AUTH-08](business-rules.md#br-auth-08), [BR-AUTH-10](business-rules.md#br-auth-10)
 
 1. Người dùng chọn Forgot password và nhập email. Hệ thống xác nhận tiếp nhận trước khi tra cứu tài khoản và xử lý gửi thư ở nền. Chỉ tài khoản mật khẩu nhận email có nút Reset password.
 2. Nút mở /reset-password?token=... với hai trường mật khẩu mới và xác nhận. Cancel quay về /login, giữ nguyên mật khẩu.

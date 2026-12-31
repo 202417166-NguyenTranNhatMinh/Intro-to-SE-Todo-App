@@ -437,7 +437,7 @@ test("[AC-031-1][AC-031-2][AC-031-3] HelpDocsPage renders guides and topic/searc
   await expect(usernameFaq).toHaveAttribute("aria-expanded", "true");
 });
 
-test("[FE-SMOKE] NotFoundPage shows 404 content and its Open Workspace link navigates to the app", async ({
+test("[TECH] NotFoundPage shows 404 content and its Open Workspace link navigates to the app", async ({
   page,
 }) => {
   // Given

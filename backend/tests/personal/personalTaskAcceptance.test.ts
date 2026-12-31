@@ -22,7 +22,7 @@ type Task = {
   }>;
 };
 
-test("Personal Task: Backend Acceptance Criteria", { skip: process.env.RUN_DB_INTEGRATION !== "1" }, async (t) => {
+test("[SUITE] Personal Task: Backend Acceptance Criteria", { skip: process.env.RUN_DB_INTEGRATION !== "1" }, async (t) => {
   const userA = randomUUID();
   const userB = randomUUID();
   const suffix = randomUUID().replace(/-/g, "");
@@ -162,7 +162,7 @@ test("Personal Task: Backend Acceptance Criteria", { skip: process.env.RUN_DB_IN
     // 4. PAST DEADLINE
 
     await t.test(
-      "AC-006-3: past deadline creates an overdue task",
+      "[AC-006-3] past deadline creates an overdue task",
       async () => {
         const task = await createTask(userA, {
           title: "Past deadline task",
@@ -193,7 +193,7 @@ test("Personal Task: Backend Acceptance Criteria", { skip: process.env.RUN_DB_IN
     // 5. IMPORTANCE
 
     await t.test(
-      "AC-007-1: owner can change task importance",
+      "[AC-007-1] owner can change task importance",
       async () => {
         const task = await createTask(userA, {
           title: "Importance task",
@@ -226,7 +226,7 @@ test("Personal Task: Backend Acceptance Criteria", { skip: process.env.RUN_DB_IN
     // 6. OWNERSHIP
 
     await t.test(
-      "AC-007-2 / AC-008-2: another user cannot modify or delete a task",
+      "[AC-007-2][AC-008-2] another user cannot modify or delete a task",
       async () => {
         const task = await createTask(userB, {
           title: "Private task",
@@ -276,7 +276,7 @@ test("Personal Task: Backend Acceptance Criteria", { skip: process.env.RUN_DB_IN
     // 7. SUBTASK OWNERSHIP AND CASCADE DELETE
 
     await t.test(
-      "AC-008-1 / AC-009-1: deleting parent removes its two subtasks",
+      "[AC-008-1][AC-009-1] deleting parent removes its two subtasks",
       async () => {
         const task = await createTask(userA, {
           title: "Parent task",
@@ -340,7 +340,7 @@ test("Personal Task: Backend Acceptance Criteria", { skip: process.env.RUN_DB_IN
     // 8. STATUS AND OVERDUE
 
     await t.test(
-      "AC-011-1/2/3: Done clears overdue and reopening restores overdue",
+      "[AC-011-1][AC-011-2][AC-011-3][AC-011-4] Done clears overdue and reopening restores overdue",
       async () => {
         const task = await createTask(userA, {
           title: "Reopen overdue task",
@@ -384,7 +384,7 @@ test("Personal Task: Backend Acceptance Criteria", { skip: process.env.RUN_DB_IN
     // 9. TIME SORTING
 
     await t.test(
-      "AC-010-1/6: sort by deadline, creation time and null last",
+      "[AC-010-1][AC-010-6] sort by deadline, creation time and null last",
       async () => {
         const b = await createTask(userA, {
           title: "Sort B",

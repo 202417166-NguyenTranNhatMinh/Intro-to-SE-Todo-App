@@ -10,7 +10,7 @@ import { env } from "../../src/config/env";
 import app from "../../src/app";
 
 test(
-  "personal task CRUD, isolation, subtasks, deadline and preference in PostgreSQL",
+  "[SUITE] personal task CRUD, isolation, subtasks, deadline and preference in PostgreSQL",
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
   async () => {
     const schema = `test_personal_${crypto.randomBytes(8).toString("hex")}`;
@@ -97,7 +97,7 @@ test(
             return typeof value === "function" ? value.bind(target) : value;
           },
         });
-      server = await new Promise((resolve) => {
+      server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
         const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
       });
       const address = server?.address();
@@ -118,12 +118,14 @@ test(
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         });
       const [a, b] = users.rows.map((row) => row.id);
+      // [AC-002-1] Username guard
       assert.equal((await fetch(`${base}/api/users/me/username/change`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: "new_name" }),
       })).status, 401);
       assert.equal((await call("/api/tasks", a)).status, 403);
       assert.equal((await call("/api/users/me/username/change", b, "PATCH", { username: "new_bob" })).status, 403);
+      // [AC-002-2][AC-002-3] Username availability and selection
       const available = await call(
         "/api/users/username-availability?username=Alice",
         a,
@@ -163,6 +165,7 @@ test(
           .status,
         200,
       );
+      // [AC-004-1][AC-004-2][AC-003-1] Username change and profile
       assert.equal((await call("/api/users/me/username/change", a, "PATCH", { username: " ALICE " })).status, 409);
       assert.equal((await call("/api/users/me/username/change", a, "PATCH", { username: "BOB" })).status, 409);
       assert.equal((await call("/api/users/me/username/change", a, "PATCH", { username: "x" })).status, 400);
@@ -171,6 +174,7 @@ test(
       assert.equal(((await changed.json()) as any).data.user.username, "alice_new");
       assert.equal(((await (await call("/api/auth/me", a)).json()) as any).data.user.username, "alice_new");
       assert.equal(((await (await call("/api/users/username-availability?username=alice", b)).json()) as any).data.available, true);
+      // [AC-006-1][AC-006-4][AC-009-1] Create task with subtask
       const create = await call("/api/tasks", a, "POST", {
         title: "Report",
         importance: "IMPORTANT",
@@ -183,10 +187,12 @@ test(
       assert.equal(created.importance, "IMPORTANT");
       assert.equal(created.deadline, "2026-12-05T07:30:00.000Z");
       assert.equal(created.subtasks.length, 1);
+      // [AC-007-2] Other-user update denied
       const forbidden = await call(`/api/tasks/${created.id}`, b, "PATCH", {
         status: "DONE",
       });
       assert.equal(forbidden.status, 404);
+      // [AC-009-1][AC-011-4] Update personal task and subtask
       const patch = await call(`/api/tasks/${created.id}`, a, "PATCH", {
         status: "DONE",
         subtasks: [
@@ -197,12 +203,14 @@ test(
       const updated = ((await patch.json()) as any).data;
       assert.equal(updated.subtasks[0].status, "DONE");
       assert.equal(updated.isOverdue, false);
+      // [AC-010-4] Persist personal view
       const view = await call("/api/tasks/personal-view", a, "PATCH", {
         personalView: "TIME",
       });
       assert.equal(view.status, 200);
       const me = await call("/api/auth/me", a);
       assert.equal(((await me.json()) as any).data.user.personalView, "TIME");
+      // [AC-008-1] Delete parent and cascade to subtasks
       assert.equal(
         (await call(`/api/tasks/${created.id}`, a, "DELETE")).status,
         204,

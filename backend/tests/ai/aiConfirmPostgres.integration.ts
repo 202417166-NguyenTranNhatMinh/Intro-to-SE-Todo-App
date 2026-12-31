@@ -151,7 +151,7 @@ async function cleanupFixtures(): Promise<void> {
 
 // 3. REAL POSTGRESQL TEST
 
-test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEGRATION !== "1" }, async (t) => {
+test("[SUITE] AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEGRATION !== "1" }, async (t) => {
   try {
     const database = await pool.query<{ name: string }>(
       "SELECT current_database() AS name",
@@ -173,7 +173,7 @@ test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEG
       // 4. SUCCESSFUL TRANSACTION
 
       await t.test(
-        "AC-027-15 AC-027-16: save three tasks, three subtasks and edited titles",
+        "[AC-027-15][AC-027-16] save three tasks, three subtasks and edited titles",
         async () => {
           const result = await confirmAiDraftForUser(
             hostId,
@@ -282,7 +282,7 @@ test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEG
       // 5. AUTHORIZATION
 
       await t.test(
-        "AC-027-19: Worker cannot confirm or create tasks",
+        "[AC-027-19] Worker cannot confirm or create tasks",
         async () => {
           const tasksBefore = await countGroupTasks();
           const subtasksBefore = await countGroupSubtasks();
@@ -307,7 +307,7 @@ test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEG
       );
 
       await t.test(
-        "AC-027-19: outsider cannot confirm or create tasks",
+        "[AC-027-19] outsider cannot confirm or create tasks",
         async () => {
           const tasksBefore = await countGroupTasks();
           const subtasksBefore = await countGroupSubtasks();
@@ -334,7 +334,7 @@ test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEG
       // 6. VALIDATION
 
       await t.test(
-        "AC-027-18: reject non-member assignee",
+        "[AC-027-18] reject non-member assignee",
         async () => {
           const tasksBefore = await countGroupTasks();
           const subtasksBefore = await countGroupSubtasks();
@@ -366,7 +366,7 @@ test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEG
       );
 
       await t.test(
-        "AC-027-17: reject invalid task title",
+        "[AC-027-17] reject invalid task title",
         async () => {
           const tasksBefore = await countGroupTasks();
           const subtasksBefore = await countGroupSubtasks();
@@ -398,7 +398,7 @@ test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEG
       );
 
       await t.test(
-        "AC-027-17: mixed valid and invalid tasks create nothing",
+        "[AC-027-17] mixed valid and invalid tasks create nothing",
         async () => {
           const tasksBefore = await countGroupTasks();
           const subtasksBefore = await countGroupSubtasks();
@@ -432,7 +432,7 @@ test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEG
       );
 
       await t.test(
-        "AC-027-28: empty confirm draft creates nothing",
+        "[AC-027-28] empty confirm draft creates nothing",
         async () => {
           const tasksBefore = await countGroupTasks();
           const subtasksBefore = await countGroupSubtasks();
@@ -459,7 +459,7 @@ test("AI Confirm: real PostgreSQL transaction", { skip: process.env.RUN_DB_INTEG
       // 7. REAL TRANSACTION ROLLBACK
 
       await t.test(
-        "AC-027-20: fourth task INSERT failure rolls back all five tasks",
+        "[AC-027-20] fourth task INSERT failure rolls back all five tasks",
         async () => {
           const tasksBefore = await countGroupTasks();
           const subtasksBefore = await countGroupSubtasks();

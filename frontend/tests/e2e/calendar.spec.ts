@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { attachRuntimeGuards, getVietnamTodayIso, installPulseFlowApiMock } from "./helpers/mockApi";
 
 test.describe("Personal Calendar E2E (UC-012, AC-012-1..6, AC-012-3-G)", () => {
-  test("UC-012: excludes undated items, navigates controls & MiniMonth, inspects details & syncs My Tasks -> Calendar", async ({
+  test("[AC-012-1][AC-012-2][AC-012-3][AC-012-5] excludes undated items, navigates controls & MiniMonth, inspects details & syncs My Tasks -> Calendar", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page);
@@ -146,7 +146,7 @@ test.describe("Personal Calendar E2E (UC-012, AC-012-1..6, AC-012-3-G)", () => {
     guards.assertClean();
   });
 
-  test("AC-012-4: opens CalendarDayTasks via View all in Week & Month views and navigates into Task details", async ({
+  test("[AC-012-4] opens CalendarDayTasks via View all in Week & Month views and navigates into Task details", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page);
@@ -203,7 +203,7 @@ test.describe("Personal Calendar E2E (UC-012, AC-012-1..6, AC-012-3-G)", () => {
     guards.assertClean();
   });
 
-  test("Responsive Mobile (390x844): CalendarPage loads cleanly without runtime errors or horizontal overflow", async ({
+  test("[TECH] Responsive Mobile (390x844): CalendarPage loads cleanly without runtime errors or horizontal overflow", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page);

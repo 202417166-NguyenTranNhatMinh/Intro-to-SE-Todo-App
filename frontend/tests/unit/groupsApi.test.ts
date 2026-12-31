@@ -19,7 +19,7 @@ const SUBTASK_ID = "88888888-8888-4888-8888-888888888888";
 
 const { requests, jsonResponse, stubFetch, parsedBody } = createFetchMock();
 
-test("[AC-020-3][AC-020-5][AC-020-9][Unit] group-task filters and pagination build the expected query", async () => {
+test("[AC-020-3][AC-020-5][AC-020-9] group-task filters and pagination build the expected query", async () => {
   // Given
   stubFetch(() =>
     jsonResponse({
@@ -52,7 +52,7 @@ test("[AC-020-3][AC-020-5][AC-020-9][Unit] group-task filters and pagination bui
   expect(result.pagination).toEqual({ page: 3, limit: 20, total: 48 });
 });
 
-test("[AC-020-3][Unit] all-filters query omits optional status and assignee parameters", async () => {
+test("[AC-020-3] all-filters query omits optional status and assignee parameters", async () => {
   // Given
   stubFetch(() =>
     jsonResponse({ items: [], pagination: { page: 1, limit: 20, total: 0 } }),
@@ -70,7 +70,7 @@ test("[AC-020-3][Unit] all-filters query omits optional status and assignee para
 });
 
 for (const status of [400, 401, 403, 404, 409, 429, 500]) {
-  test(`[FE-SMOKE][Unit] group API preserves HTTP ${status} and server error message`, async () => {
+  test(`[TECH] group API preserves HTTP ${status} and server error message`, async () => {
     // Given
     stubFetch(() =>
       jsonResponse(null, status, `mock ${status} response`),
@@ -95,7 +95,7 @@ for (const status of [400, 401, 403, 404, 409, 429, 500]) {
   });
 }
 
-test("[AC-017-1][Unit] task creation sends the JSON contract and includes session credentials", async () => {
+test("[AC-017-1] task creation sends the JSON contract and includes session credentials", async () => {
   // Given
   const createdTask = { id: TASK_ID, title: "Contract task" };
   stubFetch(() => jsonResponse(createdTask, 201));
@@ -123,7 +123,7 @@ test("[AC-017-1][Unit] task creation sends the JSON contract and includes sessio
   });
 });
 
-test("[AC-022-1][Unit] subtask deletion accepts a 204 response without parsing JSON", async () => {
+test("[AC-022-1] subtask deletion accepts a 204 response without parsing JSON", async () => {
   // Given
   stubFetch(() => jsonResponse(null, 204));
 
@@ -138,7 +138,7 @@ test("[AC-022-1][Unit] subtask deletion accepts a 204 response without parsing J
   });
 });
 
-test("[AC-027-1][Unit] AI text drafting sends the text JSON to the encoded group endpoint", async () => {
+test("[AC-027-1] AI text drafting sends the text JSON to the encoded group endpoint", async () => {
   // Given
   const groupId = "group/id with spaces";
   const draft = { tasks: [{ title: "Draft", description: null, deadline: null, subtasks: [] }] };
@@ -156,7 +156,7 @@ test("[AC-027-1][Unit] AI text drafting sends the text JSON to the encoded group
   expect(result).toEqual(draft);
 });
 
-test("[AC-027-2][Unit] AI file drafting uses multipart FormData without forcing a JSON content type", async () => {
+test("[AC-027-2] AI file drafting uses multipart FormData without forcing a JSON content type", async () => {
   // Given
   const file = new File(["PDF bytes"], "sample.pdf", {
     type: "application/pdf",
@@ -179,7 +179,7 @@ test("[AC-027-2][Unit] AI file drafting uses multipart FormData without forcing 
   expect(result).toEqual({ tasks: [] });
 });
 
-test("[AC-027-14][AC-027-15][Unit] AI confirmation sends the final tasks payload", async () => {
+test("[AC-027-14][AC-027-15] AI confirmation sends the final tasks payload", async () => {
   // Given
   stubFetch(() => jsonResponse({ createdCount: 1 }));
   const tasks = [
@@ -201,7 +201,7 @@ test("[AC-027-14][AC-027-15][Unit] AI confirmation sends the final tasks payload
   expect(parsedBody(requests[0])).toEqual({ tasks });
 });
 
-test("[AC-027-27][AC-027-29][Unit] AI draft quota errors expose retry seconds and daily classification", async () => {
+test("[AC-027-27][AC-027-29] AI draft quota errors expose retry seconds and daily classification", async () => {
   // Given
   stubFetch(() =>
     jsonResponse(null, 429, "Daily request limit", {
@@ -228,7 +228,7 @@ test("[AC-027-27][AC-027-29][Unit] AI draft quota errors expose retry seconds an
   expect(thrown.daily).toBe(true);
 });
 
-test("[AC-015-1][Unit] invitation creation uses the encoded group endpoint and username JSON", async () => {
+test("[AC-015-1] invitation creation uses the encoded group endpoint and username JSON", async () => {
   // Given
   stubFetch(() =>
     jsonResponse({

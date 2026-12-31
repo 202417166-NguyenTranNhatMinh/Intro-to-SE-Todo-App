@@ -19,7 +19,7 @@ async function withServer(run: (base: string) => Promise<void>) {
   }
 }
 
-test("API errors and no-content logout follow the response contract", async () => {
+test("[TECH] API errors and no-content logout follow the response contract", async () => {
   await withServer(async (base) => {
     const unauthorized = await fetch(`${base}/api/tasks`);
     assert.equal(unauthorized.status, 401);

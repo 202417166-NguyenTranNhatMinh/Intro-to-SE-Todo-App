@@ -29,7 +29,7 @@ describe("personal task utilities & API mapper (Unit)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("evaluates overdue timing using UTC+7 deadline and excludes completed or undated tasks", () => {
+  it("[BR-TASK-07] evaluates overdue timing using UTC+7 deadline and excludes completed or undated tasks", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-30T08:00:00Z")); // 15:00+07:00
 
@@ -54,7 +54,7 @@ describe("personal task utilities & API mapper (Unit)", () => {
     });
   });
 
-  it("converts task statuses and maps backend UTC deadlines into Asia/Ho_Chi_Minh fields", () => {
+  it("[BR-TASK-01] converts task statuses and maps backend UTC deadlines into Asia/Ho_Chi_Minh fields", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-30T10:00:00Z")); // 17:00+07:00
 
@@ -95,7 +95,7 @@ describe("personal task utilities & API mapper (Unit)", () => {
     ]);
   });
 
-  it("serializes +07:00 deadlines, strips temporary subtask IDs, and sends view preference", async () => {
+  it("[AC-010-4][AC-006-1] serializes +07:00 deadlines, strips temporary subtask IDs, and sends view preference", async () => {
     const existingUuid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
     const backendTask = {
       id: "task-new",
@@ -158,7 +158,7 @@ describe("personal task utilities & API mapper (Unit)", () => {
     });
   });
 
-  it("AC-010-5 & BR-TASK-13: useTaskDeadlineClock marks tasks overdue on deadline timer and tab focus", () => {
+  it("[AC-010-5] useTaskDeadlineClock marks tasks overdue on deadline timer and tab focus", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-30T07:29:55Z")); // 14:29:55+07:00
 
@@ -207,7 +207,7 @@ describe("personal task utilities & API mapper (Unit)", () => {
   });
 });
 
-it("[AC-021-3][Unit] task status mapping covers all frontend statuses", () => {
+it("[BR-TASK-01] task status mapping covers all frontend statuses", () => {
   // Given
   const mappings = [
     ["todo", "TODO"],
@@ -222,7 +222,7 @@ it("[AC-021-3][Unit] task status mapping covers all frontend statuses", () => {
   expect(results).toEqual(mappings.map(([, status]) => status));
 });
 
-it("[BR-TASK-07][AC-020-8][Unit] deadline helper distinguishes overdue, completed, and missing deadlines", () => {
+it("[BR-TASK-07] deadline helper distinguishes overdue, completed, and missing deadlines", () => {
   // Given
   const pastDate = "2000-01-01";
 

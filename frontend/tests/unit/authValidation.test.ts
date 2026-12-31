@@ -41,7 +41,7 @@ describe("auth validation & helpers (Unit)", () => {
     vi.restoreAllMocks();
   });
 
-  it("validates email addresses across empty, malformed, oversized, and valid inputs", () => {
+  it("[TECH] validates email addresses across empty, malformed, oversized, and valid inputs", () => {
     expect(validateEmail("")).toBe("Enter your email address.");
     expect(validateEmail("   ")).toBe("Enter your email address.");
     expect(validateEmail("not-an-email")).toBe("Enter a valid email address.");
@@ -50,7 +50,7 @@ describe("auth validation & helpers (Unit)", () => {
     expect(validateEmail("  user.name@example.com ")).toBeUndefined();
   });
 
-  it("validates password length bounds for sign-in", () => {
+  it("[TECH] validates password length bounds for sign-in", () => {
     expect(validatePassword("12345")).toBe(`Use at least ${PASSWORD_MIN_LENGTH} characters.`);
     expect(validatePassword("a".repeat(PASSWORD_MAX_LENGTH + 1))).toBe(
       `Use no more than ${PASSWORD_MAX_LENGTH} characters.`,
@@ -58,7 +58,7 @@ describe("auth validation & helpers (Unit)", () => {
     expect(validatePassword("123456")).toBeUndefined();
   });
 
-  it("AC-028-3 & BR-AUTH-01: enforces uppercase letter and special character rules for new passwords", () => {
+  it("[AC-028-3] enforces uppercase letter and special character rules for new passwords", () => {
     expect(validateNewPassword("Abc!1")).toBe(`Use at least ${PASSWORD_MIN_LENGTH} characters.`);
     expect(validateNewPassword("abcdef!")).toBe("Include at least one uppercase letter.");
     expect(validateNewPassword("Abc123")).toBe("Include at least one special character.");
@@ -68,7 +68,7 @@ describe("auth validation & helpers (Unit)", () => {
     expect(validateNewPassword("Überpass@1")).toBeUndefined();
   });
 
-  it("stores only strictly formatted invitation token paths in sessionStorage", () => {
+  it("[TECH] stores only strictly formatted invitation token paths in sessionStorage", () => {
     const validToken = "a".repeat(64);
     savePendingInvitation(`/invitations/${validToken}?action=accept`);
     expect(getPendingInvitation()).toBe(`/invitations/${validToken}?action=accept`);
@@ -91,7 +91,7 @@ describe("auth API client (Unit)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("returns AuthUser on successful loginWithPassword and throws backend message on 401", async () => {
+  it("[AC-028-1] returns AuthUser on successful loginWithPassword and throws backend message on 401", async () => {
     const user = {
       id: "u1",
       email: "hang@example.com",
@@ -114,7 +114,7 @@ describe("auth API client (Unit)", () => {
     ).rejects.toThrow("Invalid email or password.");
   });
 
-  it("handles register response both with and without immediate session", async () => {
+  it("[AC-028-4] handles register response both with and without immediate session", async () => {
     const user = {
       id: "u2",
       email: "new@example.com",
@@ -150,7 +150,7 @@ describe("auth API client (Unit)", () => {
     ).resolves.toEqual({ registered: true, authenticated: false, user: undefined });
   });
 
-  it("enforces expected 202/200 envelopes on forgot-password, reset-password, verify-email, me, username & logout", async () => {
+  it("[AC-029-1][AC-029-2][AC-028-4][AC-005-1] enforces expected 202/200 envelopes on forgot-password, reset-password, verify-email, me, username & logout", async () => {
     const user = {
       id: "u1",
       email: "hang@example.com",

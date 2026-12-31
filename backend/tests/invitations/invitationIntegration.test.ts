@@ -10,7 +10,7 @@ import { pool } from "../../src/config/db";
 import { env } from "../../src/config/env";
 
 test(
-  "group invitations enforce host, expiry, recipient and atomic email failures",
+  "[SUITE] group invitations enforce host, expiry, recipient and atomic email failures",
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
   async () => {
     const schema = `test_invite_${crypto.randomBytes(8).toString("hex")}`;
@@ -74,7 +74,7 @@ test(
           headers: { "Content-Type": "application/json" },
         });
       };
-      server = await new Promise((resolve) => {
+      server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
         const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
       });
       const address = server.address();
@@ -92,12 +92,14 @@ test(
         });
       const invite = (user: string, username: string) =>
         request(`/api/groups/${group}/invitations`, user, { username });
+      // [AC-015-8][AC-015-2][AC-015-1] Host invitation and username validation
       assert.equal((await invite(other, "worker")).status, 403);
       assert.equal((await invite(host, "missing")).status, 404);
       const first = await invite(host, "WORKER");
       assert.equal(first.status, 201);
       const firstBody = (await first.json()) as any;
       assert.equal(firstBody.data.status, "PENDING");
+      // [AC-016-7] Pending invitation count
       const countResponse = await originalFetch(`${base}/api/invitations/pending/count`, {
         headers: { Cookie: `session=${jwt.sign({}, env.jwtSecret, { subject: worker })}` },
       });
@@ -121,12 +123,14 @@ test(
       assert.match(sent[0].html, />host<\/strong> invited you to join this team/);
       assert.match(sent[0].html, /Accept &amp; Join/);
       assert.match(sent[0].html, />Decline<\/a>/);
+      // [AC-015-3] Duplicate active invitation
       assert.equal((await invite(host, "worker")).status, 409);
       assert.equal(sent.length, 1);
       const token = sent[0].html.match(
         /\/invitations\/([a-f0-9]{64})\?action=accept/,
       )?.[1];
       assert.ok(token);
+      // [AC-016-3] Wrong recipient
       assert.equal(
         (
           await request(`/api/invitations/${token}/respond`, other, {
@@ -144,6 +148,7 @@ test(
         ).rowCount,
         0,
       );
+      // [AC-016-1][AC-016-7] Accept and update pending count
       assert.equal(
         (
           await request(`/api/invitations/${token}/respond`, worker, {
@@ -173,8 +178,10 @@ test(
         ).rowCount,
         1,
       );
+      // [AC-015-10] Existing member cannot be invited
       assert.equal((await invite(host, "worker")).status, 409);
       failEmail = true;
+      // [AC-015-5] Failed invitation email rolls back
       assert.equal((await invite(host, "other")).status, 503);
       assert.equal(
         (
@@ -186,6 +193,7 @@ test(
         0,
       );
       failEmail = false;
+      // [AC-015-4][AC-016-3][AC-016-7] Expiry and renewed invitation
       assert.equal((await invite(host, "other")).status, 201);
       const oldToken = sent[1].html.match(
         /\/invitations\/([a-f0-9]{64})\?action=accept/,
@@ -213,6 +221,7 @@ test(
         /\/invitations\/([a-f0-9]{64})\?action=reject/,
       )?.[1];
       assert.ok(newToken);
+      // [AC-016-4] Decline invitation
       assert.equal(
         (
           await request(`/api/invitations/${newToken}/respond`, other, {

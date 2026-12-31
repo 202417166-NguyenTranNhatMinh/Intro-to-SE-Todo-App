@@ -11,7 +11,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 ---
 
 ## UC-014: Tạo nhóm
-**Liên quan:** US-16 · BR-GRP-01
+**Liên quan:** US-16 · [BR-GRP-01](business-rules.md#br-grp-01)
 
 **Tác nhân:** Người dùng
 **Điểm bắt đầu:** Bấm "Tạo nhóm"
@@ -25,7 +25,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-015: Mời thành viên vào nhóm
 **Trạng thái:** Đã triển khai gửi lời mời. Xem trạng thái từng lời mời đã gửi và thu hồi là Future — ngoài V1. Đếm lời mời đến còn hiệu lực đã triển khai.
-**Liên quan:** US-17, US-18, US-19 · BR-GRP-06, BR-GRP-08
+**Liên quan:** US-17, US-18, US-19 · [BR-GRP-06](business-rules.md#br-grp-06), [BR-GRP-08](business-rules.md#br-grp-08)
 **Tác nhân:** Host
 **Điều kiện tiên quyết:** Nhóm đã được tạo.
 
@@ -50,7 +50,7 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 ---
 
 ## UC-016: Trả lời lời mời
-**Liên quan:** US-20, US-21 · BR-GRP-06
+**Liên quan:** US-20, US-21 · [BR-GRP-06](business-rules.md#br-grp-06), [BR-GRP-08](business-rules.md#br-grp-08)
 
 **Tác nhân:** Người được mời
 **Điểm bắt đầu:** Bấm chấp nhận hoặc từ chối trong email lời mời
@@ -73,7 +73,7 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 ---
 
 ## UC-017: Tạo task nhóm
-**Liên quan:** US-22, US-23 · BR-GRP-02, BR-GRP-03, BR-GRP-09, BR-GRP-14
+**Liên quan:** US-22, US-23 · [BR-GRP-02](business-rules.md#br-grp-02), [BR-GRP-03](business-rules.md#br-grp-03), [BR-GRP-04](business-rules.md#br-grp-04), [BR-GRP-05](business-rules.md#br-grp-05), [BR-GRP-09](business-rules.md#br-grp-09), [BR-GRP-11](business-rules.md#br-grp-11), [BR-GRP-14](business-rules.md#br-grp-14), [BR-GRP-18](business-rules.md#br-grp-18), [BR-GRP-20](business-rules.md#br-grp-20), [BR-TASK-01](../shared/task-business-rules.md#br-task-01), [BR-TASK-06](../shared/task-business-rules.md#br-task-06), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-15](../shared/task-business-rules.md#br-task-15)
 
 **Tác nhân:** Host
 **Điểm bắt đầu:** Bấm "Thêm task" trong nhóm.
@@ -96,7 +96,7 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 ---
 
 ## UC-018: Sửa task nhóm
-**Liên quan:** US-22, US-23 · BR-GRP-02, BR-GRP-03, BR-GRP-09
+**Liên quan:** US-22, US-23 · [BR-GRP-02](business-rules.md#br-grp-02), [BR-GRP-03](business-rules.md#br-grp-03), [BR-GRP-09](business-rules.md#br-grp-09), [BR-GRP-18](business-rules.md#br-grp-18), [BR-GRP-20](business-rules.md#br-grp-20), [BR-TASK-06](../shared/task-business-rules.md#br-task-06), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-15](../shared/task-business-rules.md#br-task-15)
 **Tác nhân:** Host
 
 **Luồng chính**
@@ -109,7 +109,7 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 ---
 
 ## UC-019: Xóa task nhóm
-**Liên quan:** US-22 · BR-GRP-02, BR-GRP-13
+**Liên quan:** US-22 · [BR-GRP-02](business-rules.md#br-grp-02), [BR-GRP-13](business-rules.md#br-grp-13), [BR-GRP-18](business-rules.md#br-grp-18), [BR-GRP-20](business-rules.md#br-grp-20), [BR-TASK-04](../shared/task-business-rules.md#br-task-04)
 **Tác nhân:** Host
 
 **Luồng chính**
@@ -122,7 +122,7 @@ Host chỉ được thu hồi lời mời Pending khi chức năng này được
 ---
 
 ## UC-020: Xem và lọc task nhóm
-**Liên quan:** US-24, US-25 · BR-GRP-05, BR-GRP-11
+**Liên quan:** US-24, US-25 · [BR-GRP-05](business-rules.md#br-grp-05), [BR-GRP-11](business-rules.md#br-grp-11), [BR-GRP-14](business-rules.md#br-grp-14), [BR-GRP-18](business-rules.md#br-grp-18), [BR-TASK-05](../shared/task-business-rules.md#br-task-05), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-16](../shared/task-business-rules.md#br-task-16)
 **Tác nhân:** Host hoặc Worker.
 
 **Luồng chính**
@@ -135,7 +135,7 @@ Task được chia vào Overdue và Upcoming theo thời điểm deadline. Task 
 ---
 
 ## UC-021: Đổi trạng thái task nhóm
-**Liên quan:** US-26 · BR-GRP-04, BR-TASK-07, BR-TASK-08
+**Liên quan:** US-26 · [BR-GRP-04](business-rules.md#br-grp-04), [BR-GRP-05](business-rules.md#br-grp-05), [BR-GRP-18](business-rules.md#br-grp-18), [BR-GRP-20](business-rules.md#br-grp-20), [BR-TASK-01](../shared/task-business-rules.md#br-task-01), [BR-TASK-05](../shared/task-business-rules.md#br-task-05), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-08](../shared/task-business-rules.md#br-task-08)
 **Tác nhân:** Host hoặc Worker.
 
 **Luồng chính**
@@ -145,7 +145,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 
 ## UC-022: Quản lý subtask nhóm
 
-**Liên quan:** US-27 · BR-GRP-12, BR-GRP-21, BR-GRP-22, BR-TASK-03, BR-TASK-04
+**Liên quan:** US-27 · [BR-GRP-12](business-rules.md#br-grp-12), [BR-GRP-18](business-rules.md#br-grp-18), [BR-GRP-20](business-rules.md#br-grp-20), [BR-GRP-21](business-rules.md#br-grp-21), [BR-GRP-22](business-rules.md#br-grp-22), [BR-TASK-03](../shared/task-business-rules.md#br-task-03), [BR-TASK-04](../shared/task-business-rules.md#br-task-04)
 
 **Tác nhân:** Host hoặc Worker
 **Điểm bắt đầu:** Thành viên mở subtask của một task nhóm.
@@ -174,7 +174,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 ---
 
 ## UC-023: Bình luận trên task nhóm
-**Liên quan:** US-24, US-28 · BR-GRP-04, BR-GRP-10
+**Liên quan:** US-24, US-28 · [BR-GRP-04](business-rules.md#br-grp-04), [BR-GRP-10](business-rules.md#br-grp-10), [BR-GRP-18](business-rules.md#br-grp-18)
 
 **Tác nhân:** Host, Worker (mọi task nhóm)
 **Điểm bắt đầu:** Nhập bình luận ở cửa sổ chat của task trên màn hình nhóm
@@ -196,7 +196,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 
 ## UC-024: Nhắc việc qua email
 **Trạng thái:** Future — ngoài V1
-**Liên quan:** US-29 · BR-REM-01, BR-REM-02
+**Liên quan:** US-29 · [BR-REM-01](business-rules.md#br-rem-01), [BR-REM-02](business-rules.md#br-rem-02)
 
 **Tác nhân:** Host
 **Điểm bắt đầu:** Bấm "Nhắc việc" ở một task đã giao
@@ -216,7 +216,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 
 ## UC-025: Rời nhóm
 **Trạng thái:** Future — ngoài V1
-**Liên quan:** US-30 · BR-GRP-07
+**Liên quan:** US-30 · [BR-GRP-07](business-rules.md#br-grp-07)
 
 **Tác nhân:** Thành viên (Worker)
 **Điểm bắt đầu:** Bấm "Rời nhóm"
@@ -232,7 +232,7 @@ Host hoặc Worker chọn Todo, In progress hoặc Done trên bất kỳ task n�
 ## UC-026: Xem các task nhóm được giao
 
 **Trạng thái:** Đã triển khai
-**Liên quan:** US-31 · BR-GRP-15 đến BR-GRP-17
+**Liên quan:** US-31 · [BR-GRP-15](business-rules.md#br-grp-15), [BR-GRP-16](business-rules.md#br-grp-16), [BR-GRP-17](business-rules.md#br-grp-17), [BR-GRP-19](business-rules.md#br-grp-19), [BR-GRP-20](business-rules.md#br-grp-20), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-16](../shared/task-business-rules.md#br-task-16)
 **Tác nhân:** Người dùng đã đăng nhập, là Host hoặc Worker của một hay nhiều nhóm.
 **Điểm bắt đầu:** Người dùng mở nơi tổng hợp task nhóm được giao.
 
@@ -255,7 +255,7 @@ Trong Group Tasks, người dùng mở rộng thẻ task để xem subtask theo 
 
 ## UC-032: Xem và tìm kiếm My Teams
 
-**Liên quan:** US-41 · BR-GRP-23
+**Liên quan:** US-41 · [BR-GRP-01](business-rules.md#br-grp-01), [BR-GRP-23](business-rules.md#br-grp-23)
 **Tác nhân:** Người dùng đã đăng nhập, đã chọn username.
 
 1. Người dùng mở Team trong sidebar để vào My Teams, mặc định Managed Teams.

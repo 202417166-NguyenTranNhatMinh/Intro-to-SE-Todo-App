@@ -211,9 +211,9 @@ function countQueries(
 
 // 3. TRANSACTION SUCCESS
 
-test("AI Confirm Repository: transaction tests", async (t) => {
+test("[SUITE] AI Confirm Repository: transaction tests", async (t) => {
   await t.test(
-    "Host creates all tasks and subtasks in one transaction",
+    "[AC-027-15][AC-027-16] Host creates all tasks and subtasks in one transaction",
     async () => {
       const mock = mockTransaction();
 
@@ -306,7 +306,7 @@ test("AI Confirm Repository: transaction tests", async (t) => {
   // 4. UNASSIGNED TASKS
 
   await t.test(
-    "Host can create tasks without assignees",
+    "[AC-027-15] Host can create tasks without assignees",
     async () => {
       const mock = mockTransaction();
 
@@ -351,7 +351,7 @@ test("AI Confirm Repository: transaction tests", async (t) => {
   // 5. WORKER PERMISSIONS
 
   await t.test(
-    "Worker cannot confirm AI tasks",
+    "[AC-027-19] Worker cannot confirm AI tasks",
     async () => {
       const mock = mockTransaction({
         role: "WORKER",
@@ -393,7 +393,7 @@ test("AI Confirm Repository: transaction tests", async (t) => {
   // 6. OUTSIDER PERMISSIONS
 
   await t.test(
-    "Outsider cannot confirm AI tasks",
+    "[AC-027-19] Outsider cannot confirm AI tasks",
     async () => {
       const mock = mockTransaction({
         role: null,
@@ -432,7 +432,7 @@ test("AI Confirm Repository: transaction tests", async (t) => {
   // 7. INVALID ASSIGNEE
 
   await t.test(
-    "Invalid assignee rejects the entire draft",
+    "[AC-027-18] Invalid assignee rejects the entire draft",
     async () => {
       const mock = mockTransaction({
         allowedAssigneeIds: [hostId, workerId],
@@ -472,7 +472,7 @@ test("AI Confirm Repository: transaction tests", async (t) => {
   // 8. TASK INSERT FAILURE
 
   await t.test(
-    "Task INSERT failure triggers rollback",
+    "[AC-027-20] Task INSERT failure triggers rollback",
     async () => {
       const mock = mockTransaction({
         failTaskNumber: 2,
@@ -511,7 +511,7 @@ test("AI Confirm Repository: transaction tests", async (t) => {
   // 9. SUBTASK INSERT FAILURE
 
   await t.test(
-    "Subtask INSERT failure triggers rollback",
+    "[AC-027-20] Subtask INSERT failure triggers rollback",
     async () => {
       const mock = mockTransaction({
         failSubtaskNumber: 2,

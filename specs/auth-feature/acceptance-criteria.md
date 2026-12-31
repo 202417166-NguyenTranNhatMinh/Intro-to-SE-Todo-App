@@ -99,6 +99,10 @@ Thì: cookie phiên bị xóa
 Và: trình duyệt không gửi cookie phiên sau đăng xuất thì bị từ chối khi gọi chức năng cần đăng nhập
 Và: token đã sao chép trước đó không bị thu hồi và vẫn có hiệu lực đến khi hết hạn
 
+---
+
+## UC-028: Đăng ký và đăng nhập bằng mật khẩu
+
 ### AC-028-1
 Đăng ký bằng Gmail hoặc email khác gửi link xác minh thành công, chưa tạo user. Mở link hợp lệ tạo tài khoản; đăng nhập đúng tạo phiên 7 ngày, sai mật khẩu trả 401. Đăng nhập đúng mật khẩu trước khi xác minh trả 403. Tài khoản mới cần chọn username.
 

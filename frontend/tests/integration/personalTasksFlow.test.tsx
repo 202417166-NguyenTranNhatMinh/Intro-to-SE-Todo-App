@@ -38,7 +38,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     localStorage.clear();
   });
 
-  it("completes task CRUD, subtask toggle, view switching, importance toggle, and stats updates", async () => {
+  it("[AC-006-1][AC-006-5][AC-006-6][AC-007-1][AC-008-1][AC-009-1][AC-010-4][AC-010-8][AC-010-10][AC-011-1][AC-011-2][AC-011-3] completes task CRUD, subtask toggle, view switching, importance toggle, and stats updates", async () => {
     const user = userEvent.setup();
     let savedView: "IMPORTANCE" | "TIME" = "IMPORTANCE";
     let seq = 10;
@@ -172,12 +172,14 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     const totalCard = screen.getByText("Total Tasks").closest("article")!;
     expect(within(totalCard).getByText("2")).toBeInTheDocument();
 
+    // [AC-006-5] Quick Add
     // Quick Add creates task due today
     const quickInput = screen.getByLabelText("Quick add a personal task");
     await user.type(quickInput, "Quick Groceries");
     await user.click(screen.getByRole("button", { name: "Quick Add" }));
     expect(await screen.findByText("Quick Groceries")).toBeInTheDocument();
 
+    // [AC-006-1][AC-006-6] Task dialog and date selection
     // Add Task modal: Cancel discards draft, then re-open & use DeadlineFields Choose time + Today + Clear
     await user.click(screen.getByRole("button", { name: /Add Task/i }));
     const cancelDialog = screen.getByRole("dialog", { name: "Add New Task" });
@@ -210,6 +212,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     expect(deadlineDateBtn).toHaveTextContent("dd/mm/yyyy");
     expect(within(dialog).getByLabelText("Deadline Time")).toBeDisabled();
 
+    // [AC-009-1] Subtask creation
     // Add a subtask inside modal
     await user.type(within(dialog).getByLabelText(/Subtasks/i), "Export charts");
     await user.click(within(dialog).getByRole("button", { name: "Add" }));
@@ -218,6 +221,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     expect(await screen.findByText("Prepare Final Slides")).toBeInTheDocument();
     expect(within(totalCard).getByText("4")).toBeInTheDocument();
 
+    // [AC-009-1] Subtask toggle
     // Expand subtasks on "Overdue Urgent Task" & toggle SubtaskRow checkbox
     const urgentCard = screen.getByText("Overdue Urgent Task").closest("article")!;
     await user.click(within(urgentCard).getByRole("button", { name: "Expand subtasks" }));
@@ -225,6 +229,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     await user.click(subtaskCheckbox);
     expect(await within(urgentCard).findByText(/1\/1 subtasks/)).toBeInTheDocument();
 
+    // [AC-011-1][AC-011-2][AC-011-3][AC-010-10] Complete and reopen
     // AC-011-1..3 & AC-010-10: Change task status via dropdown -> Done moves to Completed, then reopen -> In progress restores Overdue
     await user.selectOptions(
       within(urgentCard).getByLabelText("Task status: Overdue Urgent Task"),
@@ -240,6 +245,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     const reopenedCard = screen.getByText("Overdue Urgent Task").closest("article")!;
     expect(reopenedCard.closest("section")).toHaveTextContent(/Important & Overdue/);
 
+    // [AC-007-1][AC-010-8] Importance changes
     // Edit "Later Normal Task" and toggle importance (☆ Normal -> ★ Important)
     await user.click(
       within(screen.getByText("Later Normal Task").closest("article")!).getByRole("button", {
@@ -259,12 +265,14 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     await user.click(within(editDialog).getByRole("button", { name: "Save Changes" }));
     expect(await screen.findByText("Updated Future Task")).toBeInTheDocument();
 
+    // [AC-010-4] Switch personal view
     // Switch PersonalViewPicker from Importance -> Time
     await user.click(screen.getByRole("button", { name: /View:/i }));
     await user.click(screen.getByRole("button", { name: /Time\s*Sort by deadline/i }));
     expect(await screen.findByText("Open Tasks")).toBeInTheDocument();
     expect(savedView).toBe("TIME");
 
+    // [AC-008-1] Delete task
     // Delete "Quick Groceries"
     const quickCard = screen.getByText("Quick Groceries").closest("article")!;
     await user.click(within(quickCard).getByRole("button", { name: "Delete task: Quick Groceries" }));
@@ -273,7 +281,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     });
   }, 15_000);
 
-  it("AC-010-1/2/6/7/11 & BR-TASK-10..14: sorts Importance vs Time lists accurately without search/filter controls", async () => {
+  it("[AC-010-1][AC-010-2][AC-010-6][AC-010-7][AC-010-11] sorts Importance vs Time lists accurately without search/filter controls", async () => {
     const user = userEvent.setup();
     let savedView: "IMPORTANCE" | "TIME" = "IMPORTANCE";
 
@@ -449,7 +457,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     ]);
   });
 
-  it("UC-006..UC-010: recovers from initial Error via Retry, renders Empty state, and alerts cleanly on CRUD API failures", async () => {
+  it("[UC-006][UC-007][UC-008][UC-010] recovers from initial Error via Retry, renders Empty state, and alerts cleanly on CRUD API failures", async () => {
     const user = userEvent.setup();
     const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
     let loadAttempt = 0;

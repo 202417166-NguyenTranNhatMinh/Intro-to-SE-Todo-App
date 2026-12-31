@@ -12,7 +12,7 @@ import {
 // 1. MISSING INPUT
 // ==================================================
 
-test("AI Input: reject missing input", () => {
+test("[AC-027-5] AI Input: reject missing input", () => {
   for (const input of [undefined, null]) {
     assert.throws(
       () => validateAiInputText(input),
@@ -25,7 +25,7 @@ test("AI Input: reject missing input", () => {
 // 2. INVALID INPUT TYPES
 // ==================================================
 
-test("AI Input: reject non-string input", () => {
+test("[AC-027-5] AI Input: reject non-string input", () => {
   const invalidInputs: unknown[] = [
     123,
     true,
@@ -45,7 +45,7 @@ test("AI Input: reject non-string input", () => {
 // 3. EMPTY OR UNREADABLE TEXT
 // ==================================================
 
-test("AI Input: reject empty and unreadable text", () => {
+test("[AC-027-5] AI Input: reject empty and unreadable text", () => {
   const invalidInputs = [
     "",
     "   ",
@@ -67,7 +67,7 @@ test("AI Input: reject empty and unreadable text", () => {
 // 4. NORMALIZE LINE ENDINGS AND CONTROL CHARACTERS
 // ==================================================
 
-test("AI Input: normalize text formatting", () => {
+test("[TECH] AI Input: normalize text formatting", () => {
   const input =
     "\uFEFF \r\n# Biên bản\r\n- Làm slide\u0000\rXong \n";
 
@@ -84,7 +84,7 @@ test("AI Input: normalize text formatting", () => {
 // 5. NORMALIZE UNICODE
 // ==================================================
 
-test("AI Input: normalize Vietnamese Unicode", () => {
+test("[TECH] AI Input: normalize Vietnamese Unicode", () => {
   const input = "Ba\u0301o ca\u0301o";
 
   assert.equal(
@@ -97,7 +97,7 @@ test("AI Input: normalize Vietnamese Unicode", () => {
 // 6. PRESERVE MARKDOWN AND DEADLINES
 // ==================================================
 
-test("AI Input: preserve Markdown and deadlines", () => {
+test("[TECH] AI Input: preserve Markdown and deadlines", () => {
   const input = [
     "# Biên bản họp ngày 01/12/2026",
     "",
@@ -117,7 +117,7 @@ test("AI Input: preserve Markdown and deadlines", () => {
 // 7. REDACT SENSITIVE INFORMATION
 // ==================================================
 
-test("AI Input: redact emails and identifiers", () => {
+test("[AC-027-22] AI Input: redact emails and identifiers", () => {
   const input = [
     "# Biên bản họp",
     "",
@@ -150,7 +150,7 @@ test("AI Input: redact emails and identifiers", () => {
 // 8. REDACTION MUST NOT MODIFY SOURCE
 // ==================================================
 
-test("AI Input: preserve original source text", () => {
+test("[TECH] AI Input: preserve original source text", () => {
   const input = "Email: test@example.com";
 
   const result = prepareAiSourceText(input);
@@ -163,7 +163,7 @@ test("AI Input: preserve original source text", () => {
 // 9. REPEATED PROCESSING
 // ==================================================
 
-test("AI Input: repeated processing is stable", () => {
+test("[TECH] AI Input: repeated processing is stable", () => {
   const input = [
     "Email: user@example.com",
     "CCCD: 001234567890",
@@ -180,7 +180,7 @@ test("AI Input: repeated processing is stable", () => {
 // 10. VALID VIETNAMESE TASK CONTENT
 // ==================================================
 
-test("AI Input: accept Vietnamese task descriptions", () => {
+test("[AC-027-5] AI Input: accept Vietnamese task descriptions", () => {
   const input =
     "Hoàn thành báo cáo và chuẩn bị slide thuyết trình.";
 

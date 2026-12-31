@@ -9,7 +9,7 @@ import {
 
 // 1. VALID TASK DRAFT
 
-test("AI Output: accept valid task draft", () => {
+test("[AC-027-23] AI Output: accept valid task draft", () => {
   const input = {
     meetingDate: "2026-12-01",
     tasks: [
@@ -30,7 +30,7 @@ test("AI Output: accept valid task draft", () => {
 
 // 2. NORMALIZE TEXT
 
-test("AI Output: trim text and normalize optional fields", () => {
+test("[AC-027-23] AI Output: trim text and normalize optional fields", () => {
   const result = normalizeRawAiDraft({
     meetingDate: " 2026-12-01 ",
     tasks: [
@@ -58,7 +58,7 @@ test("AI Output: trim text and normalize optional fields", () => {
 
 // 3. INVALID TASK TITLES
 
-test("AI Output: discard tasks without valid titles", () => {
+test("[AC-027-23] AI Output: discard tasks without valid titles", () => {
   const result = normalizeRawAiDraft({
     meetingDate: null,
     tasks: [
@@ -84,7 +84,7 @@ test("AI Output: discard tasks without valid titles", () => {
 
 // 4. INVALID SUBTASKS
 
-test("AI Output: discard invalid subtasks", () => {
+test("[AC-027-23] AI Output: discard invalid subtasks", () => {
   const result = normalizeRawAiDraft({
     meetingDate: null,
     tasks: [
@@ -112,7 +112,7 @@ test("AI Output: discard invalid subtasks", () => {
 
 // 5. FORBIDDEN AND UNKNOWN FIELDS
 
-test("AI Output: discard assignee, importance and unknown fields", () => {
+test("[AC-027-7][AC-027-23] AI Output: discard assignee, importance and unknown fields", () => {
   const result = normalizeRawAiDraft({
     meetingDate: null,
     groupId: "fake-group",
@@ -151,7 +151,7 @@ test("AI Output: discard assignee, importance and unknown fields", () => {
 
 // 6. INVALID MEETING DATES
 
-test("AI Output: normalize invalid meeting dates to null", () => {
+test("[AC-027-9] AI Output: normalize invalid meeting dates to null", () => {
   const invalidDates: unknown[] = [
     "2026-02-29",
     "2026-02-30",
@@ -176,7 +176,7 @@ test("AI Output: normalize invalid meeting dates to null", () => {
 
 // 7. VALID LEAP YEAR DATE
 
-test("AI Output: accept valid leap year meeting date", () => {
+test("[AC-027-9] AI Output: accept valid leap year meeting date", () => {
   const result = normalizeRawAiDraft({
     meetingDate: "2024-02-29",
     tasks: [],
@@ -187,7 +187,7 @@ test("AI Output: accept valid leap year meeting date", () => {
 
 // 8. INVALID TOP-LEVEL STRUCTURE
 
-test("AI Output: reject invalid response structures", () => {
+test("[AC-027-26] AI Output: reject invalid response structures", () => {
   const invalidInputs: unknown[] = [
     null,
     undefined,
@@ -209,7 +209,7 @@ test("AI Output: reject invalid response structures", () => {
 
 // 9. EMPTY TASK LIST
 
-test("AI Output: allow an empty task list", () => {
+test("[AC-027-25] AI Output: allow an empty task list", () => {
   assert.deepEqual(
     normalizeRawAiDraft({
       meetingDate: null,
@@ -224,7 +224,7 @@ test("AI Output: allow an empty task list", () => {
 
 // 10. IMMUTABILITY
 
-test("AI Output: does not modify the original response", () => {
+test("[TECH] AI Output: does not modify the original response", () => {
   const input = {
     meetingDate: "2026-12-01",
     tasks: [

@@ -7,14 +7,14 @@ import { resolveAiDeadline } from "../../src/services/ai/deadlineService";
 
 // 1. EXPLICIT DATES
 
-test("Deadline: explicit Vietnamese date defaults to 23:59", () => {
+test("[AC-027-10] Deadline: explicit Vietnamese date defaults to 23:59", () => {
   assert.equal(
     resolveAiDeadline("Trước 15/12/2026", null),
     "2026-12-15T23:59:00+07:00",
   );
 });
 
-test("Deadline: explicit ISO date defaults to 23:59", () => {
+test("[AC-027-10] Deadline: explicit ISO date defaults to 23:59", () => {
   assert.equal(
     resolveAiDeadline("2026-12-15", null),
     "2026-12-15T23:59:00+07:00",
@@ -23,14 +23,14 @@ test("Deadline: explicit ISO date defaults to 23:59", () => {
 
 // 2. EXPLICIT TIMES
 
-test("Deadline: preserve specific time with colon", () => {
+test("[AC-027-11] Deadline: preserve specific time with colon", () => {
   assert.equal(
     resolveAiDeadline("14:30 ngày 15/12/2026", null),
     "2026-12-15T14:30:00+07:00",
   );
 });
 
-test("Deadline: preserve Vietnamese hour notation", () => {
+test("[AC-027-11] Deadline: preserve Vietnamese hour notation", () => {
   assert.equal(
     resolveAiDeadline("Trước 14h ngày 15/12/2026", null),
     "2026-12-15T14:00:00+07:00",
@@ -39,7 +39,7 @@ test("Deadline: preserve Vietnamese hour notation", () => {
 
 // 3. RELATIVE WEEKDAYS
 
-test("Deadline: next Friday uses meeting date", () => {
+test("[AC-027-8] Deadline: next Friday uses meeting date", () => {
   assert.equal(
     resolveAiDeadline(
       "thứ Sáu tuần sau",
@@ -49,7 +49,7 @@ test("Deadline: next Friday uses meeting date", () => {
   );
 });
 
-test("Deadline: current Friday uses meeting week", () => {
+test("[AC-027-8] Deadline: current Friday uses meeting week", () => {
   assert.equal(
     resolveAiDeadline(
       "thứ Sáu tuần này",
@@ -59,7 +59,7 @@ test("Deadline: current Friday uses meeting week", () => {
   );
 });
 
-test("Deadline: next Sunday uses Monday-based week", () => {
+test("[AC-027-8] Deadline: next Sunday uses Monday-based week", () => {
   assert.equal(
     resolveAiDeadline(
       "chủ nhật tuần sau",
@@ -69,7 +69,7 @@ test("Deadline: next Sunday uses Monday-based week", () => {
   );
 });
 
-test("Deadline: relative weekday can include a time", () => {
+test("[AC-027-8] Deadline: relative weekday can include a time", () => {
   assert.equal(
     resolveAiDeadline(
       "thứ 6 tuần sau lúc 14:30",
@@ -81,14 +81,14 @@ test("Deadline: relative weekday can include a time", () => {
 
 // 4. MISSING OR INVALID DATES
 
-test("Deadline: relative date without meeting date is null", () => {
+test("[AC-027-9] Deadline: relative date without meeting date is null", () => {
   assert.equal(
     resolveAiDeadline("thứ Sáu tuần sau", null),
     null,
   );
 });
 
-test("Deadline: invalid calendar dates are null", () => {
+test("[AC-027-12] Deadline: invalid calendar dates are null", () => {
   assert.equal(
     resolveAiDeadline("31/02/2026", null),
     null,
@@ -100,7 +100,7 @@ test("Deadline: invalid calendar dates are null", () => {
   );
 });
 
-test("Deadline: valid leap day is accepted", () => {
+test("[AC-027-10] Deadline: valid leap day is accepted", () => {
   assert.equal(
     resolveAiDeadline("29/02/2024", null),
     "2024-02-29T23:59:00+07:00",
@@ -109,7 +109,7 @@ test("Deadline: valid leap day is accepted", () => {
 
 // 5. AMBIGUOUS INPUT
 
-test("Deadline: multiple distinct dates are ambiguous", () => {
+test("[AC-027-9] Deadline: multiple distinct dates are ambiguous", () => {
   assert.equal(
     resolveAiDeadline(
       "15/12/2026 hoặc 16/12/2026",
@@ -119,7 +119,7 @@ test("Deadline: multiple distinct dates are ambiguous", () => {
   );
 });
 
-test("Deadline: mixed absolute and relative dates are ambiguous", () => {
+test("[AC-027-9] Deadline: mixed absolute and relative dates are ambiguous", () => {
   assert.equal(
     resolveAiDeadline(
       "15/12/2026 hoặc thứ Sáu tuần sau",
@@ -129,7 +129,7 @@ test("Deadline: mixed absolute and relative dates are ambiguous", () => {
   );
 });
 
-test("Deadline: multiple relative weekdays are ambiguous", () => {
+test("[AC-027-9] Deadline: multiple relative weekdays are ambiguous", () => {
   assert.equal(
     resolveAiDeadline(
       "thứ Sáu tuần sau hoặc chủ nhật tuần sau",
@@ -141,7 +141,7 @@ test("Deadline: multiple relative weekdays are ambiguous", () => {
 
 // 6. INVALID TIMES
 
-test("Deadline: invalid time must not become 23:59", () => {
+test("[AC-027-12] Deadline: invalid time must not become 23:59", () => {
   assert.equal(
     resolveAiDeadline("25:00 ngày 15/12/2026", null),
     null,
@@ -150,7 +150,7 @@ test("Deadline: invalid time must not become 23:59", () => {
 
 // 7. UNSUPPORTED OR EMPTY INPUT
 
-test("Deadline: unsupported expressions return null", () => {
+test("[AC-027-12] Deadline: unsupported expressions return null", () => {
   assert.equal(
     resolveAiDeadline("Khi nào rảnh", "2026-12-01"),
     null,

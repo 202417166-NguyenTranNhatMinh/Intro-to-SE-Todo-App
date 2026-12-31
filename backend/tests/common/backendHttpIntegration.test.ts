@@ -6,7 +6,7 @@ import app from "../../src/app";
 import { pool } from "../../src/config/db";
 import { env } from "../../src/config/env";
 
-test("backend HTTP integration: health, auth, malformed JSON and not found", async () => {
+test("[TECH] backend HTTP integration: health, auth, malformed JSON and not found", async () => {
   const originalQuery = pool.query;
   let server: ReturnType<typeof app.listen> | undefined;
 
@@ -30,7 +30,7 @@ test("backend HTTP integration: health, auth, malformed JSON and not found", asy
   };
 
   try {
-    server = await new Promise((resolve) => {
+    server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
       const listener = app.listen(0, "127.0.0.1", () =>
         resolve(listener),
       );

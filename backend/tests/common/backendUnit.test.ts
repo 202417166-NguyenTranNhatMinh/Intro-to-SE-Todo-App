@@ -4,7 +4,7 @@ import test from "node:test";
 import { AppError } from "../../src/utils/AppError";
 import { sendSuccess } from "../../src/utils/response";
 
-test("AppError factory methods preserve status and data", () => {
+test("[TECH] AppError factory methods preserve status and data", () => {
   assert.equal(AppError.badRequest().status, 400);
   assert.equal(AppError.unauthorized().status, 401);
   assert.equal(AppError.forbidden().status, 403);
@@ -17,7 +17,7 @@ test("AppError factory methods preserve status and data", () => {
   assert.deepEqual(error.data, { field: "title" });
 });
 
-test("sendSuccess returns the standard response envelope", () => {
+test("[TECH] sendSuccess returns the standard response envelope", () => {
   let statusCode = 0;
   let body: unknown;
 
