@@ -74,7 +74,7 @@ test(
           headers: { "Content-Type": "application/json" },
         });
       };
-      server = await new Promise((resolve) => {
+      server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
         const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
       });
       const address = server.address();

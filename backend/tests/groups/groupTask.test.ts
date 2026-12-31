@@ -322,7 +322,7 @@ test(
       assert.equal(usage.rows[0].calls, 1);
 
       // Start Express on a random available port.
-      server = await new Promise((resolve) => {
+      server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
         const listener = app.listen(
           0,
           "127.0.0.1",

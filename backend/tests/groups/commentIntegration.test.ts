@@ -43,7 +43,7 @@ test("group comments, assigned tasks and AI confirmation with group and assignee
     )).rows[0].id;
     (pool as any).query = client.query.bind(client);
     (pool as any).connect = async () => ({ query: client.query.bind(client), release() {} });
-    server = await new Promise((resolve) => {
+    server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
       const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
     });
     const address = server.address();
