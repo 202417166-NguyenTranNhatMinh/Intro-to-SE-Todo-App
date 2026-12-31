@@ -55,7 +55,7 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/login");
   });
 
-  it("[AC-028-1] handles auth retry, passwordUpdated notice, validation, invalid credentials, and login success", async () => {
+  it("[AC-036-1][AC-036-2] handles auth retry, passwordUpdated notice, validation, invalid credentials, and login success", async () => {
     const user = userEvent.setup();
     const authedUser = {
       id: "user-1",
@@ -105,7 +105,7 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(await screen.findByText("PERSONAL WORKSPACE")).toBeInTheDocument();
   });
 
-  it("[AC-028-2][AC-028-3][AC-028-4] validates RegisterPage, renders Check your email, and handles VerifyEmailPage states", async () => {
+  it("[AC-028-1][AC-028-3][AC-035-1][AC-035-2] validates RegisterPage, renders Check your email, and handles VerifyEmailPage states", async () => {
     const user = userEvent.setup();
     const validToken = "a".repeat(64);
     const expiredToken = "b".repeat(64);
@@ -207,7 +207,7 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(screen.getByRole("link", { name: "Continue to login" })).toHaveAttribute("href", "/login");
   });
 
-  it("[AC-029-0][AC-029-1][AC-029-2] covers ForgotPasswordPage server errors, ResetPasswordPage expired-token & cancel, and valid reset", async () => {
+  it("[AC-029-0][AC-037-1][AC-037-2][AC-029-2] covers ForgotPasswordPage server errors, ResetPasswordPage expired-token & cancel, and valid reset", async () => {
     const user = userEvent.setup();
     let failForgot = true;
 

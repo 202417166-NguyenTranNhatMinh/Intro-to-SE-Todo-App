@@ -1,41 +1,10 @@
 # Open Questions: AI
 
-Các quyết định dưới đây còn chờ chốt. Hành vi hiện có được ghi riêng để phân biệt với đề xuất.
-
-## Feature đang cân nhắc
-
-### Có lưu báo cáo tiến độ do AI tạo không?
-
-### OQ-AI-01: AI có soạn email nhắc việc không?
-
-**Rule đề xuất (chưa áp dụng):** Host được chỉnh sửa email trước khi gửi.
-
-### OQ-AI-02: Có hỗ trợ nhận dạng chữ từ PDF scan hoặc hình ảnh, tệp .doc và tải nhiều tệp cùng lúc không?
-
-### OQ-AI-03: AI có gợi ý người được giao cho task nháp không?
-
-### OQ-AI-04: Có lưu bản nháp task để mở lại sau không?
-
-### OQ-AI-05: Có hỗ trợ tóm tắt bình luận của task không?
-
-### OQ-AI-06: Có tạo task từ văn bản trong chế độ cá nhân không?
-
-## Câu hỏi về feature đã chốt
-
-### OQ-AI-08: Giới hạn đầu vào và số task cho AI tạo task là bao nhiêu?
-
-**Hiện tại:** Mỗi lần tải một PDF hoặc DOCX tối đa 20 MiB. Giới hạn này áp dụng cho tệp. Độ dài văn bản sau trích xuất và số task vẫn chưa chốt. Số lượt gọi đã chốt tại [BR-AI-09 và BR-AI-12](business-rules.md).
-
-**Đề xuất chưa chốt:** Văn bản khoảng 5.000 từ và bản nháp tối đa 30 task; nếu có nhiều hơn 30 task thì giữ 30 task đầu và thông báo Host.
-
-### OQ-AI-09: Ẩn thông tin trong văn bản gửi AI như thế nào?
-
-Mục tiêu là ẩn email và ID; V1 chỉ nhận diện các mẫu được hỗ trợ, không bảo đảm che mọi dữ liệu cá nhân. [Bộ lọc hiện tại](../../docs/api/ai.md) thay email và mã nhận diện theo mẫu bằng `[EMAIL]` và `[ID]`. Họ tên và số điện thoại chưa có bộ lọc riêng. Cần xác định những dạng ID được nhận diện, cách ẩn mà vẫn giữ nội dung cần thiết và có ẩn tên thành viên vốn có trong văn bản hay không.
-
-### OQ-AI-10: Có hỏi xác nhận trước khi đóng bản nháp đã chỉnh sửa không?
-
-**Rule đề xuất (chưa áp dụng):** Hệ thống hỏi xác nhận trước khi đóng bản nháp có thay đổi chưa được chốt.
-
-### OQ-AI-13: Màn hình bản nháp xử lý thế nào khi tạo task thất bại?
-
-**Hiện tại:** Khi API trả lỗi, popup giữ nội dung để Host thử lại. Cần chốt cách xử lý khi mất phản hồi sau khi server đã lưu, tránh tạo trùng.
+- **OQ-AI-08:** Giới hạn độ dài văn bản và số task nháp là bao nhiêu (đề xuất 5.000 từ, 30 task; giữ 30 task đầu và thông báo)?
+  - Tham chiếu: [UC-027](use-cases.md#uc-027-tạo-bản-nháp-task-bằng-ai), [BR-AI-03](business-rules.md#br-ai-03), [BR-AI-09 và BR-AI-12](business-rules.md), [AC-027-3](acceptance-criteria.md#ac-027-3-tệp-sai-định-dạng), [AC-027-30](acceptance-criteria.md#ac-027-30-từ-chối-tệp-vượt-dung-lượng), [AC-027-5](acceptance-criteria.md#ac-027-5-văn-bản-rỗng), [AC-027-24](acceptance-criteria.md#ac-027-24-giới-hạn-số-task-trong-bản-nháp-đề-xuất--oq-ai-08).
+- **OQ-AI-09:** Cần che những dạng ID, họ tên và số điện thoại nào khi gửi văn bản cho AI, đồng thời giữ nội dung cần thiết?
+  - Tham chiếu: [UC-027](use-cases.md#uc-027-tạo-bản-nháp-task-bằng-ai), [BR-AI-06](business-rules.md#br-ai-06), [AC-027-22](acceptance-criteria.md#ac-027-22-ẩn-id-và-email-trước-khi-gọi-llm), [AC-027-31](acceptance-criteria.md#ac-027-31-văn-bản-là-dữ-liệu-không-phải-chỉ-thị).
+- **OQ-AI-10:** Có hỏi xác nhận trước khi đóng bản nháp đã chỉnh sửa không?
+  - Tham chiếu: [UC-033](use-cases.md#uc-033-xem-và-chỉnh-sửa-bản-nháp-ai), [BR-AI-07](business-rules.md#br-ai-07), [AC-033-1](acceptance-criteria.md#ac-033-1-chỉnh-sửa-nội-dung-task-trong-review), [AC-033-2](acceptance-criteria.md#ac-033-2-không-lưu-bản-nháp).
+- **OQ-AI-13:** Xử lý mất phản hồi sau khi giao dịch tạo task đã commit như thế nào để tránh tạo trùng khi thử lại?
+  - Tham chiếu: [UC-034](use-cases.md#uc-034-xác-nhận-tạo-task-từ-bản-nháp-ai), [BR-AI-08](business-rules.md#br-ai-08), [AC-034-1](acceptance-criteria.md#ac-034-1-chốt-tạo-toàn-bộ-task), [AC-034-2](acceptance-criteria.md#ac-034-2-lưu-bản-đã-chỉnh-không-phải-bản-ai-gốc), [AC-034-6](acceptance-criteria.md#ac-034-6-chốt-là-một-giao-dịch).

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { attachRuntimeGuards, installPulseFlowApiMock } from "./helpers/mockApi";
 
-test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-029)", () => {
+test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-029, UC-035, UC-036, UC-037)", () => {
   test("[TECH] LandingPage navigates cleanly to LoginPage via Get started without runtime errors", async ({
     page,
   }) => {
@@ -50,7 +50,7 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
     guards.assertClean();
   });
 
-  test("[AC-028-1][AC-005-1] LoginPage validates inputs, handles wrong password, toggles password, signs in & out", async ({
+  test("[AC-036-1][AC-036-2][AC-005-1] LoginPage validates inputs, handles wrong password, toggles password, signs in & out", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401] });
@@ -85,7 +85,7 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
     guards.assertClean();
   });
 
-  test("[AC-028-2][AC-028-3][AC-028-4] RegisterPage validates form, prevents duplicate email, and shows Check your email", async ({
+  test("[AC-028-1][AC-028-2][AC-028-3][AC-028-4] RegisterPage validates form, prevents duplicate email, and shows Check your email", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [401, 403, 409] });
@@ -138,7 +138,7 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
     guards.assertClean();
   });
 
-  test("[AC-029-0][AC-029-1][AC-029-2] ForgotPasswordPage handles server error & retry; ResetPasswordPage guards missing/expired tokens & Cancel", async ({
+  test("[AC-029-0][AC-037-1][AC-037-2][AC-029-2] ForgotPasswordPage handles server error & retry; ResetPasswordPage guards missing/expired tokens & Cancel", async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page, { expectedHttpErrorStatuses: [400, 401, 500] });
@@ -155,7 +155,7 @@ test.describe("Auth & Route Protection E2E (UC-001, UC-002, UC-005, UC-028, UC-0
     await page.goto("/reset-password");
     await expect(page.getByText("This reset link is incomplete")).toBeVisible();
 
-    // Expired token -> HTTP 400 + Cancel returns to /login (AC-029-0, AC-029-1)
+    // Expired token -> HTTP 400 + Cancel returns to /login (AC-029-0, AC-037-1)
     await page.goto("/reset-password?token=expired-token");
     await page.getByLabel("New password", { exact: true }).fill("UpdatedPass!1");
     await page.getByLabel("Confirm new password", { exact: true }).fill("UpdatedPass!1");

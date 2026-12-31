@@ -91,7 +91,7 @@ describe("auth API client (Unit)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("[AC-028-1] returns AuthUser on successful loginWithPassword and throws backend message on 401", async () => {
+  it("[AC-036-1][AC-036-2] returns AuthUser on successful loginWithPassword and throws backend message on 401", async () => {
     const user = {
       id: "u1",
       email: "hang@example.com",
@@ -114,7 +114,7 @@ describe("auth API client (Unit)", () => {
     ).rejects.toThrow("Invalid email or password.");
   });
 
-  it("[AC-028-4] handles register response both with and without immediate session", async () => {
+  it("[AC-028-1] handles register response both with and without immediate session", async () => {
     const user = {
       id: "u2",
       email: "new@example.com",
@@ -150,7 +150,7 @@ describe("auth API client (Unit)", () => {
     ).resolves.toEqual({ registered: true, authenticated: false, user: undefined });
   });
 
-  it("[AC-029-1][AC-029-2][AC-028-4][AC-005-1] enforces expected 202/200 envelopes on forgot-password, reset-password, verify-email, me, username & logout", async () => {
+  it("[AC-037-1][AC-029-2][AC-035-1][AC-005-1] enforces expected 202/200 envelopes on forgot-password, reset-password, verify-email, me, username & logout", async () => {
     const user = {
       id: "u1",
       email: "hang@example.com",

@@ -4,13 +4,14 @@ Các quy tắc dưới đây giữ nguyên mã BR. Chức năng dự kiến chư
 
 Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không thuộc V1 nằm trong [Out of Scope](out-of-scope.md).
 
-Các mục được nhóm theo Use Case như Acceptance Criteria. Một BR có thể áp dụng cho nhiều UC; nội dung quy tắc được định nghĩa một lần, các UC khác dẫn liên kết tới cùng BR. Xem [Use Cases](use-cases.md) và [Acceptance Criteria](acceptance-criteria.md).
 
 ---
 
-## UC-001: Đăng nhập bằng Google
+Các định nghĩa BR được lưu một lần. Quan hệ với UC được quản lý tại [Requirements Index](../requirements-index.md).
 
-**Business Rules liên quan:** [BR-AUTH-01](#br-auth-01), [BR-AUTH-02](#br-auth-02), [BR-AUTH-03](#br-auth-03), [BR-AUTH-05](#br-auth-05), [BR-AUTH-09](#br-auth-09).
+Chưa có BR riêng cho thao tác xem Profile.
+
+## Business Rule Definitions
 
 ### BR-AUTH-01
 
@@ -24,12 +25,6 @@ Phiên đăng nhập có thời hạn 7 ngày; người dùng phải đăng nh�
 
 Đăng nhập qua Google yêu cầu email được Google xác minh.
 
----
-
-## UC-002: Chọn username lần đầu
-
-**Business Rules liên quan:** [BR-AUTH-02](#br-auth-02), [BR-AUTH-05](#br-auth-05), [BR-AUTH-06](#br-auth-06).
-
 ### BR-AUTH-05
 
 Sau khi đăng nhập thành công, người chưa có username, kể cả tài khoản cũ, phải chọn username duy nhất trước khi sử dụng ứng dụng. Người dùng có thể đổi username; username mới phải khác username hiện tại và chưa được sử dụng.
@@ -38,33 +33,9 @@ Sau khi đăng nhập thành công, người chưa có username, kể cả tài 
 
 Username gồm 3–30 chữ cái ASCII, chữ số hoặc dấu gạch dưới. Username được chuẩn hóa thành chữ thường và duy nhất không phân biệt chữ hoa, chữ thường.
 
----
-
-## UC-003: Xem Profile
-
-Chưa có BR riêng cho thao tác xem Profile. Xem luồng và tiêu chí tại [Use Cases](use-cases.md) và [Acceptance Criteria](acceptance-criteria.md).
-
----
-
-## UC-004: Đổi username
-
-**Business Rules liên quan:** [BR-AUTH-05](#br-auth-05), [BR-AUTH-06](#br-auth-06).
-
----
-
-## UC-005: Đăng xuất
-
-**Business Rules liên quan:** [BR-AUTH-04](#br-auth-04).
-
 ### BR-AUTH-04
 
 Đăng xuất xóa cookie phiên trên thiết bị hiện tại. Token đã được sao chép không bị thu hồi và vẫn có hiệu lực đến khi hết hạn.
-
----
-
-## UC-028: Đăng ký và đăng nhập bằng mật khẩu
-
-**Business Rules liên quan:** [BR-AUTH-01](#br-auth-01), [BR-AUTH-02](#br-auth-02), [BR-AUTH-05](#br-auth-05), [BR-AUTH-08](#br-auth-08), [BR-AUTH-09](#br-auth-09), [BR-AUTH-10](#br-auth-10).
 
 ### BR-AUTH-09
 
@@ -73,12 +44,6 @@ Chưa có BR riêng cho thao tác xem Profile. Xem luồng và tiêu chí tại 
 ### BR-AUTH-10
 
 Backend giới hạn yêu cầu theo từng endpoint và IP trong cửa sổ 60 giây: forgot-password tối đa 3, register/verify-email/login/reset-password tối đa 10 cho từng endpoint. Vượt hạn mức trả HTTP 429. Bộ đếm nằm trong RAM của backend; đây không phải hạn mức theo tài khoản.
-
----
-
-## UC-029: Khôi phục mật khẩu
-
-**Business Rules liên quan:** [BR-AUTH-01](#br-auth-01), [BR-AUTH-07](#br-auth-07), [BR-AUTH-08](#br-auth-08), [BR-AUTH-10](#br-auth-10).
 
 ### BR-AUTH-07
 

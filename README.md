@@ -162,6 +162,35 @@ Install Chromium once with `npx playwright install chromium` if needed. Playwrig
 - Database changes will go through numbered migration files in `backend/db/migrations/`. Never edit a migration that has already been merged; add a new one instead.
 - If you add a new environment variable, add it to `.env.example` too (with a dummy value) so everyone knows it exists.
 
+### Requirements traceability
+
+Follow the root [AGENTS.md](AGENTS.md) workflow when adding, changing or removing requirements, implementation or related tests.
+
+The [Requirements Index](specs/requirements-index.md) is the single source of truth for US–UC–BR relationships and UC scope. Edit only its **UC, Scope, US and BR** columns when changing relationships; the generated Feature / Use Case and AC columns are derived from the definitions in the [specs](specs/REQ-001-pulseflow-v1.md).
+
+The two indexes centralize traceability:
+
+- US, UC, BR and AC definitions live in their respective feature/shared files, without duplicated mapping lists. Look up their IDs in the Requirements Index.
+- The [Test AC Index](docs/testing/test-ac-index.md) maps requirements to tests and tests back to requirements. Look up an AC ID there to find its tests.
+- The forward index is grouped by feature, use case and acceptance criterion, with separate Backend and Frontend source links.
+- The reverse index lists declarations and annotated assertion blocks with links back to their AC, UC or BR. An empty AC entry does not establish a test failure or a coverage percentage.
+
+From the repository root, after installing the existing frontend dependencies:
+
+```powershell
+node scripts/traceability.mjs --write
+node scripts/traceability.mjs --check
+node scripts/traceability.test.mjs
+```
+
+- `--write` validates the authoritative index against the requirement definitions, regenerates only the Requirements Index (derived columns and links) and the Test AC Index. It never rewrites the requirement definitions. Commit the indexes along with the specs and tests that changed.
+- `--check` makes no changes and exits nonzero if requirement IDs, duplicate/orphan central relationships, AC parent sections, test labels, local Markdown links, or generated files are invalid or stale.
+- The self-tests exercise generation, changing a relationship through the central index alone, idempotence and validation failures using temporary fixtures. The script uses TypeScript from the frontend's existing devDependencies; no additional package or running application/database is required.
+
+Use explicit leading labels such as `[AC-027-3]`, `[UC-027]`, `[BR-AI-03]`, `[TECH]` or `[SUITE]` for named tests; use full AC IDs in assertion annotations, for example `// [AC-027-3] Validate file size`. The script recognizes conventional Node test, Vitest and Playwright declarations in Backend and Frontend test files, including parameterized titles, and AC comments. TODO/FIXME notes are not mapped as evidence. Local inline Markdown file, heading and source-line links are checked; external URL availability is not checked.
+
+Before submitting a PR, update the relevant specs, implementation and test cases, regenerate traceability, run the check, then run the appropriate actual test suites. A successful traceability check is **not** a passing application test report.
+
 
 ## Database migrations
 

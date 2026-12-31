@@ -237,3 +237,24 @@ it("[BR-TASK-07] deadline helper distinguishes overdue, completed, and missing d
   expect(noDeadline.isOverdue).toBe(false);
   expect(noDeadline.dueLabel).toBe("No deadline");
 });
+
+it("[AC-027-13] date-only deadline stays non-overdue until 23:59 Vietnam time", () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date("2026-12-11T16:58:59Z"));
+    expect(evaluateTaskTiming("2026-12-11", null, "todo").isOverdue).toBe(false);
+    vi.setSystemTime(new Date("2026-12-11T16:59:01Z"));
+    expect(evaluateTaskTiming("2026-12-11", null, "todo").isOverdue).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("[AC-010-3] default importance preference maps to the Importance view", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, { status: 200, data: { user: { personalView: "IMPORTANCE" } } })));
+  try {
+    expect(await getSavedViewMode()).toBe("importance");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

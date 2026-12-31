@@ -313,10 +313,24 @@ test(
           },
         });
 
-      // [AC-027-29] Daily group quota, concurrent reservations and next-day reset
+      // [AC-027-29][AC-027-33][AC-027-34] Daily group quota, concurrent reservations and next-day reset
       const { reserveGroupDraft } = await import("../../src/repo/aiUsageRepo");
       const results = await Promise.all(Array.from({ length: 4 }, () => reserveGroupDraft(groupId)));
       assert.equal(results.filter(Boolean).length, 3);
+      await t.test("[AC-027-35] a different group has its own daily quota", async () => {
+        const other = await client.query<{ id: string }>(
+          "INSERT INTO groups (name, host_id) VALUES ('Quota isolation group', $1) RETURNING id", [hostId],
+        );
+        const otherGroupId = other.rows[0].id;
+        try {
+          assert.equal(await reserveGroupDraft(groupId), false);
+          assert.equal(await reserveGroupDraft(otherGroupId), true);
+          const counts = await client.query("SELECT calls FROM group_ai_usage WHERE group_id = $1", [otherGroupId]);
+          assert.equal(counts.rows[0].calls, 1);
+        } finally {
+          await client.query("DELETE FROM groups WHERE id = $1", [otherGroupId]);
+        }
+      });
       await client.query("UPDATE group_ai_usage SET usage_day = usage_day - 1 WHERE group_id = $1", [groupId]);
       assert.equal(await reserveGroupDraft(groupId), true);
       const usage = await client.query("SELECT calls FROM group_ai_usage WHERE group_id = $1", [groupId]);
@@ -477,7 +491,7 @@ test(
       assert.equal(usernameFilter.status, 200);
       assert.equal(((await usernameFilter.json()) as any).data.pagination.total, 1);
 
-      // [AC-022-1] Subtask CRUD
+      // [AC-022-1][AC-022-7][AC-022-8][AC-022-9] Subtask CRUD
       const subtaskUrl = `${taskUrl}/subtasks`;
       const subtaskCreated = await request(subtaskUrl, workerId, "POST", { title: "Worker subtask" });
       assert.equal(subtaskCreated.status, 201);
@@ -499,7 +513,7 @@ test(
       assert.deepEqual(saves.map(r => r.status).sort(), [200, 409]);
       assert.equal((await patch("Reviewed", 3)).status, 200);
       assert.equal(((await (await request(taskUrl, workerId)).json()) as any).data.subtasks.length, 1);
-      // [AC-022-2][AC-022-3][AC-022-6] Subtask deletion and missing-resource response
+      // [AC-022-2][AC-022-3][AC-022-10] Subtask deletion and missing-resource response
       assert.equal((await request(`${subtaskUrl}/${subtask.id}`, outsiderId, "DELETE")).status, 404);
       assert.equal((await request(`${subtaskUrl}/${subtask.id}`, workerId, "DELETE")).status, 204);
       assert.equal((await patch("Deleted", 4)).status, 404);

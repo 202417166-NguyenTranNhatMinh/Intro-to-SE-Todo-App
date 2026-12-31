@@ -99,6 +99,10 @@ test(
       assert.equal(first.status, 201);
       const firstBody = (await first.json()) as any;
       assert.equal(firstBody.data.status, "PENDING");
+      // [AC-016-5] Pending invite does not grant membership/assignee eligibility.
+      assert.equal((await client.query(
+        "SELECT 1 FROM group_members WHERE group_id=$1 AND user_id=$2", [group, worker]
+      )).rowCount, 0);
       // [AC-016-7] Pending invitation count
       const countResponse = await originalFetch(`${base}/api/invitations/pending/count`, {
         headers: { Cookie: `session=${jwt.sign({}, env.jwtSecret, { subject: worker })}` },

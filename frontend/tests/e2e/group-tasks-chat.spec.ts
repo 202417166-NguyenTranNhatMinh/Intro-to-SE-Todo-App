@@ -657,7 +657,7 @@ test("[AC-017-1][AC-017-2][AC-017-3][AC-017-4] Host creates a validated task and
     .toHaveValue("TODO");
 });
 
-test("[AC-018-1][AC-018-2][AC-021-3][AC-019-1] Host edits, reassigns, changes status, unassigns, and deletes a task", async ({
+test("[AC-018-1][AC-018-2][AC-018-5][AC-021-3][AC-019-1] Host edits, reassigns, changes status, unassigns, and deletes a task", async ({
   page,
 }) => {
   // Given
@@ -765,7 +765,7 @@ test("[AC-017-7][AC-018-4][AC-019-2][AC-021-2] Worker cannot create, edit, or de
   ).toBe(true);
 });
 
-test("[AC-022-1][AC-022-4] Members add, complete, rename, and validate subtasks", async ({
+test("[AC-022-1][AC-022-4][AC-022-8][AC-022-9] Members add, complete, rename, and validate subtasks", async ({
   page,
 }) => {
   // Given

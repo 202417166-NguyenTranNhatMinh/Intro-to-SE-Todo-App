@@ -2,7 +2,7 @@
 
 - **Phiên bản:** V1 — phạm vi chức năng hiện có tại ngày 2026-12-31 (migrations 001–015).
 - **Trạng thái tài liệu:** đặc tả V1 theo hiện trạng triển khai; không phải báo cáo nghiệm thu hay cam kết mọi test đã pass.
-- **Danh mục use case và phạm vi:** [Use Case Index](use-case-index.md).
+- **Danh mục use case và phạm vi:** [Requirements Index](requirements-index.md).
 - **Mô hình nghiệp vụ:** [Entity Model](entity-model.md).
 - **Business Rules:** [Auth](auth-feature/business-rules.md), [Personal](personal-feature/business-rules.md), [Task chung](shared/task-business-rules.md), [Group](group-feature/business-rules.md), [AI](ai-feature/business-rules.md), [Workspace](workspace-feature/business-rules.md).
 
@@ -30,7 +30,7 @@ Giúp cá nhân và nhóm nhỏ quản lý công việc trong ứng dụng web c
 | My Teams & Invitations | Tạo nhóm, Managed Teams/Joined Teams, tìm kiếm theo tên/mô tả, số nhóm/thành viên/task đang mở; Host mời bằng username qua Resend, người nhận phản hồi trong hạn 6 ngày và xem số lời mời đến còn hiệu lực. | [Use cases](group-feature/use-cases.md) |
 | Group Tasks & Collaboration | Host CRUD/giao task; mọi thành viên đổi trạng thái, quản lý subtask và bình luận. Lọc theo trạng thái/người được giao, phân trang 20 task, chat từng task và đồng bộ SSE. | [Use cases](group-feature/use-cases.md) |
 | Assigned Group Tasks | Tổng hợp task được giao ở các nhóm, kể cả Done; lọc theo khoảng ngày, phân trang, xem subtask chỉ đọc và mở nhóm nguồn. SSE làm mới task được giao và Calendar. | [UC-026](group-feature/use-cases.md#uc-026-xem-các-task-nhóm-được-giao) |
-| AI Task Suggestion | Host tạo nháp từ văn bản/PDF/DOCX, chỉnh sửa task và subtask, chọn người được giao, Confirm để lưu nguyên tử trong một giao dịch. Không lưu bản nháp để mở lại. | [UC-027](ai-feature/use-cases.md#uc-027-tạo-task-từ-văn-bản-bằng-ai) |
+| AI Task Suggestion | Host tạo nháp từ văn bản/PDF/DOCX, chỉnh sửa task và subtask, chọn người được giao, Confirm để lưu nguyên tử trong một giao dịch. Không lưu bản nháp để mở lại. | [UC-027](ai-feature/use-cases.md#uc-027-tạo-bản-nháp-task-bằng-ai), [UC-033](ai-feature/use-cases.md#uc-033-xem-và-chỉnh-sửa-bản-nháp-ai), [UC-034](ai-feature/use-cases.md#uc-034-xác-nhận-tạo-task-từ-bản-nháp-ai) |
 | Settings & Help | Light/Dark Mode lưu theo tài khoản trên trình duyệt; Help & Docs gồm hướng dẫn, tìm kiếm, lọc chủ đề, FAQ và liên kết điều hướng. | [Use cases](workspace-feature/use-cases.md) |
 
 ### Quy tắc và ràng buộc chính
@@ -63,7 +63,7 @@ Các mục sau là backlog đã được đề xuất trước đây, không đ�
 | Worker rời nhóm | [UC-025](group-feature/use-cases.md#uc-025-rời-nhóm) |
 | Host xem trạng thái lời mời đi và thu hồi lời mời | [UC-015](group-feature/use-cases.md#uc-015-mời-thành-viên-vào-nhóm), [OQ-GRP-07](group-feature/open-questions.md) |
 
-Các đề xuất và câu hỏi khác được ghi trong Open Questions riêng của từng feature. Không có cam kết phiên bản hay ngày thực hiện cho backlog.
+Các câu hỏi chưa chốt về các UC đã liệt kê được ghi trong Open Questions riêng của từng feature. Không có cam kết phiên bản hay ngày thực hiện cho backlog.
 
 ## Out of Scope
 

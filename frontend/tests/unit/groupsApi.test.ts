@@ -123,7 +123,7 @@ test("[AC-017-1] task creation sends the JSON contract and includes session cred
   });
 });
 
-test("[AC-022-1] subtask deletion accepts a 204 response without parsing JSON", async () => {
+test("[AC-022-10] subtask deletion accepts a 204 response without parsing JSON", async () => {
   // Given
   stubFetch(() => jsonResponse(null, 204));
 
@@ -179,7 +179,7 @@ test("[AC-027-2] AI file drafting uses multipart FormData without forcing a JSON
   expect(result).toEqual({ tasks: [] });
 });
 
-test("[AC-027-14][AC-027-15] AI confirmation sends the final tasks payload", async () => {
+test("[AC-034-2] AI confirmation sends the final tasks payload", async () => {
   // Given
   stubFetch(() => jsonResponse({ createdCount: 1 }));
   const tasks = [

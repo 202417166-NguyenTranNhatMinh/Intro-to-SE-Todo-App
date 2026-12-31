@@ -227,7 +227,7 @@ function assertBadRequest(error: unknown): boolean {
 
 test("[SUITE] AI Confirm Service: validation and transaction", async (t) => {
   await t.test(
-    "[AC-027-15][AC-027-16] Host can confirm valid tasks and subtasks",
+    "[AC-034-1][AC-034-2] Host can confirm valid tasks and subtasks",
     async () => {
       const mock = mockDatabase();
 
@@ -271,7 +271,7 @@ test("[SUITE] AI Confirm Service: validation and transaction", async (t) => {
   // 4. PERMISSION TESTS
 
   await t.test(
-    "[AC-027-19] Worker cannot confirm AI draft",
+    "[AC-034-5] Worker cannot confirm AI draft",
     async () => {
       const mock = mockDatabase();
 
@@ -298,7 +298,7 @@ test("[SUITE] AI Confirm Service: validation and transaction", async (t) => {
   );
 
   await t.test(
-    "[AC-027-19] Outsider cannot confirm AI draft",
+    "[AC-034-5] Outsider cannot confirm AI draft",
     async () => {
       const mock = mockDatabase();
 
@@ -326,7 +326,7 @@ test("[SUITE] AI Confirm Service: validation and transaction", async (t) => {
   // 5. INPUT VALIDATION TESTS
 
   await t.test(
-    "[AC-027-17] Invalid task title prevents database writes",
+    "[AC-034-3] Invalid task title prevents database writes",
     async () => {
       const mock = mockDatabase();
 
@@ -354,7 +354,7 @@ test("[SUITE] AI Confirm Service: validation and transaction", async (t) => {
   );
 
   await t.test(
-    "[AC-027-17] Invalid assignee UUID prevents database writes",
+    "[AC-034-3] Invalid assignee UUID prevents database writes",
     async () => {
       const mock = mockDatabase();
 
@@ -381,7 +381,7 @@ test("[SUITE] AI Confirm Service: validation and transaction", async (t) => {
   );
 
   await t.test(
-    "[AC-027-17] Invalid deadline prevents database writes",
+    "[AC-034-3] Invalid deadline prevents database writes",
     async () => {
       const mock = mockDatabase();
 
@@ -410,7 +410,7 @@ test("[SUITE] AI Confirm Service: validation and transaction", async (t) => {
   // 6. ASSIGNEE VALIDATION
 
   await t.test(
-    "[AC-027-18] Non-member assignee triggers rollback",
+    "[AC-034-4] Non-member assignee triggers rollback",
     async () => {
       const mock = mockDatabase({
         acceptAssignee: false,
@@ -444,7 +444,7 @@ test("[SUITE] AI Confirm Service: validation and transaction", async (t) => {
   // 7. TRANSACTION ROLLBACK
 
   await t.test(
-    "[AC-027-20] Subtask INSERT failure triggers rollback",
+    "[AC-034-6] Subtask INSERT failure triggers rollback",
     async () => {
       const mock = mockDatabase({
         failSubtaskInsert: true,

@@ -2,11 +2,10 @@
 
 Các quy tắc dưới đây mô tả nghiệp vụ đã chốt. Xem [REQ-001](../REQ-001-pulseflow-v1.md).
 
-Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không thuộc V1 nằm trong [Out of Scope](out-of-scope.md), trạng thái nằm trong [Use Case Index](../use-case-index.md).
+Các câu hỏi và rule chưa chốt nằm trong [Open Questions](open-questions.md); feature không thuộc V1 nằm trong [Out of Scope](out-of-scope.md), trạng thái nằm trong [Requirements Index](../requirements-index.md).
 
 Quy tắc task chung và quyền trong nhóm được định nghĩa tại [shared](../shared/task-business-rules.md) và [group](../group-feature/business-rules.md).
 
-Các mục được nhóm theo Use Case như Acceptance Criteria. Một BR có thể áp dụng cho nhiều UC; nội dung quy tắc được định nghĩa một lần, các UC khác dẫn liên kết tới cùng BR. Xem [Use Cases](use-cases.md) và [Acceptance Criteria](acceptance-criteria.md).
 
 ---
 
@@ -14,9 +13,9 @@ Luồng tạo nháp và xác nhận đã triển khai. Các chi tiết còn đ�
 
 ---
 
-## UC-027: Tạo task từ văn bản bằng AI
+Các định nghĩa BR được lưu một lần. Quan hệ với UC được quản lý tại [Requirements Index](../requirements-index.md).
 
-**Business Rules liên quan:** [BR-AI-01](#br-ai-01), [BR-AI-02](#br-ai-02), [BR-AI-03](#br-ai-03), [BR-AI-04](#br-ai-04), [BR-AI-05](#br-ai-05), [BR-AI-06](#br-ai-06), [BR-AI-07](#br-ai-07), [BR-AI-08](#br-ai-08), [BR-AI-09](#br-ai-09), [BR-AI-10](#br-ai-10), [BR-AI-11](#br-ai-11), [BR-AI-12](#br-ai-12), [BR-GRP-02](../group-feature/business-rules.md#br-grp-02), [BR-GRP-03](../group-feature/business-rules.md#br-grp-03), [BR-GRP-05](../group-feature/business-rules.md#br-grp-05), [BR-GRP-09](../group-feature/business-rules.md#br-grp-09), [BR-GRP-14](../group-feature/business-rules.md#br-grp-14), [BR-GRP-18](../group-feature/business-rules.md#br-grp-18), [BR-GRP-20](../group-feature/business-rules.md#br-grp-20), [BR-TASK-01](../shared/task-business-rules.md#br-task-01), [BR-TASK-03](../shared/task-business-rules.md#br-task-03), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-15](../shared/task-business-rules.md#br-task-15).
+## Business Rule Definitions
 
 ### BR-AI-01
 

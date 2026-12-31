@@ -221,13 +221,16 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     expect(await screen.findByText("Prepare Final Slides")).toBeInTheDocument();
     expect(within(totalCard).getByText("4")).toBeInTheDocument();
 
-    // [AC-009-1] Subtask toggle
+    // [AC-009-2][AC-009-3] Subtask toggle
     // Expand subtasks on "Overdue Urgent Task" & toggle SubtaskRow checkbox
     const urgentCard = screen.getByText("Overdue Urgent Task").closest("article")!;
     await user.click(within(urgentCard).getByRole("button", { name: "Expand subtasks" }));
     const subtaskCheckbox = within(urgentCard).getByRole("checkbox", { name: "Sub-step A" });
     await user.click(subtaskCheckbox);
     expect(await within(urgentCard).findByText(/1\/1 subtasks/)).toBeInTheDocument();
+    await user.click(within(urgentCard).getByRole("checkbox", { name: "Sub-step A" }));
+    expect(await within(urgentCard).findByText(/0\/1 subtasks/)).toBeInTheDocument();
+    expect(tasks.find(task => task.title === "Overdue Urgent Task")?.subtasks[0].status).toBe("TODO");
 
     // [AC-011-1][AC-011-2][AC-011-3][AC-010-10] Complete and reopen
     // AC-011-1..3 & AC-010-10: Change task status via dropdown -> Done moves to Completed, then reopen -> In progress restores Overdue
@@ -255,6 +258,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     const promotedLaterCard = screen.getByText("Later Normal Task").closest("article")!;
     expect(within(promotedLaterCard).getByRole("button", { name: "★ Important" })).toBeInTheDocument();
 
+    // [AC-007-3] Save edited title
     await user.click(
       within(promotedLaterCard).getByRole("button", { name: "Edit task: Later Normal Task" }),
     );
@@ -457,6 +461,41 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
     ]);
   });
 
+  it("[AC-010-9] reopens a completed task in deadline order in Time view", async () => {
+    const user = userEvent.setup();
+    const base = {
+      description: null, importance: "NORMAL" as const, isOverdue: false,
+      createdAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z", subtasks: [],
+    };
+    let tasks: MockTask[] = [
+      { ...base, id: "early", title: "Early open", status: "TODO", deadline: "2029-12-01T12:00:00+07:00" },
+      { ...base, id: "middle", title: "Middle completed", status: "DONE", deadline: "2029-12-03T12:00:00+07:00" },
+      { ...base, id: "late", title: "Late open", status: "TODO", deadline: "2029-12-10T12:00:00+07:00" },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "/api/auth/me") return json(200, { user: {
+        id: "u1", email: "hang@example.com", displayName: "Hang Le", avatarUrl: null,
+        username: "hangle", personalView: "TIME",
+      } });
+      if (url === "/api/tasks") return json(200, tasks);
+      if (url === "/api/tasks/middle" && init?.method === "PATCH") {
+        tasks = tasks.map(task => task.id === "middle" ? { ...task, ...JSON.parse(String(init.body)) } : task);
+        return json(200, tasks.find(task => task.id === "middle"));
+      }
+      return json(404, null);
+    }));
+    render(<MemoryRouter initialEntries={["/personal"]}>
+      <Routes><Route element={<ProtectedRoute />}><Route path="/personal" element={<PersonalRoute />} /></Route></Routes>
+    </MemoryRouter>);
+    const card = (await screen.findByText("Middle completed")).closest("article")!;
+    await user.selectOptions(within(card).getByLabelText("Task status: Middle completed"), "todo");
+    await vi.waitFor(() => {
+      expect(Array.from(document.querySelectorAll(".pf-task-card .pf-task-title")).map(el => el.textContent))
+        .toEqual(["Early open", "Middle completed", "Late open"]);
+    });
+  });
+
   it("[UC-006][UC-007][UC-008][UC-010] recovers from initial Error via Retry, renders Empty state, and alerts cleanly on CRUD API failures", async () => {
     const user = userEvent.setup();
     const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
@@ -529,7 +568,7 @@ describe("PersonalPage, Overview, ViewPicker, SubtaskRow & DeadlineFields (Integ
       </MemoryRouter>,
     );
 
-    // Error state -> Retry -> Empty state
+    // [AC-010-12] Error state -> Retry -> Empty state
     expect(await screen.findByText("Failed to load personal tasks.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText("No personal tasks yet.")).toBeInTheDocument();

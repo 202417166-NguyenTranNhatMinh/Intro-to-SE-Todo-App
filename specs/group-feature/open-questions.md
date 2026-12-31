@@ -1,39 +1,6 @@
 # Open Questions: Group
 
-Các rule đề xuất trong file này chưa được chốt và chưa áp dụng.
-
-## Feature đang cân nhắc
-
-### OQ-GRP-08: Có chuyển quyền Host hoặc gửi lại lời mời thủ công?
-
-Chuyển quyền khác với việc Host rời nhóm ở OQ-GRP-01. Gửi lại thư khác với gửi lời mời mới khi lời mời cũ đã hết hạn.
-
-### OQ-GRP-01: Host có thể rời nhóm, xóa nhóm hoặc xóa thành viên không?
-
-Cần xác định riêng từng thao tác và cách xử lý dữ liệu liên quan:
-
-- Host rời nhóm.
-- Host xóa nhóm.
-- Host xóa thành viên khỏi nhóm.
-
-### OQ-GRP-02: Có phân trang, sửa, xóa hoặc trả lời lồng nhau cho bình luận không?
-
-Hiện chỉ có xem và gửi bình luận theo task. [API hiện tại](../../docs/api/comments.md) trả danh sách không phân trang.
-
-### OQ-GRP-03: Có gửi thông báo chủ động qua chuông hoặc push khi có bình luận hay thay đổi task không?
-
-### OQ-GRP-04: Có hỗ trợ tệp đính kèm cho task và nhóm không?
-
-## Câu hỏi về feature đã chốt
-
-### OQ-GRP-05 — Đã giải quyết trong V1
-
-Backend từ chối mời người đã là thành viên (409), ghi thành BR-GRP-08 và AC-015-10.
-
-### OQ-GRP-06: Xử lý nhắc việc cho task chưa được giao như thế nào?
-
-**Rule đề xuất (chưa áp dụng):** Không gửi email nhắc việc khi task chưa được giao cho ai.
-
-### OQ-GRP-07: Lời mời đã thu hồi được thể hiện như thế nào?
-
-Thu hồi lời mời là backlog ngoài V1; chưa chốt trạng thái và cách hiển thị lời mời sau khi thu hồi.
+- **OQ-GRP-06:** Có chặn gửi email nhắc việc cho task chưa được giao không?
+  - Tham chiếu: [UC-024](use-cases.md#uc-024-nhắc-việc-qua-email), [BR-REM-01](business-rules.md#br-rem-01), [BR-REM-02](business-rules.md#br-rem-02), [BR-GRP-03](business-rules.md#br-grp-03), [AC-024-5](acceptance-criteria.md#ac-024-5-task-chưa-giao-đề-xuất--oq-grp-06).
+- **OQ-GRP-07:** Trạng thái và cách hiển thị lời mời đã thu hồi là gì?
+  - Tham chiếu: [UC-015](use-cases.md#uc-015-mời-thành-viên-vào-nhóm), [UC-016](use-cases.md#uc-016-trả-lời-lời-mời), [BR-GRP-06](business-rules.md#br-grp-06), [BR-GRP-08](business-rules.md#br-grp-08), [AC-015-6](acceptance-criteria.md#ac-015-6-thu-hồi-lời-mời-pending-future--ngoài-v1), [AC-015-7](acceptance-criteria.md#ac-015-7-không-thu-hồi-lời-mời-đã-trả-lời-future--ngoài-v1), [AC-015-9](acceptance-criteria.md#ac-015-9-host-xem-trạng-thái-lời-mời-đã-gửi-future--ngoài-v1), [AC-016-6](acceptance-criteria.md#ac-016-6-lời-mời-đã-thu-hồi-future--ngoài-v1).

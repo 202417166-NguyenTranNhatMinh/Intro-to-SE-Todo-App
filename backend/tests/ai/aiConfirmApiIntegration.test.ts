@@ -8,6 +8,7 @@ import jwt from "jsonwebtoken";
 import app from "../../src/app";
 import { pool } from "../../src/config/db";
 import { env } from "../../src/config/env";
+import { consumeDraftToken } from "../../src/services/ai/aiDraftLimit";
 
 // 1. TEST DATA
 
@@ -291,7 +292,7 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
 
     // 7. AUTHENTICATION
 
-    await t.test("[AC-027-19] Reject unauthenticated user", async () => {
+    await t.test("[AC-034-5] Reject unauthenticated user", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -319,7 +320,7 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
 
     // 8. PERMISSIONS
 
-    await t.test("[AC-027-19] reject Worker before transaction", async () => {
+    await t.test("[AC-034-5] reject Worker before transaction", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -332,7 +333,7 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
       assert.equal(taskInserts, 0);
     });
 
-    await t.test("[AC-027-19] reject outsider before transaction", async () => {
+    await t.test("[AC-034-5] reject outsider before transaction", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -362,7 +363,7 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
 
     // 10. INVALID TASK TITLE
 
-    await t.test("[AC-027-17] reject invalid task title without INSERT", async () => {
+    await t.test("[AC-034-3] reject invalid task title without INSERT", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -384,7 +385,7 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
 
     // 11. INVALID ASSIGNEE FORMAT
 
-    await t.test("[AC-027-17] Reject invalid assignee UUID", async () => {
+    await t.test("[AC-034-3] Reject invalid assignee UUID", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -407,7 +408,7 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
     // 12. NON-MEMBER ASSIGNEE
 
     await t.test(
-      "[AC-027-17] reject mixed valid and invalid tasks before transaction",
+      "[AC-034-3] reject mixed valid and invalid tasks before transaction",
       async () => {
         resetState();
 
@@ -430,7 +431,7 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
     );
 
     await t.test(
-      "[AC-027-28] reject empty confirmation before transaction",
+      "[AC-034-7] reject empty confirmation before transaction",
       async () => {
         resetState();
 
@@ -448,7 +449,7 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
 
     // 13. SUCCESSFUL CONFIRM
 
-    await t.test("[AC-027-15][AC-027-16] confirm edited tasks and subtasks", async () => {
+    await t.test("[AC-034-1][AC-034-2] confirm edited tasks and subtasks", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -515,9 +516,30 @@ test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
       }
     });
 
+    await t.test("[AC-034-8] confirm succeeds without consuming draft quota", async () => {
+      resetState();
+      // Fill the bucket immediately before Confirm; Confirm must not require a draft token.
+      const now = Date.now();
+      const refunds = Array.from({ length: 3 }, () => consumeDraftToken(hostId, now));
+      try {
+        const response = await sendRequest(hostId, validDraft);
+        assert.equal(response.status, 201);
+        assert.equal(aiCalls, 0);
+        assert.equal(queries.filter(q => q.sql.includes("group_ai_usage")).length, 0);
+      } finally {
+        refunds.forEach(refund => refund());
+      }
+      // Confirm with available credit must leave all three tokens available.
+      const after = Date.now();
+      const response = await sendRequest(hostId, validDraft);
+      assert.equal(response.status, 201);
+      const checks = Array.from({ length: 3 }, () => consumeDraftToken(hostId, after));
+      checks.forEach(refund => refund());
+    });
+
     // 14. TRANSACTION FAILURE
 
-    await t.test("[AC-027-20] INSERT failure triggers rollback", async () => {
+    await t.test("[AC-034-6] INSERT failure triggers rollback", async () => {
       resetState();
       failTaskAt = 2;
 

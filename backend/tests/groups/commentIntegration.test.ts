@@ -166,7 +166,7 @@ test("[SUITE] group comments, assigned tasks and AI confirmation with group and 
       body: JSON.stringify({ tasks }), signal: abort.signal,
     });
     const edited = [{ title: "Edited draft", assigneeId: worker, subtasks: [{ title: "Edited child" }] }];
-    // [AC-027-19][AC-027-28][AC-027-15][AC-027-16] AI confirmation
+    // [AC-034-5][AC-034-7][AC-034-1][AC-034-2] AI confirmation
     assert.equal((await confirmAi(worker, edited)).status, 403);
     assert.equal((await confirmAi(host, [])).status, 400);
     const saved = await confirmAi(host, edited);

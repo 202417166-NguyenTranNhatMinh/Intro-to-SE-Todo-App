@@ -62,3 +62,9 @@ test("[AC-010-4] personal view accepts only configured modes", () => {
     false,
   );
 });
+
+test("[AC-007-4] PATCH rejects whitespace-only task title and invalid deadline", () => {
+  for (const input of [{ title: "   " }, { deadline: "not-a-date" }]) {
+    assert.throws(() => validate(updateTaskSchema, input), { status: 400 });
+  }
+});

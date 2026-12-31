@@ -2,7 +2,7 @@
 
 ## API
 
-Host tạo bản nháp từ văn bản hoặc tài liệu và xác nhận sau khi chỉnh sửa. Phản hồi dùng status/message/data. Xem [UC-027](../../specs/ai-feature/use-cases.md).
+Host tạo bản nháp từ văn bản hoặc tài liệu và xác nhận sau khi chỉnh sửa. Phản hồi dùng status/message/data. Xem [UC-027, UC-033 và UC-034](../../specs/ai-feature/use-cases.md).
 
 Body dạng đối tượng dùng JSON, riêng upload dùng multipart/form-data. Mã 500 áp dụng khi server gặp lỗi ngoài dự kiến. HTTP 204 không trả body.
 
@@ -58,7 +58,7 @@ Task nháp gồm title, description, deadline ISO hoặc null và subtasks [{tit
 
 Phản hồi khi thiếu cấu hình AI, lỗi kết nối hoặc dữ liệu từ provider không hợp lệ là 503. Ví dụ quota ngày: `{"status":429,"message":"This team has used all 3 AI requests for today.","data":{"retryAfter":3600,"limit":"daily"}}`.
 
-Bản nháp chỉ tồn tại trong bộ nhớ. Khi xác nhận, backend kiểm tra tiêu đề, deadline, subtask và tư cách thành viên của người được giao trước khi lưu. Xem [OpenAPI](../design/openapi.yaml) và [các giới hạn còn chờ chốt](../../specs/ai-feature/open-questions.md#oq-ai-08-giới-hạn-đầu-vào-và-số-task-cho-ai-tạo-task-là-bao-nhiêu).
+Bản nháp chỉ tồn tại trong bộ nhớ. Khi xác nhận, backend kiểm tra tiêu đề, deadline, subtask và tư cách thành viên của người được giao trước khi lưu. Xem [OpenAPI](../design/openapi.yaml) và [các giới hạn còn chờ chốt](../../specs/ai-feature/open-questions.md).
 
 Chạy `npm ci` tại backend. 20 MiB là giới hạn tệp tải lên, không phải giới hạn độ dài văn bản sau trích xuất. Gemini là mặc định. Chỉ cần cấu hình AI_API_KEY và AI_MODEL (nếu dùng OpenAI, thêm AI_PROVIDER=openai) trong backend/.env rồi restart. Chỉ Host có session và username. Không đưa khóa lên frontend.
 
@@ -75,7 +75,7 @@ GroupTasksPage mở AiTaskSuggestionModal cho Host theo groupId. Bước Input c
 - **Input (BR-AI-10):** API tạo nháp trả 200 với `data.tasks: []`. AiTaskSuggestionModal giữ văn bản hoặc tệp đã chọn và hướng dẫn bổ sung nội dung ngay tại Input. Lượt gọi LLM vẫn tính theo BR-AI-09.
 - **Review (BR-AI-11):** Khi Host xóa task cuối, popup hiện “Add at least one task to enable Confirm.” phía trên hàng nút, dùng màu vàng theo theme và `role="status"`. Confirm bị khóa nên không gửi yêu cầu lưu. + Add Task ẩn cảnh báo và bật lại Confirm, Back quay về Input. Nếu gọi trực tiếp với danh sách rỗng, API confirm trả 400 trước khi ghi DB. Cả hai luồng đều không phát SSE.
 
-Xem [AC-027-25 và AC-027-28](../../specs/ai-feature/acceptance-criteria.md).
+Xem [AC-027-25, AC-033-3 và AC-034-7](../../specs/ai-feature/acceptance-criteria.md).
 
 ### Xử lý phía backend
 

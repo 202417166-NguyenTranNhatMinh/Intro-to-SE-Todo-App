@@ -1,5 +1,7 @@
 # Acceptance Criteria
 
+**Truy vết:** [Requirements Index](../requirements-index.md) · [Test AC Index](../../docs/testing/test-ac-index.md).
+
 - **Business Rules:** [personal](business-rules.md), [task chung](../shared/task-business-rules.md).
 
 - **Quy ước mã:** `AC-<UC>-<số>`, ví dụ AC-001-1 thuộc UC-001. Mỗi test tự động nên mang tên AC mà nó bảo vệ.
@@ -49,6 +51,14 @@ Thì: bị từ chối, task không đổi
 
 ---
 
+### AC-007-3: Lưu nội dung task hợp lệ
+
+Khi chủ task sửa tiêu đề, mô tả hoặc deadline hợp lệ và lưu, dữ liệu mới được lưu và hiển thị theo cách xem hiện tại.
+
+### AC-007-4: Từ chối sửa dữ liệu không hợp lệ
+
+Khi chủ task sửa tiêu đề thành rỗng hoặc gửi dữ liệu không hợp lệ, hệ thống từ chối và giữ dữ liệu cũ.
+
 ## UC-008: Xóa task cá nhân
 
 ### AC-008-1: Xóa task cha
@@ -70,6 +80,22 @@ Khi: tạo subtask từ task A
 Thì: subtask thuộc task A và có trạng thái riêng
 
 ---
+
+### AC-009-2: Xem danh sách subtask
+
+Khi mở rộng task có subtask, chỉ hiển thị danh sách subtask thuộc task đó và trạng thái từng subtask.
+
+### AC-009-3: Đổi trạng thái subtask
+
+Khi chủ task chọn hoặc bỏ chọn checkbox, subtask chuyển giữa Done và Todo; số hoàn thành cập nhật, trạng thái task cha không tự đổi.
+
+### AC-009-4: Thêm hoặc xóa subtask khi sửa task
+
+Khi chủ task thêm hoặc xóa subtask trong popup rồi lưu, danh sách cập nhật theo thay đổi; hủy sửa không áp dụng.
+
+### AC-009-5: Không quản lý subtask của người khác
+
+Người khác không được sửa subtask thông qua task không thuộc mình; dữ liệu không đổi.
 
 ## UC-010: Xem danh sách task cá nhân
 
@@ -133,6 +159,10 @@ Khi: người dùng mở danh sách cá nhân
 Thì: chỉ có nút chuyển cách xem, không có bộ lọc và không có ô tìm kiếm
 
 ---
+
+### AC-010-12: Danh sách cá nhân rỗng
+
+Khi tài khoản không có task cá nhân, My Tasks hiển thị trạng thái trống.
 
 ## UC-011: Đổi trạng thái task cá nhân
 

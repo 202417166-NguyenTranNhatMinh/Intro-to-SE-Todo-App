@@ -337,6 +337,37 @@ test("[SUITE] Personal Task: Backend Acceptance Criteria", { skip: process.env.R
       },
     );
 
+    await t.test("[AC-007-3][AC-007-4] edit task fields and reject invalid title without changing storage", async () => {
+      const task = await createTask(userA, { title: "Before" });
+      const updated = await patchTask(userA, task.id, {
+        title: "After", description: "Edited description", deadline: "2029-01-01T12:00:00+07:00",
+      });
+      assert.equal(updated.title, "After");
+      assert.equal(updated.deadline, "2029-01-01T05:00:00.000Z");
+      const invalid = await request(userA, "PATCH", "/" + task.id, { title: "   " });
+      assert.equal(invalid.status, 400);
+      const persisted = await pool.query("SELECT title, description FROM tasks WHERE id = $1", [task.id]);
+      assert.equal(persisted.rows[0].title, "After");
+      assert.equal(persisted.rows[0].description, "Edited description");
+    });
+
+    await t.test("[AC-009-3][AC-009-4][AC-009-5] replace and toggle personal subtasks with owner isolation", async () => {
+      const task = await createTask(userA, { title: "Subtask parent", subtasks: [{ title: "Keep" }, { title: "Remove" }] });
+      const [keep, remove] = task.subtasks;
+      const updated = await patchTask(userA, task.id, {
+        subtasks: [{ id: keep.id, title: keep.title, status: "DONE" }, { title: "New" }],
+      });
+      assert.equal(updated.status, task.status);
+      assert.equal(updated.subtasks.find(s => s.id === keep.id)?.status, "DONE");
+      assert.ok(updated.subtasks.some(s => s.title === "New"));
+      assert.ok(!updated.subtasks.some(s => s.id === remove.id));
+      const forbidden = await request(userB, "PATCH", "/" + task.id, { subtasks: [] });
+      assert.equal(forbidden.status, 404);
+      const stored = await pool.query("SELECT id, status FROM subtasks WHERE task_id = $1", [task.id]);
+      assert.equal(stored.rowCount, 2);
+      assert.equal(stored.rows.find(row => row.id === keep.id)?.status, "DONE");
+    });
+
     // 8. STATUS AND OVERDUE
 
     await t.test(

@@ -135,7 +135,7 @@ function assignedTask(index: number) {
   };
 }
 
-test("[AC-032-1][AC-032-2] My Teams filters by role and team name", async ({
+test("[AC-032-1][AC-032-2][AC-032-3] My Teams filters by role and team name", async ({
   page,
 }) => {
   // Given
@@ -153,7 +153,11 @@ test("[AC-032-1][AC-032-2] My Teams filters by role and team name", async ({
   await expect(
     page.getByRole("heading", { name: "Alpha Project" }),
   ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Invite member" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open team" })).toBeVisible();
   await page.getByRole("tab", { name: /Joined Teams/ }).click();
+  await expect(page.getByRole("button", { name: "Invite member" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open team" })).toBeVisible();
 
   // Then
   await expect(
@@ -480,4 +484,32 @@ test("[AC-026-5] Assigned group tasks show an empty state when there are no resu
   await expect(
     page.getByRole("navigation", { name: "Assigned task pages" }),
   ).toContainText("Page 1 of 1 · 0 tasks");
+});
+
+test("[AC-026-4] reassigned task disappears after assigned-task SSE refresh", async ({ page }) => {
+  await mockAuthenticatedShell(page);
+  let items = [assignedTask(1)];
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/api\/users\/me\/group-tasks(?:\?.*)?$/, route =>
+    fulfillJson(route, { items, pagination: { page: 1, limit: 20, total: items.length } }),
+  );
+  await page.route("**/api/users/me/group-tasks/events", async route => {
+    await gate;
+    await route.fulfill({
+      status: 200,
+      headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+      body: "event: assigned-tasks.changed\ndata: {}\n\n",
+    });
+  });
+  try {
+    await page.goto("/group-tasks", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Assigned task 1", exact: true })).toBeVisible();
+    items = [];
+    release();
+    await expect(page.getByRole("heading", { name: "Assigned task 1", exact: true })).toHaveCount(0);
+    await expect(page.getByText("No assigned tasks found.")).toBeVisible();
+  } finally {
+    release();
+  }
 });

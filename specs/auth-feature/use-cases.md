@@ -6,13 +6,11 @@
 - **Quy ước:** use case mô tả các chức năng đã chốt; chi tiết chưa chốt nằm trong [Open Questions](open-questions.md). Tiêu chí chấp nhận nằm ở `acceptance-criteria.md` cùng thư mục (mã AC-<UC>-<số>).
 - **Ngày:** các ví dụ về ngày theo giờ Việt Nam (UTC+7).
 
-Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
+Danh mục use case toàn dự án: [requirements-index.md](../requirements-index.md).
 
 ---
 
 ## UC-001: Đăng nhập bằng Google
-**Liên quan:** US-01 · [BR-AUTH-01](business-rules.md#br-auth-01), [BR-AUTH-02](business-rules.md#br-auth-02), [BR-AUTH-03](business-rules.md#br-auth-03), [BR-AUTH-05](business-rules.md#br-auth-05), [BR-AUTH-09](business-rules.md#br-auth-09)
-
 **Tác nhân:** Người dùng
 **Điểm bắt đầu:** Chọn Get Started → Welcome back → Continue with Google
 
@@ -39,7 +37,6 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-002: Chọn username lần đầu
 
-**Liên quan:** US-02 · [BR-AUTH-02](business-rules.md#br-auth-02), [BR-AUTH-05](business-rules.md#br-auth-05), [BR-AUTH-06](business-rules.md#br-auth-06)
 **Tác nhân:** Người dùng đã đăng nhập nhưng chưa có username.
 
 **Luồng chính**
@@ -53,7 +50,6 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-003: Xem Profile
 
-**Liên quan:** US-03
 **Tác nhân:** Người dùng đã đăng nhập.
 
 **Luồng chính**
@@ -63,7 +59,6 @@ Người dùng mở Profile để xem tên hiển thị, email, ảnh đại di�
 
 ## UC-004: Đổi username
 
-**Liên quan:** US-04 · [BR-AUTH-05](business-rules.md#br-auth-05), [BR-AUTH-06](business-rules.md#br-auth-06)
 **Tác nhân:** Người dùng đã đăng nhập và đã chọn username.
 **Điểm bắt đầu:** Người dùng chọn đổi username trong Profile.
 
@@ -84,28 +79,47 @@ Username dùng để hiển thị và tìm thành viên; việc đổi username 
 
 ## UC-005: Đăng xuất
 
-**Liên quan:** US-05 · [BR-AUTH-04](business-rules.md#br-auth-04)
 **Tác nhân:** Người dùng đã đăng nhập.
 
 **Luồng chính**
 Người dùng bấm "Đăng xuất"; hệ thống xóa cookie phiên trên thiết bị hiện tại và chuyển về trang đăng nhập. Token đã sao chép không bị thu hồi trước khi hết hạn.
 
-## UC-028: Đăng ký và đăng nhập bằng mật khẩu
+## UC-028: Đăng ký tài khoản bằng email
 
-**Liên quan:** US-37 · [BR-AUTH-01](business-rules.md#br-auth-01), [BR-AUTH-02](business-rules.md#br-auth-02), [BR-AUTH-05](business-rules.md#br-auth-05), [BR-AUTH-08](business-rules.md#br-auth-08), [BR-AUTH-09](business-rules.md#br-auth-09), [BR-AUTH-10](business-rules.md#br-auth-10)
+**Tác nhân:** Người chưa có tài khoản.
+1. Từ Welcome back, chọn Create an account, nhập tên, email, mật khẩu và xác nhận.
+2. Backend kiểm tra dữ liệu và email chuẩn hóa, lưu đăng ký chờ và gửi link xác minh.
+3. Màn hình Check your email hướng dẫn xác minh (UC-035). Chưa tạo user hoặc phiên.
+**Ngoại lệ:** Email đã tồn tại hoặc đăng ký chờ còn hạn bị từ chối. Khi link hết hạn hoặc gửi email lỗi, người dùng đăng ký lại. Không có resend. Áp dụng BR-AUTH-01, BR-AUTH-09 và BR-AUTH-10.
 
-**Luồng chính:** Get Started mở Welcome back. Người dùng chọn Create an account, nhập tên, email, mật khẩu và xác nhận trên form. Sau khi gửi form, hệ thống lưu đăng ký chờ và gửi link qua email; màn hình Check your email hướng dẫn xác minh. Người dùng mở link, hệ thống xác minh token còn hạn và tạo tài khoản, sau đó hiển thị Email verified. Người dùng chọn Continue to login, đăng nhập rồi chọn username nếu thiếu. Link hết hạn hoặc không hợp lệ dẫn đến đăng ký lại (không gửi lại link). Đăng nhập đúng mật khẩu khi đăng ký còn chờ xác minh bị từ chối; sau khi đăng nhập thành công, tài khoản chưa có username chuyển đến UC-002. Các yêu cầu xác thực chịu giới hạn BR-AUTH-10. Email đã có tài khoản hoặc đăng ký chờ còn hạn bị từ chối. Google callback gặp email của tài khoản mật khẩu sẽ quay về Welcome back và hướng dẫn đăng nhập bằng mật khẩu.
+## UC-029: Yêu cầu khôi phục mật khẩu
 
-## UC-029: Khôi phục mật khẩu
+**Tác nhân:** Người quên mật khẩu.
+1. Chọn Forgot password, nhập email và gửi.
+2. Backend trả xác nhận 202 trước khi tra tài khoản và gửi thư nền, nếu yêu cầu hợp lệ trong hạn mức.
+3. Tài khoản mật khẩu nhận link reset (UC-037); tài khoản Google nhận hướng dẫn đăng nhập Google; email chưa đăng ký không nhận thư. Màn hình xác nhận dùng chung.
+**Ngoại lệ:** Quá hạn mức trả 429; lỗi gửi thư được xử lý phía server, không tiết lộ tài khoản.
 
-**Liên quan:** US-38 · [BR-AUTH-01](business-rules.md#br-auth-01), [BR-AUTH-07](business-rules.md#br-auth-07), [BR-AUTH-08](business-rules.md#br-auth-08), [BR-AUTH-10](business-rules.md#br-auth-10)
+## UC-035: Xác minh email đăng ký
 
-1. Người dùng chọn Forgot password và nhập email. Hệ thống xác nhận tiếp nhận trước khi tra cứu tài khoản và xử lý gửi thư ở nền. Chỉ tài khoản mật khẩu nhận email có nút Reset password.
-2. Nút mở /reset-password?token=... với hai trường mật khẩu mới và xác nhận. Cancel quay về /login, giữ nguyên mật khẩu.
-3. Khi xác nhận khớp và token hợp lệ, hệ thống đổi mật khẩu, vô hiệu hóa link và chuyển về /login để đăng nhập lại. Link sai, hết hạn hoặc đã dùng bị từ chối.
+**Tác nhân:** Người có đăng ký chờ.
+1. Người dùng mở link trong email, backend đối chiếu token còn hạn, dùng một lần.
+2. Backend tạo tài khoản và tiêu thụ đăng ký chờ nguyên tử; không tạo phiên.
+3. Email verified cho phép Continue to login (UC-036).
+**Ngoại lệ:** Link sai, hết hạn hoặc dùng rồi bị từ chối. Đăng ký lại nếu cần link mới; không có resend. Áp dụng BR-AUTH-09 và BR-AUTH-10.
 
-**BR-AUTH-01:** Mật khẩu mới khi đăng ký hoặc đặt lại dài 6–128 ký tự (đơn vị UTF-16), có ít nhất một chữ hoa và một dấu câu hoặc ký hiệu Unicode (ví dụ !, @, #). Khoảng trắng không tính là ký tự đặc biệt. Đăng nhập vẫn chấp nhận mật khẩu cũ.
+## UC-036: Đăng nhập bằng email và mật khẩu
 
-**UC-029:** Màn hình xác nhận dùng chung. Email Google nhận hướng dẫn về /login và chọn Continue with Google, không có token. Tài khoản mật khẩu nhận nút Reset password. Email chưa đăng ký không nhận thư.
+**Tác nhân:** Người có tài khoản mật khẩu.
+1. Từ Welcome back, nhập email và mật khẩu.
+2. Backend xác thực mật khẩu; nếu đúng, tạo phiên 7 ngày.
+3. Người chưa có username chuyển đến UC-002; người đã có vào ứng dụng.
+**Ngoại lệ:** Sai mật khẩu trả 401; đăng ký chờ chưa xác minh bị từ chối 403. Tài khoản Google không tự liên kết với tài khoản mật khẩu. Áp dụng hạn mức BR-AUTH-10.
 
-**Giới hạn yêu cầu:** Luồng khôi phục mật khẩu và đặt lại mật khẩu chịu hạn mức BR-AUTH-10; yêu cầu vượt hạn nhận 429, không thuộc trường hợp phản hồi 202 của BR-AUTH-08.
+## UC-037: Đặt lại mật khẩu qua link
+
+**Tác nhân:** Người có link reset.
+1. Mở /reset-password?token=...; nhập mật khẩu mới và xác nhận.
+2. Backend kiểm tra quy tắc mật khẩu BR-AUTH-01 và token còn hạn, dùng một lần.
+3. Đổi mật khẩu, vô hiệu hóa link, chuyển về /login để đăng nhập lại.
+**Ngoại lệ:** Link sai, hết hạn hoặc đã dùng bị từ chối. Cancel về /login, giữ nguyên mật khẩu và hiệu lực link. Mật khẩu mới không hợp lệ không tiêu thụ token. Quá hạn mức trả 429.

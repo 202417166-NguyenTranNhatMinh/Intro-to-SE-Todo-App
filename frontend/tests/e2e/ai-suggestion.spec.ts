@@ -308,7 +308,7 @@ test("[AC-027-6] Host sees pf-ai-fab and opens AiTaskSuggestionModal; Worker doe
   ).toHaveCount(0);
 });
 
-test("[AC-027-1][AC-027-5][AC-027-21] Paste text generates an unsaved task preview; empty text is rejected", async ({
+test("[AC-027-1][AC-027-5][AC-033-2] Paste text generates an unsaved task preview; empty text is rejected", async ({
   page,
 }) => {
   // Given
@@ -410,7 +410,7 @@ test("[AC-027-2] Host uploads a DOCX from memory and sees the draft preview", as
   expect(state.fileRequests[0].postData).toContain("sample.docx");
 });
 
-test("[AC-027-3] Unsupported and over-limit files are rejected by current FE validation", async ({
+test("[AC-027-3][AC-027-30] Unsupported and over-limit files are rejected by current FE validation", async ({
   page,
 }) => {
   // TODO: update if OQ-AI-08 / AC-027-24 changes
@@ -456,7 +456,7 @@ test("[AC-027-3] Unsupported and over-limit files are rejected by current FE val
   expect(state.fileRequests).toHaveLength(0);
 });
 
-test("[AC-027-14][AC-027-15][AC-027-16] Edited preview payload is confirmed and appears in group tasks", async ({
+test("[AC-033-1][AC-033-5][AC-034-1][AC-034-2] Edited preview payload is confirmed and appears in group tasks", async ({
   page,
 }) => {
   // Given
@@ -495,7 +495,10 @@ test("[AC-027-14][AC-027-15][AC-027-16] Edited preview payload is confirmed and 
     .fill("  Confirm the edited output  ");
   await review.getByLabel("Deadline Date").fill("2027-01-02");
   await review.getByLabel("Deadline Time").fill("09:30");
-  await review.getByLabel("Assignee (Optional)").selectOption(WORKER_ID);
+  const assignee = review.getByLabel("Assignee (Optional)");
+  await expect(assignee.locator("option")).toHaveCount(3);
+  await expect(assignee.locator("option")).toHaveText(["Unassigned", "@host_user", "@worker_one"]);
+  await assignee.selectOption(WORKER_ID);
   await review.getByPlaceholder("Subtask title").first().fill("Refined subtask");
   await review.getByRole("button", { name: "Remove subtask" }).last().click();
 
@@ -620,7 +623,7 @@ test("[AC-027-29] Mocked daily quota error shows the FE quota message and keeps 
   expect(state.confirmRequests).toHaveLength(0);
 });
 
-test("[UC-027] A confirm API error keeps the edited preview available for retry", async ({
+test("[UC-034] A confirm API error keeps the edited preview available for retry", async ({
   page,
 }) => {
   // Given
@@ -659,5 +662,31 @@ test("[UC-027] A confirm API error keeps the edited preview available for retry"
   );
   await expect(review).toBeVisible();
   expect(state.confirmRequests).toHaveLength(1);
+  expect(state.tasks).toHaveLength(0);
+});
+
+test("[AC-033-3][AC-033-4] empty Review disables Confirm and adding a task restores it", async ({ page }) => {
+  const state = await setupAiPage(page, {
+    drafts: [{ title: "Draft task", description: null, deadline: null, subtasks: [] }],
+  });
+  await page.goto(groupTasksUrl);
+  await page.getByRole("button", { name: "Open AI Task Suggestion" }).click();
+  const input = page.getByRole("dialog", { name: "Suggest Tasks with AI" });
+  await input.getByRole("tab", { name: "Paste Text" }).click();
+  await input.getByRole("textbox", { name: "Project requirements or meeting notes" }).fill("Create one task.");
+  await input.getByRole("button", { name: "Generate Suggestions" }).click();
+  const review = page.getByRole("dialog", { name: "Review & Edit Suggested Tasks" });
+  await review.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(review.getByText("Add at least one task to enable Confirm.")).toBeVisible();
+  await expect(review.getByRole("button", { name: /Confirm & Create/ })).toBeDisabled();
+  await review.getByRole("button", { name: "+ Add Task", exact: true }).click();
+  await review.getByPlaceholder("Task title", { exact: true }).fill("Replacement");
+  await expect(review.getByRole("button", { name: /Confirm & Create/ })).toBeEnabled();
+  await review.getByRole("button", { name: "+ Add subtask", exact: true }).click();
+  await review.getByPlaceholder("Subtask title").fill("Added");
+  await expect(review.getByPlaceholder("Subtask title")).toHaveValue("Added");
+  await review.getByRole("button", { name: "Remove subtask" }).click();
+  await expect(review.getByPlaceholder("Subtask title")).toHaveCount(0);
+  expect(state.confirmRequests).toHaveLength(0);
   expect(state.tasks).toHaveLength(0);
 });

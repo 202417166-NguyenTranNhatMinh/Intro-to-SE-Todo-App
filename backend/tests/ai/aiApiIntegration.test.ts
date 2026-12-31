@@ -49,6 +49,7 @@ test("[SUITE] AI API: authentication, permissions and draft generation", async (
   let baseUrl = "";
 
   let dailyFull = false;
+  let successfulReservations = 0;
   let aiCalls = 0;
   let roleLookups = 0;
   let capturedAiRequest: unknown = null;
@@ -94,7 +95,11 @@ test("[SUITE] AI API: authentication, permissions and draft generation", async (
     }
 
     if (sql.includes("from group_ai_usage")) return { rows: [] };
-    if (sql.includes("insert into group_ai_usage")) return { rows: dailyFull ? [] : [{ calls: 1 }] };
+    if (sql.includes("insert into group_ai_usage")) {
+      if (dailyFull) return { rows: [] };
+      successfulReservations++;
+      return { rows: [{ calls: 1 }] };
+    }
     if (sql.includes("from groups g")) {
       roleLookups++;
 
@@ -411,8 +416,9 @@ test("[SUITE] AI API: authentication, permissions and draft generation", async (
 
     // 14. PROVIDER ERROR
 
-    await t.test("[AC-027-26] Handle LLM provider failure", async () => {
+    await t.test("[AC-027-26][AC-027-32] Handle LLM provider failure", async () => {
       const before = aiCalls;
+      const reservationsBefore = successfulReservations;
       mockedAiStatus = 503;
 
       try {
@@ -423,6 +429,7 @@ test("[SUITE] AI API: authentication, permissions and draft generation", async (
 
         assert.equal(response.status, 503);
         assert.equal(aiCalls, before + 1);
+        assert.equal(successfulReservations, reservationsBefore + 1);
       } finally {
         mockedAiStatus = 200;
       }
