@@ -10,7 +10,7 @@ import { pool } from "../../src/config/db";
 import { env } from "../../src/config/env";
 
 test(
-  "Google Authentication: real PostgreSQL and mocked OAuth",
+  "[SUITE] Google Authentication: real PostgreSQL and mocked OAuth",
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
   async (t) => {
     const suffix = randomUUID().replace(/-/g, "");
@@ -173,7 +173,7 @@ test(
       // 4. FIRST GOOGLE LOGIN
 
       await t.test(
-        "AC-001-1: first verified Google login creates user and seven-day session",
+        "[AC-001-1] first verified Google login creates user and seven-day session",
         async () => {
           const before = await findGoogleUsers(googleId);
           assert.equal(before.length, 0);
@@ -223,7 +223,7 @@ test(
       // 5. REPEATED LOGIN
 
       await t.test(
-        "AC-001-2: repeated Google login reuses the existing user",
+        "[AC-001-2] repeated Google login reuses the existing user",
         async () => {
           const response = await googleLogin("again");
 
@@ -240,7 +240,7 @@ test(
       // 6. EMAIL CHANGE
 
       await t.test(
-        "AC-001-3: changed Google email preserves account identity",
+        "[AC-001-3] changed Google email preserves account identity",
         async () => {
           const response = await googleLogin("changed");
 
@@ -264,7 +264,7 @@ test(
       // 7. UNVERIFIED EMAIL
 
       await t.test(
-        "AC-001-4: unverified Google email creates no account or session",
+        "[AC-001-4] unverified Google email creates no account or session",
         async () => {
           const response = await googleLogin("unverified");
 

@@ -15,7 +15,7 @@ const USER_ID = "11111111-1111-4111-8111-111111111111";
 
 const { requests, jsonResponse, stubFetch, parsedBody } = createFetchMock();
 
-test("[AC-004-1][AC-004-2][Unit] username availability query and change request preserve their API contracts", async () => {
+test("[AC-004-1][AC-004-2] username availability query and change request preserve their API contracts", async () => {
   // Given
   stubFetch((request) =>
     request.url.includes("username-availability")
@@ -48,7 +48,7 @@ test("[AC-004-1][AC-004-2][Unit] username availability query and change request 
   expect(parsedBody(requests[1])).toEqual({ username: "new_handle" });
 });
 
-test("[FE-SMOKE][Unit] current-user API treats 401 as signed out and surfaces server failures", async () => {
+test("[TECH] current-user API treats 401 as signed out and surfaces server failures", async () => {
   // Given
   stubFetch(() => jsonResponse(null, 401, "Unauthenticated"));
 
@@ -68,7 +68,7 @@ test("[FE-SMOKE][Unit] current-user API treats 401 as signed out and surfaces se
   await expect(failure).rejects.toThrow("Could not load your account (HTTP 500).");
 });
 
-test("[AC-028-3][FE-SMOKE][Unit] account validation helpers reject malformed email and weak passwords", () => {
+test("[AC-028-3] account validation helpers reject malformed email and weak passwords", () => {
   // Given
   const malformedEmail = "not-an-email";
   const weakPassword = "short";

@@ -43,7 +43,7 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     clearPendingInvitation();
   });
 
-  it("renders LandingPage navigation links to sign in", () => {
+  it("[TECH] renders LandingPage navigation links to sign in", () => {
     render(
       <MemoryRouter>
         <LandingPage />
@@ -55,7 +55,7 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/login");
   });
 
-  it("handles auth retry, passwordUpdated notice, validation, invalid credentials, and login success", async () => {
+  it("[AC-028-1] handles auth retry, passwordUpdated notice, validation, invalid credentials, and login success", async () => {
     const user = userEvent.setup();
     const authedUser = {
       id: "user-1",
@@ -105,7 +105,7 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(await screen.findByText("PERSONAL WORKSPACE")).toBeInTheDocument();
   });
 
-  it("AC-028-2..4 & BR-AUTH-09: validates RegisterPage, renders Check your email, and handles VerifyEmailPage states", async () => {
+  it("[AC-028-2][AC-028-3][AC-028-4] validates RegisterPage, renders Check your email, and handles VerifyEmailPage states", async () => {
     const user = userEvent.setup();
     const validToken = "a".repeat(64);
     const expiredToken = "b".repeat(64);
@@ -207,7 +207,7 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(screen.getByRole("link", { name: "Continue to login" })).toHaveAttribute("href", "/login");
   });
 
-  it("AC-029-0..4: covers ForgotPasswordPage server errors, ResetPasswordPage expired-token & cancel, and valid reset", async () => {
+  it("[AC-029-0][AC-029-1][AC-029-2] covers ForgotPasswordPage server errors, ResetPasswordPage expired-token & cancel, and valid reset", async () => {
     const user = userEvent.setup();
     let failForgot = true;
 
@@ -293,7 +293,7 @@ describe("Auth pages & ProtectedRoute (Integration)", () => {
     expect(await screen.findByText("LOGIN AFTER RESET")).toBeInTheDocument();
   });
 
-  it("UC-002 & AC-005-1: checks ChooseUsernamePage suggestions, uppercase normalization, sign out, and ProtectedRoute guards", async () => {
+  it("[AC-002-1][AC-002-2][AC-002-3][AC-005-1] checks ChooseUsernamePage suggestions, uppercase normalization, sign out, and ProtectedRoute guards", async () => {
     const user = userEvent.setup();
     let currentUser: {
       id: string;

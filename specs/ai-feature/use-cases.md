@@ -12,7 +12,7 @@ Danh mục use case toàn dự án: [use-case-index.md](../use-case-index.md).
 
 ## UC-027: Tạo task từ văn bản bằng AI
 **Trạng thái:** Đã triển khai
-**Liên quan:** US-32, US-33, US-34, US-35, US-36 · BR-AI-01 đến BR-AI-05, BR-AI-06, BR-AI-07, BR-AI-08, BR-AI-09 đến BR-AI-12, BR-GRP-02, BR-GRP-03, BR-GRP-05, BR-GRP-09, BR-TASK-07
+**Liên quan:** US-32, US-33, US-34, US-35, US-36 · [BR-AI-01](business-rules.md#br-ai-01), [BR-AI-02](business-rules.md#br-ai-02), [BR-AI-03](business-rules.md#br-ai-03), [BR-AI-04](business-rules.md#br-ai-04), [BR-AI-05](business-rules.md#br-ai-05), [BR-AI-06](business-rules.md#br-ai-06), [BR-AI-07](business-rules.md#br-ai-07), [BR-AI-08](business-rules.md#br-ai-08), [BR-AI-09](business-rules.md#br-ai-09), [BR-AI-10](business-rules.md#br-ai-10), [BR-AI-11](business-rules.md#br-ai-11), [BR-AI-12](business-rules.md#br-ai-12), [BR-GRP-02](../group-feature/business-rules.md#br-grp-02), [BR-GRP-03](../group-feature/business-rules.md#br-grp-03), [BR-GRP-05](../group-feature/business-rules.md#br-grp-05), [BR-GRP-09](../group-feature/business-rules.md#br-grp-09), [BR-GRP-14](../group-feature/business-rules.md#br-grp-14), [BR-GRP-18](../group-feature/business-rules.md#br-grp-18), [BR-GRP-20](../group-feature/business-rules.md#br-grp-20), [BR-TASK-01](../shared/task-business-rules.md#br-task-01), [BR-TASK-03](../shared/task-business-rules.md#br-task-03), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-15](../shared/task-business-rules.md#br-task-15)
 
 **Tác nhân:** Host
 **Điểm bắt đầu:** Host mở AI Task Suggestion trong nhóm để dán văn bản hoặc tải PDF/DOCX.

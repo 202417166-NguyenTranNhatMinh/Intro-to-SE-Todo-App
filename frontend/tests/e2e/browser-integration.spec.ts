@@ -596,7 +596,7 @@ async function setupAccountBackend(
   return state;
 }
 
-test("[AC-020-3][AC-020-5][AC-020-9][Integration] combined member/status filters and Previous/Next send exact page queries", async ({
+test("[AC-020-3][AC-020-5][AC-020-9] combined member/status filters and Previous/Next send exact page queries", async ({
   page,
 }) => {
   // Given
@@ -656,7 +656,7 @@ test("[AC-020-3][AC-020-5][AC-020-9][Integration] combined member/status filters
   expect(combinedQuery?.url.searchParams.get("limit")).toBe("20");
 });
 
-test("[AC-017-1][AC-018-1][AC-018-2][AC-019-1][AC-022-1][Integration] task and subtask actions use service payloads and refresh page state", async ({
+test("[AC-017-1][AC-017-2][UC-018][AC-021-3][AC-019-1][AC-022-1] task and subtask actions use service payloads and refresh page state", async ({
   page,
 }) => {
   // Given
@@ -780,7 +780,7 @@ test("[AC-017-1][AC-018-1][AC-018-2][AC-019-1][AC-022-1][Integration] task and s
   ).toBe(true);
 });
 
-test("[BR-GRP-21][BR-GRP-22][Integration] conflict refreshes the current subtask and concurrent delete reports semantic status", async ({
+test("[AC-022-5][AC-022-6] conflict refreshes the current subtask and concurrent delete reports semantic status", async ({
   page,
 }) => {
   // Given
@@ -880,7 +880,7 @@ test("[BR-GRP-21][BR-GRP-22][Integration] conflict refreshes the current subtask
   ).toBe(true);
 });
 
-test("[AC-020-21][Integration] task.changed SSE refreshes the open chat task from the server", async ({
+test("[AC-020-21] task.changed SSE refreshes the open chat task from the server", async ({
   page,
 }) => {
   // Given
@@ -932,7 +932,7 @@ test("[AC-020-21][Integration] task.changed SSE refreshes the open chat task fro
   ).toBeGreaterThan(1);
 });
 
-test("[AC-027-14][AC-027-15][AC-027-16][Integration] edited AI text preview is confirmed and appears in GroupTasksPage", async ({
+test("[AC-027-14][AC-027-15][AC-027-16] edited AI text preview is confirmed and appears in GroupTasksPage", async ({
   page,
 }) => {
   // Given
@@ -1002,7 +1002,7 @@ for (const [kind, name, mimeType] of [
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   ],
 ] as const) {
-  test(`[AC-027-2][Integration] ${kind} draft upload uses multipart and renders the returned task`, async ({
+  test(`[AC-027-2] ${kind} draft upload uses multipart and renders the returned task`, async ({
     page,
   }) => {
     // Given
@@ -1029,7 +1029,7 @@ for (const [kind, name, mimeType] of [
   });
 }
 
-test("[OQ-AI-08][AC-027-24][Integration] rejects a file above the current 20 MiB FE limit before calling the AI endpoint", async ({
+test("[AC-027-3] rejects a file above the current 20 MiB FE limit before calling the AI endpoint", async ({
   page,
 }) => {
   // TODO: update when OQ-AI-08 / AC-027-24 finalized
@@ -1054,7 +1054,7 @@ test("[OQ-AI-08][AC-027-24][Integration] rejects a file above the current 20 MiB
   expect(ai.textRequests).toHaveLength(0);
 });
 
-test("[AC-027-27][AC-027-29][Integration] quota response retains AI input and displays the FE quota state only", async ({
+test("[AC-027-29] quota response retains AI input and displays the FE quota state only", async ({
   page,
 }) => {
   // Given
@@ -1088,7 +1088,7 @@ test("[AC-027-27][AC-027-29][Integration] quota response retains AI input and di
   ]);
 });
 
-test("[AC-027-26][Integration] server error leaves the AI dialog open with its text available for retry", async ({
+test("[AC-027-26] server error leaves the AI dialog open with its text available for retry", async ({
   page,
 }) => {
   // Given
@@ -1117,7 +1117,7 @@ test("[AC-027-26][Integration] server error leaves the AI dialog open with its t
   await expect(prompt).toHaveValue("Retryable request body.");
 });
 
-test("[AC-004-1][Integration] username change payload updates both profile sections", async ({
+test("[AC-004-1] username change payload updates both profile sections", async ({
   page,
 }) => {
   // Given
@@ -1142,7 +1142,7 @@ test("[AC-004-1][Integration] username change payload updates both profile secti
   expect(state.user.username).toBe("new_handle");
 });
 
-test("[AC-004-3][Integration] username conflict rolls back account state and keeps the dialog retryable", async ({
+test("[AC-004-3] username conflict rolls back account state and keeps the dialog retryable", async ({
   page,
 }) => {
   // Given
@@ -1170,7 +1170,7 @@ test("[AC-004-3][Integration] username conflict rolls back account state and kee
   expect(state.user.username).toBe("host_user");
 });
 
-test("[AC-030-1][AC-030-2][Integration] theme UI, DOM, storage, and reload stay consistent", async ({
+test("[AC-030-1][AC-030-2] theme UI, DOM, storage, and reload stay consistent", async ({
   page,
 }) => {
   // Given
@@ -1200,7 +1200,7 @@ test("[AC-030-1][AC-030-2][Integration] theme UI, DOM, storage, and reload stay 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("[AC-030-3][Integration] theme storage exception reports fallback while updating the document", async ({
+test("[AC-030-3] theme storage exception reports fallback while updating the document", async ({
   page,
 }) => {
   // Given
@@ -1228,7 +1228,7 @@ for (const [action, resultStatus, resultText] of [
   ["accept", "ACCEPTED", "You joined the team"],
   ["reject", "REJECTED", "Invitation declined"],
 ] as const) {
-  test(`[AC-016-1][AC-016-4][Integration] invitation ${action} posts the exact path/action and shows returned state`, async ({
+  test(`[${action === "accept" ? "AC-016-1" : "AC-016-4"}] invitation ${action} posts the exact path/action and shows returned state`, async ({
     page,
   }) => {
     // Given
@@ -1263,7 +1263,7 @@ for (const [action, resultStatus, resultText] of [
   });
 }
 
-test("[AC-016-3][Integration] expired invitation response displays the service error without backend assertions", async ({
+test("[AC-016-3] expired invitation response displays the service error without backend assertions", async ({
   page,
 }) => {
   // Given

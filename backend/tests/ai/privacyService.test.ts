@@ -9,7 +9,7 @@ import { redactSensitiveInfo } from "../../src/services/ai/privacyService";
 // 1. EMAIL REDACTION
 // ==================================================
 
-test("Privacy: redact email addresses", () => {
+test("[AC-027-22] Privacy: redact email addresses", () => {
   const input =
     "Liên hệ son.le+team@gmail.com hoặc ADMIN@EXAMPLE.COM";
 
@@ -25,7 +25,7 @@ test("Privacy: redact email addresses", () => {
 // 2. VIETNAMESE ID REDACTION
 // ==================================================
 
-test("Privacy: redact CCCD and CMND", () => {
+test("[AC-027-22] Privacy: redact CCCD and CMND", () => {
   const input = [
     "CCCD: 001234567890",
     "CMND: 123456789",
@@ -43,7 +43,7 @@ test("Privacy: redact CCCD and CMND", () => {
 // 3. UUID REDACTION
 // ==================================================
 
-test("Privacy: redact UUID identifiers", () => {
+test("[AC-027-22] Privacy: redact UUID identifiers", () => {
   const input =
     "User ID: 935ba273-3bde-47cc-9a96-f2fa39f1e7d1";
 
@@ -56,7 +56,7 @@ test("Privacy: redact UUID identifiers", () => {
 // 4. LABELED IDENTIFIERS
 // ==================================================
 
-test("Privacy: redact labeled identifiers", () => {
+test("[AC-027-22] Privacy: redact labeled identifiers", () => {
   const input = [
     "Task ID: TASK-001",
     "group_id=group_xyz",
@@ -81,7 +81,7 @@ test("Privacy: redact labeled identifiers", () => {
 // 5. PRESERVE MEETING DATES AND DEADLINES
 // ==================================================
 
-test("Privacy: preserve dates and task content", () => {
+test("[AC-027-22] Privacy: preserve dates and task content", () => {
   const input = [
     "# Biên bản họp ngày 01/12/2026",
     "",
@@ -98,7 +98,7 @@ test("Privacy: preserve dates and task content", () => {
 // 6. MIXED MARKDOWN DOCUMENT
 // ==================================================
 
-test("Privacy: redact personal data in Markdown", () => {
+test("[AC-027-22] Privacy: redact personal data in Markdown", () => {
   const input = [
     "# Biên bản họp ngày 01/12/2026",
     "",
@@ -130,7 +130,7 @@ test("Privacy: redact personal data in Markdown", () => {
 // 7. REPEATED REDACTION
 // ==================================================
 
-test("Privacy: repeated redaction is stable", () => {
+test("[AC-027-22] Privacy: repeated redaction is stable", () => {
   const input =
     "Email: user@example.com, CCCD: 001234567890";
 
@@ -144,6 +144,6 @@ test("Privacy: repeated redaction is stable", () => {
 // 8. EMPTY INPUT
 // ==================================================
 
-test("Privacy: handle empty input", () => {
+test("[AC-027-22] Privacy: handle empty input", () => {
   assert.equal(redactSensitiveInfo(""), "");
 });

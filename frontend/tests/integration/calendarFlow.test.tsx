@@ -29,7 +29,7 @@ describe("CalendarPage & Calendar components (Integration)", () => {
     localStorage.clear();
   });
 
-  it("integrates CalendarPage, CalendarControlsBar, TimeBlockGrid, MiniMonthCalendar, and CalendarTaskDialogs", async () => {
+  it("[AC-012-2][AC-012-3][AC-012-3-G][AC-012-5][AC-012-6] integrates CalendarPage, CalendarControlsBar, TimeBlockGrid, MiniMonthCalendar, and CalendarTaskDialogs", async () => {
     const user = userEvent.setup();
     const today = getVietnamToday();
 
@@ -163,16 +163,19 @@ describe("CalendarPage & Calendar components (Integration)", () => {
     expect(await screen.findByRole("button", { name: /Personal Today Review/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Team QA Sync/ })).toBeInTheDocument();
 
+    // [AC-012-6] Selected day summary
     // Day at a glance shows 2 tasks due today
     const glance = screen.getByLabelText("Selected day task summary");
     expect(within(glance).getByText("Due").closest("div")).toHaveTextContent("2Due");
     expect(within(glance).getByText("Done").closest("div")).toHaveTextContent("0Done");
 
+    // [AC-012-5] Calendar view switch
     // Switch Month -> Day tabs
     await user.click(screen.getByRole("tab", { name: "Month" }));
     expect(screen.getByLabelText("Monthly calendar view")).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Day" }));
+    // [AC-012-3] Read-only personal details
     // Click personal task on Day timeline -> opens Task details modal
     await user.click(screen.getByRole("button", { name: /Personal Today Review/ }));
     const detailsDialog = await screen.findByRole("dialog", { name: "Task details" });
@@ -181,6 +184,7 @@ describe("CalendarPage & Calendar components (Integration)", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: "Task details" })).not.toBeInTheDocument();
 
+    // [AC-012-3-G] Group task details and team link
     // Click group task -> shows Open in team link
     await user.click(screen.getByRole("button", { name: /Team QA Sync/ }));
     const groupDetails = await screen.findByRole("dialog", { name: "Task details" });
@@ -190,6 +194,7 @@ describe("CalendarPage & Calendar components (Integration)", () => {
     );
     await user.click(within(groupDetails).getByRole("button", { name: "Close" }));
 
+    // [AC-012-2] Task creation and calendar refresh
     // Add task via sidebar New Task CTA: Cancel does nothing, then Create saves
     await user.click(screen.getByRole("button", { name: "New Task" }));
     const cancelledDialog = screen.getByRole("dialog", { name: "Add New Task" });
@@ -203,6 +208,7 @@ describe("CalendarPage & Calendar components (Integration)", () => {
     await user.click(within(createDialog).getByRole("button", { name: "Create Task" }));
     expect(await screen.findByRole("button", { name: /Calendar Created Task/ })).toBeInTheDocument();
 
+    // [AC-012-5] Calendar navigation
     // Navigate Next period / Previous period / Today via CalendarControlsBar
     const initialHeading = document.querySelector(".cal-range-title")!.textContent;
     await user.click(screen.getByRole("button", { name: "Next period" }));
@@ -213,6 +219,7 @@ describe("CalendarPage & Calendar components (Integration)", () => {
     await user.click(screen.getByRole("button", { name: "Today" }));
     expect(document.querySelector(".cal-range-title")!.textContent).toBe(initialHeading);
 
+    // [AC-012-6] Empty selected day
     // Pick another day on MiniMonthCalendar that has 0 tasks -> Day at a glance empty state
     const otherDay = Array.from(
       document.querySelectorAll<HTMLButtonElement>(".cal-mini-day:not(.cal-mini-day--muted)"),
@@ -222,7 +229,7 @@ describe("CalendarPage & Calendar components (Integration)", () => {
     expect(screen.getByText("No tasks due")).toBeInTheDocument();
   });
 
-  it("AC-012-1/4/5 & Error Recovery: excludes undated tasks, opens CalendarDayTasks (View all), handles overdue pill & load retry", async () => {
+  it("[AC-012-1][AC-012-4][AC-012-5] excludes undated tasks, opens CalendarDayTasks (View all), handles overdue pill & load retry", async () => {
     const user = userEvent.setup();
     const today = getVietnamToday();
     let attempt = 0;
@@ -310,7 +317,7 @@ describe("CalendarPage & Calendar components (Integration)", () => {
     );
   });
 
-  it("isolates TimeBlockModal, UnscheduledTasksCard states, and TimeBlockGrid schedule task toggle", async () => {
+  it("[TECH] isolates TimeBlockModal, UnscheduledTasksCard states, and TimeBlockGrid schedule task toggle", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     const onDelete = vi.fn();

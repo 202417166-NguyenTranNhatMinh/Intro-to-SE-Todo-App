@@ -13,7 +13,7 @@ import { env } from "../../src/config/env";
 import { registerRequest } from "../../src/contracts/auth";
 
 test(
-  "password auth, session, provider conflicts and single-use reset via email",
+  "[SUITE] password auth, session, provider conflicts and single-use reset via email",
   {
     skip: process.env.RUN_DB_INTEGRATION !== "1",
   },
@@ -147,6 +147,7 @@ test(
         return new Response("{}", { status: 200 });
       };
 
+      // [AC-028-2][AC-028-3] Registration validation
       // 5. REGISTRATION VALIDATION
 
       const credentials = {
@@ -206,6 +207,7 @@ test(
 
       assert.equal(duplicateRegistration.status, 409);
 
+      // [AC-028-4] Pending registration and verification
       // 6. EMAIL VERIFICATION
 
       const invalidLogin = await post("login", {
@@ -298,6 +300,7 @@ test(
 
       assert.equal(verifiedUser.rowCount, 1);
 
+      // [AC-028-4] Expired verification and fresh registration
       // 7. EXPIRED EMAIL VERIFICATION
 
       const expiredRegistration = {
@@ -387,6 +390,7 @@ test(
         200,
       );
 
+      // [AC-028-4] Verification mail delivery failure
       // 8. VERIFICATION EMAIL FAILURE
 
       const failedRegistration = {
@@ -412,6 +416,7 @@ test(
         201,
       );
 
+      // [AC-028-1][AC-003-1] Login and session
       // 9. LOGIN AND SESSION
 
       const login = await post(
@@ -440,6 +445,7 @@ test(
       assert.equal(account.email, "example@gmail.com");
       assert.equal("password_hash" in account, false);
 
+      // [AC-028-2] Provider conflicts
       // 10. GOOGLE PROVIDER CONFLICTS
 
       const google = {
@@ -472,6 +478,7 @@ test(
         409,
       );
 
+      // [AC-029-2][AC-029-4] Reset request and asynchronous email delivery
       // 11. MOCK PASSWORD RESET EMAIL
 
       const links: string[] = [];
@@ -546,6 +553,7 @@ test(
           return new Response("{}", { status: 200 });
         };
 
+        // [AC-029-2] Google-account recovery
         // 12. GOOGLE PASSWORD RECOVERY
 
         const accepted = await post(
@@ -568,6 +576,7 @@ test(
 
         await waitForMail(1);
 
+        // [AC-029-1] Reset link generation
         // 13. PASSWORD RESET LINK GENERATION
 
         for (const count of [2, 3]) {
@@ -586,7 +595,7 @@ test(
             // 14. AC-029-1
 
             await t.test(
-              "AC-029-1: expired reset link is rejected without changing password",
+              "[AC-029-1] expired reset link is rejected without changing password",
               async () => {
                 const expiredResetToken = links[1];
 
@@ -653,6 +662,7 @@ test(
           }
         }
 
+        // [AC-029-1][AC-029-3] Single-use token and invalid password
         // 15. SINGLE-USE RESET LINK
 
         assert.equal(links.shift(), "google");
@@ -702,6 +712,7 @@ test(
 
         assert.equal(reusedLink.status, 400);
 
+        // [AC-029-1] Login after password reset
         // 16. LOGIN AFTER PASSWORD RESET
 
         const oldPasswordLogin = await post(

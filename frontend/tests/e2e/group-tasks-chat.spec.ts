@@ -611,7 +611,7 @@ test("[AC-020-9] Task pagination moves forward and backward with the selected pa
   ).toBeVisible();
 });
 
-test("[AC-017-1][AC-017-3][AC-017-4][AC-017-5] Host creates a validated task and assigns a current member", async ({
+test("[AC-017-1][AC-017-2][AC-017-3][AC-017-4] Host creates a validated task and assigns a current member", async ({
   page,
 }) => {
   // Given
@@ -863,7 +863,7 @@ test("[AC-022-1][AC-022-4] Members add, complete, rename, and validate subtasks"
   await expect(card.getByRole("button", { name: "Confirm" })).toBeDisabled();
 });
 
-test("[BR-GRP-21] Conflict keeps local text and Use latest title saves the current version", async ({
+test("[AC-022-5] Conflict keeps local text and Use latest title saves the current version", async ({
   page,
 }) => {
   // Given
@@ -919,7 +919,7 @@ test("[BR-GRP-21] Conflict keeps local text and Use latest title saves the curre
   });
 });
 
-test("[BR-GRP-21] Conflict Save mine sends the latest titleVersion", async ({
+test("[AC-022-5] Conflict Save mine sends the latest titleVersion", async ({
   page,
 }) => {
   // Given
@@ -972,7 +972,7 @@ test("[BR-GRP-21] Conflict Save mine sends the latest titleVersion", async ({
   });
 });
 
-test("[BR-GRP-21] A subtask deleted while editing disappears and shows the semantic toast", async ({
+test("[AC-022-5] A subtask deleted while editing disappears and shows the semantic toast", async ({
   page,
 }) => {
   // Given
@@ -1015,7 +1015,7 @@ test("[BR-GRP-21] A subtask deleted while editing disappears and shows the seman
   ).toBe(true);
 });
 
-test("[BR-GRP-22] Cancel, Escape, and outside click dismiss inline delete confirmation without DELETE", async ({
+test("[AC-022-6] Cancel, Escape, and outside click dismiss inline delete confirmation without DELETE", async ({
   page,
 }) => {
   // Given
@@ -1073,7 +1073,7 @@ test("[BR-GRP-22] Cancel, Escape, and outside click dismiss inline delete confir
   ).toHaveLength(0);
 });
 
-test("[BR-GRP-22] Confirmed subtask deletion sends one request and locks the action while pending", async ({
+test("[AC-022-6] Confirmed subtask deletion sends one request and locks the action while pending", async ({
   page,
 }) => {
   // Given
@@ -1143,7 +1143,7 @@ test("[BR-GRP-22] Confirmed subtask deletion sends one request and locks the act
   ).toHaveLength(1);
 });
 
-test("[BR-GRP-22] If another member deletes before confirmation, remove the row and show the semantic toast", async ({
+test("[AC-022-6] If another member deletes before confirmation, remove the row and show the semantic toast", async ({
   page,
 }) => {
   // Given

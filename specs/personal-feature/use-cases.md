@@ -7,7 +7,7 @@
 
 ## UC-006: Tạo task cá nhân
 
-**Liên quan:** US-06, US-08 · BR-TASK-01, BR-TASK-02, BR-TASK-06
+**Liên quan:** US-06, US-08 · [BR-TASK-01](../shared/task-business-rules.md#br-task-01), [BR-TASK-02](business-rules.md#br-task-02), [BR-TASK-03](../shared/task-business-rules.md#br-task-03), [BR-TASK-06](../shared/task-business-rules.md#br-task-06), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-15](../shared/task-business-rules.md#br-task-15), [BR-PER-01](business-rules.md#br-per-01)
 **Tác nhân:** Người dùng cá nhân.
 
 **Luồng chính**
@@ -23,7 +23,7 @@ Deadline trong quá khứ vẫn hợp lệ; tiêu đề rỗng bị từ chối.
 
 ## UC-007: Sửa task cá nhân
 
-**Liên quan:** US-07, US-08 · BR-TASK-02, BR-TASK-06
+**Liên quan:** US-07, US-08 · [BR-TASK-02](business-rules.md#br-task-02), [BR-TASK-06](../shared/task-business-rules.md#br-task-06), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-15](../shared/task-business-rules.md#br-task-15)
 **Tác nhân:** Chủ task.
 
 **Luồng chính**
@@ -37,7 +37,7 @@ Deadline trong quá khứ vẫn hợp lệ; tiêu đề rỗng bị từ chối.
 
 ## UC-008: Xóa task cá nhân
 
-**Liên quan:** US-07 · BR-TASK-04
+**Liên quan:** US-07 · [BR-TASK-04](../shared/task-business-rules.md#br-task-04)
 **Tác nhân:** Chủ task.
 
 **Luồng chính**
@@ -51,7 +51,7 @@ Deadline trong quá khứ vẫn hợp lệ; tiêu đề rỗng bị từ chối.
 
 ## UC-009: Quản lý subtask cá nhân
 
-**Liên quan:** US-09 · BR-TASK-03, BR-TASK-04
+**Liên quan:** US-09 · [BR-TASK-03](../shared/task-business-rules.md#br-task-03), [BR-TASK-04](../shared/task-business-rules.md#br-task-04)
 **Tác nhân:** Chủ task.
 
 **Luồng chính**
@@ -63,7 +63,7 @@ Giao diện chưa hỗ trợ sửa trực tiếp tiêu đề subtask. Nếu xóa
 
 ## UC-010: Xem danh sách task cá nhân
 
-**Liên quan:** US-10, US-11, US-12 · BR-TASK-05, BR-TASK-07, BR-TASK-09 đến BR-TASK-14
+**Liên quan:** US-10, US-11, US-12 · [BR-TASK-05](../shared/task-business-rules.md#br-task-05), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-09](business-rules.md#br-task-09), [BR-TASK-10](business-rules.md#br-task-10), [BR-TASK-11](business-rules.md#br-task-11), [BR-TASK-12](business-rules.md#br-task-12), [BR-TASK-13](business-rules.md#br-task-13), [BR-TASK-14](business-rules.md#br-task-14), [BR-TASK-16](../shared/task-business-rules.md#br-task-16)
 **Tác nhân:** Người dùng cá nhân.
 
 **Luồng chính**
@@ -78,7 +78,7 @@ Các quy tắc chi tiết về thứ tự và quá hạn nằm trong Business Ru
 
 ## UC-011: Đổi trạng thái task cá nhân
 
-**Liên quan:** US-13 · BR-TASK-01, BR-TASK-05, BR-TASK-07, BR-TASK-08, BR-TASK-12
+**Liên quan:** US-13 · [BR-TASK-01](../shared/task-business-rules.md#br-task-01), [BR-TASK-05](../shared/task-business-rules.md#br-task-05), [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-08](../shared/task-business-rules.md#br-task-08), [BR-TASK-12](business-rules.md#br-task-12), [BR-TASK-13](business-rules.md#br-task-13)
 **Tác nhân:** Chủ task.
 
 **Luồng chính**
@@ -91,7 +91,7 @@ Các quy tắc chi tiết về thứ tự và quá hạn nằm trong Business Ru
 ---
 
 ## UC-012: Xem task cá nhân trên Calendar
-**Liên quan:** US-14
+**Liên quan:** US-14 · [BR-TASK-07](../shared/task-business-rules.md#br-task-07), [BR-TASK-15](../shared/task-business-rules.md#br-task-15), [BR-TASK-16](../shared/task-business-rules.md#br-task-16), [BR-GRP-20](../group-feature/business-rules.md#br-grp-20)
 
 **Tác nhân:** Người dùng đã đăng nhập.
 

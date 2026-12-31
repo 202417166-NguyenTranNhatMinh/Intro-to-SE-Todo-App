@@ -111,7 +111,7 @@ const MOCK_DRAFT = {
 // ==================================================
 
 test(
-  "LLM: Gemini receives redacted text and is called once",
+  "[AC-027-22] LLM: Gemini receives redacted text and is called once",
   async () => {
     let callCount = 0;
 
@@ -232,7 +232,7 @@ test(
 // ==================================================
 
 test(
-  "LLM: OpenAI uses the correct endpoint",
+  "[TECH] LLM: OpenAI uses the correct endpoint",
   async () => {
     let callCount = 0;
 
@@ -270,7 +270,7 @@ test(
 // ==================================================
 
 test(
-  "LLM: invalid input does not call the provider",
+  "[AC-027-5] LLM: invalid input does not call the provider",
   async () => {
     let callCount = 0;
 
@@ -302,7 +302,7 @@ test(
 // ==================================================
 
 test(
-  "LLM: missing API key prevents provider calls",
+  "[TECH] LLM: missing API key prevents provider calls",
   async () => {
     let callCount = 0;
 
@@ -339,7 +339,7 @@ test(
 // ==================================================
 
 test(
-  "LLM: provider HTTP errors are handled safely",
+  "[AC-027-26] LLM: provider HTTP errors are handled safely",
   async () => {
     let callCount = 0;
 
@@ -379,7 +379,7 @@ test(
 // ==================================================
 
 test(
-  "LLM: invalid completion JSON is rejected",
+  "[AC-027-26] LLM: invalid completion JSON is rejected",
   async () => {
     await withMockedAi(
       "gemini",
@@ -408,7 +408,7 @@ test(
 // ==================================================
 
 test(
-  "LLM: truncated completions are rejected",
+  "[AC-027-26] LLM: truncated completions are rejected",
   async () => {
     await withMockedAi(
       "gemini",

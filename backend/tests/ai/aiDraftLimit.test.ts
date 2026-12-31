@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { consumeDraftToken } from "../../src/services/ai/aiDraftLimit";
 
-test("AI draft bucket refills continuously per host and caps at three", () => {
+test("[AC-027-27] AI draft bucket refills continuously per host and caps at three", () => {
   const take = (ms: number) => consumeDraftToken("host", ms);
   for (let i = 0; i < 3; i++) take(0);
   assert.throws(() => take(0), { status: 429, data: { retryAfter: 20 } });

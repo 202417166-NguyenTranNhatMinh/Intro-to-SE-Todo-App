@@ -11,7 +11,7 @@ import {
 } from "../../src/services/auth/usernameService";
 
 test(
-  "Username: Acceptance Criteria with real PostgreSQL",
+  "[SUITE] Username: Acceptance Criteria with real PostgreSQL",
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
   async (t) => {
     const userA = randomUUID();
@@ -63,7 +63,7 @@ test(
       // 3. INVALID USERNAME
 
       await t.test(
-        "AC-002-3: invalid username is rejected without database changes",
+        "[AC-002-3] invalid username is rejected without database changes",
         async () => {
           for (const username of [
             "ab",
@@ -91,7 +91,7 @@ test(
       // 4. CONCURRENT USERNAME CHANGE
 
       await t.test(
-        "AC-004-3: concurrent username selection allows exactly one winner",
+        "[AC-004-3] concurrent username selection allows exactly one winner",
         async () => {
           const availability = await checkUsername({
             username: candidate,
@@ -160,7 +160,7 @@ test(
       // 5. OLD USERNAME AVAILABILITY
 
       await t.test(
-        "AC-004-1: previous username becomes available after change",
+        "[AC-004-1] previous username becomes available after change",
         async () => {
           assert.ok(winnerId);
 
@@ -177,7 +177,7 @@ test(
       // 6. SAME USERNAME CONFLICT
 
       await t.test(
-        "AC-004-2: changing to current username is rejected",
+        "[AC-004-2] changing to current username is rejected",
         async () => {
           assert.ok(winnerId);
 

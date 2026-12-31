@@ -135,7 +135,7 @@ function assignedTask(index: number) {
   };
 }
 
-test("[AC-014-1][FE-SMOKE] My Teams filters by role and team name", async ({
+test("[AC-032-1][AC-032-2] My Teams filters by role and team name", async ({
   page,
 }) => {
   // Given
@@ -256,7 +256,7 @@ test("[AC-014-1] Failed team creation reports an error without showing a new tea
   ).toHaveCount(0);
 });
 
-test("[AC-020-4][FE-SMOKE] Team workspace route renders the current group task page", async ({
+test("[AC-020-4] Team workspace route renders the current group task page", async ({
   page,
 }) => {
   // Given
@@ -308,7 +308,7 @@ test("[AC-020-4][FE-SMOKE] Team workspace route renders the current group task p
   ).toBeVisible();
 });
 
-test("[AC-026-1][AC-026-3][FE-SMOKE] Assigned group tasks show subtasks and link to their source team", async ({
+test("[AC-026-1][AC-026-3] Assigned group tasks show subtasks and link to their source team", async ({
   page,
 }) => {
   // Given

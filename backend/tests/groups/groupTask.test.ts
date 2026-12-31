@@ -26,7 +26,7 @@ import app from "../../src/app";
 // 1. VALIDATION TESTS
 // ==================================================
 
-test("Group Task: create accepts valid input", () => {
+test("[AC-017-1] Group Task: create accepts valid input", () => {
   const result = validate(createGroupTaskSchema, {
     title: "  Prepare report  ",
     description: null,
@@ -39,7 +39,7 @@ test("Group Task: create accepts valid input", () => {
   assert.equal(result.assigneeId, null);
 });
 
-test("Group Task: create rejects invalid input", () => {
+test("[AC-017-1][AC-017-6] Group Task: create rejects invalid input", () => {
   for (const body of [
     {},
     { title: "" },
@@ -57,7 +57,7 @@ test("Group Task: create rejects invalid input", () => {
   }
 });
 
-test("Group Task: update allows only editable fields", () => {
+test("[AC-018-1][AC-018-2] Group Task: update allows only editable fields", () => {
   assert.equal(
     updateGroupTaskSchema.safeParse({
       title: "Updated",
@@ -80,7 +80,7 @@ test("Group Task: update allows only editable fields", () => {
   }
 });
 
-test("Group Task: status accepts only valid values", () => {
+test("[AC-021-1] Group Task: status accepts only valid values", () => {
   for (const status of ["TODO", "IN_PROGRESS", "DONE"]) {
     assert.equal(
       updateGroupTaskStatusSchema.safeParse({ status }).success,
@@ -100,7 +100,7 @@ test("Group Task: status accepts only valid values", () => {
   }
 });
 
-test("Group Task: list filters and pagination", () => {
+test("[AC-020-3][AC-020-5][AC-020-9] Group Task: list filters and pagination", () => {
   const defaults = validate(listGroupTasksQuerySchema, {});
 
   assert.equal(defaults.page, 1);
@@ -134,7 +134,7 @@ test("Group Task: list filters and pagination", () => {
   }
 });
 
-test("Group Task: route IDs must be UUIDs", () => {
+test("[TECH] Group Task: route IDs must be UUIDs", () => {
   const groupId = crypto.randomUUID();
   const taskId = crypto.randomUUID();
 
@@ -168,7 +168,7 @@ test("Group Task: route IDs must be UUIDs", () => {
 // Create an isolated schema so existing data is safe.
 
 test(
-  "Group Task: CRUD, permissions, filters and PostgreSQL",
+  "[SUITE] Group Task: CRUD, permissions, filters and PostgreSQL",
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
   async (t) => {
     const schema =
@@ -313,6 +313,7 @@ test(
           },
         });
 
+      // [AC-027-29] Daily group quota, concurrent reservations and next-day reset
       const { reserveGroupDraft } = await import("../../src/repo/aiUsageRepo");
       const results = await Promise.all(Array.from({ length: 4 }, () => reserveGroupDraft(groupId)));
       assert.equal(results.filter(Boolean).length, 3);
@@ -376,7 +377,7 @@ test(
       const usernameTask = ((await createWithUsername.json()) as any).data;
       assert.equal(usernameTask.assignee.username, "gt_worker");
       await t.test(
-        "AC-004-4: changing username preserves group task assignment",
+        "[AC-004-4] changing username preserves group task assignment",
         async () => {
           const changed = await request(
             "/api/users/me/username/change",
@@ -427,6 +428,7 @@ test(
       // A. Create Group Tasks
       // ------------------------------------------
 
+      // [AC-017-1][AC-017-2] Create task and persist assignee
       const createdResponse = await request(
         groupUrl,
         hostId,
@@ -462,6 +464,7 @@ test(
       const taskUrl =
         `${groupUrl}/${created.id}`;
 
+      // [AC-017-3] Member list
       const membersResponse = await request(`/api/groups/${groupId}/members`, hostId);
       assert.equal(membersResponse.status, 200);
       const members = ((await membersResponse.json()) as any).data;
@@ -469,10 +472,12 @@ test(
       assert.equal((await request(`/api/groups/${groupId}/members?search=worker`, hostId)).status, 400);
       assert.equal((await request(`/api/groups/${groupId}/members`, outsiderId)).status, 404);
 
+      // [AC-020-5] Assignee filter
       const usernameFilter = await request(`${groupUrl}?assigneeUsername=GT_WORKER`, workerId);
       assert.equal(usernameFilter.status, 200);
       assert.equal(((await usernameFilter.json()) as any).data.pagination.total, 1);
 
+      // [AC-022-1] Subtask CRUD
       const subtaskUrl = `${taskUrl}/subtasks`;
       const subtaskCreated = await request(subtaskUrl, workerId, "POST", { title: "Worker subtask" });
       assert.equal(subtaskCreated.status, 201);
@@ -484,6 +489,7 @@ test(
       const renamed = ((await subtaskUpdated.json()) as any).data;
       assert.equal(renamed.status, "DONE");
       assert.equal(renamed.titleVersion, 2);
+      // [AC-022-5] Concurrent title versions
       const url = subtaskUrl + "/" + subtask.id;
       const patch = (title: string, titleVersion: number) => request(url, workerId, "PATCH", { title, titleVersion });
       assert.equal((await patch("Updated", 1)).status, 200);
@@ -493,6 +499,7 @@ test(
       assert.deepEqual(saves.map(r => r.status).sort(), [200, 409]);
       assert.equal((await patch("Reviewed", 3)).status, 200);
       assert.equal(((await (await request(taskUrl, workerId)).json()) as any).data.subtasks.length, 1);
+      // [AC-022-2][AC-022-3][AC-022-6] Subtask deletion and missing-resource response
       assert.equal((await request(`${subtaskUrl}/${subtask.id}`, outsiderId, "DELETE")).status, 404);
       assert.equal((await request(`${subtaskUrl}/${subtask.id}`, workerId, "DELETE")).status, 204);
       assert.equal((await patch("Deleted", 4)).status, 404);
@@ -515,6 +522,7 @@ test(
       ).data;
 
       assert.equal(future.assignee, null);
+      // [AC-018-1][AC-018-2][AC-018-3] Reassign and unassign
       const assignedByUsername = await request(`${groupUrl}/${future.id}`, hostId, "PATCH", { assigneeUsername: "GT_WORKER" });
       assert.equal(assignedByUsername.status, 200);
       assert.equal(((await assignedByUsername.json()) as any).data.assignee.username, "gt_worker");
@@ -524,6 +532,7 @@ test(
       assert.equal(((await unassigned.json()) as any).data.pagination.total, 1);
 
       // ------------------------------------------
+      // [AC-020-1][AC-020-2][AC-020-3][AC-020-5][AC-020-8][AC-020-9] List, filters and pagination
       // B. List, Filters and Pagination
       // ------------------------------------------
 
@@ -574,6 +583,7 @@ test(
       assert.equal(page2.items[0].id, future.id);
 
       // ------------------------------------------
+      // [AC-017-7][AC-018-4][AC-019-2] Worker permissions
       // C. Worker Permissions
       // ------------------------------------------
 
@@ -623,6 +633,7 @@ test(
       );
 
       // ------------------------------------------
+      // [AC-021-1][AC-021-6] Status and overdue
       // D. Status and isOverdue
       // ------------------------------------------
 
@@ -661,6 +672,7 @@ test(
       assert.equal(reopened.isOverdue, true);
 
       // ------------------------------------------
+      // [AC-020-7][AC-021-5] Outsider and authentication
       // E. Outsider and Authentication
       // ------------------------------------------
 
@@ -692,6 +704,7 @@ test(
       );
 
       // ------------------------------------------
+      // [AC-017-6][AC-022-3] Validation and missing resources
       // F. Validation and Missing Resources
       // ------------------------------------------
 
@@ -764,6 +777,7 @@ test(
       );
 
       // ------------------------------------------
+      // [AC-017-5][AC-018-1][AC-018-2] Host updates
       // G. Host Updates
       // ------------------------------------------
 
@@ -808,6 +822,7 @@ test(
       );
 
       // ------------------------------------------
+      // [AC-011-4] Personal task isolation
       // H. Personal Task Isolation
       // ------------------------------------------
 
@@ -866,6 +881,7 @@ test(
       );
 
       // ------------------------------------------
+      // [AC-019-1] Delete and subtask cascade
       // I. DELETE and Subtask Cascade
       // ------------------------------------------
 

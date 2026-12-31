@@ -76,7 +76,7 @@ function countQueries(prefix: string): number {
 
 // 3. HTTP INTEGRATION TEST
 
-test("AI Confirm API: HTTP integration", async (t) => {
+test("[SUITE] AI Confirm API: HTTP integration", async (t) => {
   const originalQuery = pool.query;
   const originalConnect = pool.connect;
   const originalFetch = globalThis.fetch;
@@ -291,7 +291,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
 
     // 7. AUTHENTICATION
 
-    await t.test("Reject unauthenticated user", async () => {
+    await t.test("[AC-027-19] Reject unauthenticated user", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -304,7 +304,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
       assert.equal(aiCalls, 0);
     });
 
-    await t.test("Reject user without username", async () => {
+    await t.test("[AC-002-1] Reject user without username", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -319,7 +319,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
 
     // 8. PERMISSIONS
 
-    await t.test("AC-027-19: reject Worker before transaction", async () => {
+    await t.test("[AC-027-19] reject Worker before transaction", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -332,7 +332,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
       assert.equal(taskInserts, 0);
     });
 
-    await t.test("AC-027-19: reject outsider before transaction", async () => {
+    await t.test("[AC-027-19] reject outsider before transaction", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -347,7 +347,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
 
     // 9. INVALID GROUP ID
 
-    await t.test("Reject invalid group ID", async () => {
+    await t.test("[TECH] Reject invalid group ID", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -362,7 +362,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
 
     // 10. INVALID TASK TITLE
 
-    await t.test("AC-027-17: reject invalid task title without INSERT", async () => {
+    await t.test("[AC-027-17] reject invalid task title without INSERT", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -384,7 +384,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
 
     // 11. INVALID ASSIGNEE FORMAT
 
-    await t.test("Reject invalid assignee UUID", async () => {
+    await t.test("[AC-027-17] Reject invalid assignee UUID", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -407,7 +407,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
     // 12. NON-MEMBER ASSIGNEE
 
     await t.test(
-      "AC-027-17: reject mixed valid and invalid tasks before transaction",
+      "[AC-027-17] reject mixed valid and invalid tasks before transaction",
       async () => {
         resetState();
 
@@ -430,7 +430,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
     );
 
     await t.test(
-      "AC-027-28: reject empty confirmation before transaction",
+      "[AC-027-28] reject empty confirmation before transaction",
       async () => {
         resetState();
 
@@ -448,7 +448,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
 
     // 13. SUCCESSFUL CONFIRM
 
-    await t.test("AC-027-15 AC-027-16: confirm edited tasks and subtasks", async () => {
+    await t.test("[AC-027-15][AC-027-16] confirm edited tasks and subtasks", async () => {
       resetState();
 
       const response = await sendRequest(
@@ -517,7 +517,7 @@ test("AI Confirm API: HTTP integration", async (t) => {
 
     // 14. TRANSACTION FAILURE
 
-    await t.test("AC-027-20: INSERT failure triggers rollback", async () => {
+    await t.test("[AC-027-20] INSERT failure triggers rollback", async () => {
       resetState();
       failTaskAt = 2;
 

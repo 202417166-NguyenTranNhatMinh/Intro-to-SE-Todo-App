@@ -6,7 +6,7 @@ import app from "../../src/app";
 import { pool } from "../../src/config/db";
 import { env } from "../../src/config/env";
 
-test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
+test("[SUITE] Auth: HTTP integration with mocked PostgreSQL", async (t) => {
   const originalQuery = pool.query;
   const originalFetch = globalThis.fetch;
 
@@ -186,7 +186,7 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
     // 3. AC-028-1
 
     await t.test(
-      "AC-028-1: register, verify email, login, reject wrong password and issue 7-day session",
+      "[AC-028-1][AC-028-4][AC-002-1] register, verify email, login, reject wrong password and issue 7-day session",
       async () => {
         const register = await post("register", {
           email,
@@ -304,7 +304,7 @@ test("Auth: HTTP integration with mocked PostgreSQL", async (t) => {
     // 4. AC-005-1
 
     await t.test(
-      "AC-005-1: logout clears cookie without revoking copied token",
+      "[AC-005-1] logout clears cookie without revoking copied token",
       async () => {
         assert.ok(sessionCookie);
 
