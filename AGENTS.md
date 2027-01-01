@@ -16,7 +16,64 @@
 
 Không khai báo lại danh sách quan hệ US–UC–BR trong từng file định nghĩa. Không sửa tay các cột sinh tự động trong Requirements Index hoặc toàn bộ Test AC Index. Không tạo thêm index trùng chức năng.
 
-## 2. Quy trình bắt buộc khi thay đổi yêu cầu
+## 2. Chọn luồng làm việc theo loại yêu cầu
+
+### 2.0. Human-in-the-loop — Requirements Approval Gate (bắt buộc)
+
+US, UC, BR và AC là nguồn chuẩn của nghiệp vụ. AI được phép phân tích và đề xuất thay đổi, nhưng con người chịu trách nhiệm phê duyệt nội dung nghiệp vụ và phạm vi. Traceability check thành công không thay thế việc duyệt này.
+
+**Luồng:** Yêu cầu → Phân tích ảnh hưởng → Đề xuất Specs và quan hệ → Human Review → Phê duyệt → Cập nhật Specs/Code/Test → Sinh index → Kiểm thử → Human Review trước merge.
+
+**Bắt buộc duyệt trước khi chỉnh sửa:**
+
+- Thêm, sửa hoặc xóa US, UC, BR, AC làm thay đổi ý nghĩa nghiệp vụ; thêm feature, bỏ feature hoặc đổi phạm vi V1/Future.
+- Thay đổi quan hệ UC–US, UC–BR hoặc chuyển AC sang UC khác; thay đổi điều kiện chấp nhận, quyền, giới hạn, hành vi mặc định, lỗi nghiệp vụ hoặc dữ liệu có ảnh hưởng đến người dùng.
+- Khi sửa bug mà hành vi mong đợi chưa rõ hoặc Specs còn thiếu/mâu thuẫn: đề xuất làm rõ trước, không tự chốt nghiệp vụ theo implementation hiện có.
+
+**Quy trình thực hiện:**
+
+1. AI chỉ đọc Specs, index, code và test để phân tích ảnh hưởng. Trình bày đề xuất trong chat (hoặc bản nháp tách biệt nếu được yêu cầu), chưa sửa các file Specs, quan hệ/index, implementation hoặc test để áp dụng nghiệp vụ mới.
+2. Đề xuất phải ghi rõ mục tiêu, V1/Future, mã US/UC/BR/AC hiện có hoặc dự kiến thêm, nội dung trước → sau, quan hệ cần thêm/xóa/sửa, edge case, code/test/tài liệu bị ảnh hưởng và điểm còn chưa chốt. Nêu cả yêu cầu được giữ nguyên nếu có liên quan.
+3. Hỏi người dùng duyệt đề xuất một cách rõ ràng và dừng ở bước này cho đến khi nhận xác nhận. Không coi sự im lặng, yêu cầu chung chung hoặc kết quả script pass là phê duyệt. Nếu người dùng yêu cầu chỉnh sửa, cập nhật đề xuất và xin duyệt lại; không cần hỏi lần nữa đối với đúng đề xuất đã được người dùng phê duyệt rõ ràng.
+4. Sau khi duyệt, chỉ áp dụng phạm vi đã thống nhất: cập nhật định nghĩa Specs và cột thủ công trong Requirements Index, sửa implementation và test, chạy `--write`, `--check` và kiểm thử tương ứng. Nếu phát hiện quyết định nghiệp vụ mới ngoài đề xuất được duyệt, dừng phần bị ảnh hưởng và xin duyệt bổ sung trước khi áp dụng.
+5. Báo cáo diff yêu cầu, quan hệ, test và kết quả xác minh để người dùng review trước khi merge. Không tự commit/push/merge nếu chưa được yêu cầu.
+
+**Không cần duyệt lại nghiệp vụ** khi chỉ sửa bug để đáp ứng AC/BR đã được xác nhận mà không đổi ý nghĩa Specs; thêm regression test hoặc `[TECH]` test bảo vệ hành vi đã chốt; sửa chính tả, định dạng, đường dẫn không đổi quan hệ; hoặc sinh lại các cột/index tự động từ nguồn chuẩn không thay đổi nghiệp vụ. Vẫn phải tuân thủ phạm vi người dùng yêu cầu, chạy kiểm tra phù hợp và báo cáo thay đổi. Nếu không chắc thay đổi có làm đổi nghiệp vụ hay không, yêu cầu xác nhận trước.
+
+### 2.1. Phát triển feature mới (Feature Development Workflow)
+
+Luồng: Nhu cầu người dùng → US → UC → BR → AC → Code & Test → Traceability → Verification.
+
+1. Làm rõ mục tiêu, actor, giá trị cho người dùng và phạm vi V1/Future. Nếu người dùng chỉ đề xuất hoặc chưa chốt, không tự đưa feature vào V1.
+2. Tra `specs/requirements-index.md` và định nghĩa US hiện có. Tái sử dụng US nếu nhu cầu đã được mô tả; chỉ tạo US mới khi xuất hiện nhu cầu mới.
+3. Tìm UC phục vụ US đó. Nếu mục tiêu tương tác đã thuộc UC hiện có, bổ sung hoặc điều chỉnh UC đó khi cần. Chỉ tạo UC mới khi người dùng có một mục tiêu tương tác độc lập chưa được UC hiện có đáp ứng. Quan hệ US–UC là nhiều–nhiều; mọi US cần ít nhất một UC và mọi UC cần ít nhất một US, nhưng không bắt buộc thêm mới cả hai cùng lúc.
+4. Xác định BR cần áp dụng: ưu tiên tái sử dụng quy tắc đã có, kể cả BR dùng chung. Chỉ thêm BR cho quy tắc nghiệp vụ mới. Cập nhật quan hệ UC–US–BR và Scope trong Requirements Index; cập nhật REQ-001 nếu phạm vi thay đổi.
+5. Xác định AC có thể kiểm chứng cho luồng chính, luồng ngoại lệ, ràng buộc, phân quyền và boundary phù hợp. Mỗi AC thuộc nhóm UC tương ứng trong file AC, không khai báo tay cột AC của index.
+6. Trình bày đề xuất và nhận phê duyệt theo mục 2.0 trước khi sửa project. Sau đó thực hiện các bước tại mục 3 bên dưới: phân tích ảnh hưởng, cập nhật Specs, code, test, sinh index và xác minh. Không triển khai feature Future/proposed nếu chưa được yêu cầu.
+
+### 2.2. Tìm và sửa lỗi (Bug Fix Workflow)
+
+Luồng: Tái hiện lỗi → Xác định hành vi mong đợi → Tìm UC → Tra BR/AC → Tìm nguyên nhân và test → Phân loại → Sửa và kiểm chứng.
+
+1. Ghi nhận actor, thao tác, dữ liệu đầu vào, kết quả thực tế và kết quả mong đợi; tái hiện lỗi bằng các bước hoặc test tối thiểu. Với lỗi từ log, stack trace hoặc API, lần theo endpoint/service/UI đến hành động người dùng nếu có.
+2. Xác định feature và mục tiêu của người dùng tại thời điểm lỗi. Tra `specs/requirements-index.md` để tìm một hoặc nhiều UC liên quan (ví dụ tạo task thành công nhưng Calendar không cập nhật có thể liên quan cả UC tạo task lẫn UC Calendar). Không suy ra UC chỉ từ thông báo lỗi.
+3. Đọc luồng UC, BR và AC liên quan để xác định hành vi đúng; tra `docs/testing/test-ac-index.md` và đọc các test thực tế. Đối chiếu code, reproduction, mock và assertion để khoanh vùng nguyên nhân gốc, không chỉ triệu chứng. Script không tự phân loại bug hoặc xác định đúng sai về nghiệp vụ.
+4. Chọn cách xử lý theo kết quả phân tích:
+
+| Trường hợp | Cách xử lý |
+|---|---|
+| Đã có AC mô tả hành vi đúng | Giữ Specs nếu vẫn đúng; thêm regression test hoặc bổ sung assertion của test hiện có, rồi sửa code. |
+| UC/BR đã mô tả đúng nhưng thiếu AC | Bổ sung AC vào UC hiện có, viết test và sửa code. |
+| UC đã có nhưng BR hoặc hành vi mong đợi chưa được xác định | Xác nhận nghiệp vụ trước; bổ sung hoặc sửa BR/AC cần thiết và quan hệ tương ứng, rồi cập nhật code/test. |
+| Lỗi kỹ thuật không có UC/AC trực tiếp (ví dụ rò rỉ connection) | Sửa code, thêm regression test `[TECH]`; không tạo UC giả chỉ để truy vết. |
+| Yêu cầu một mục tiêu tương tác độc lập chưa được hỗ trợ | Phân biệt đây là yêu cầu feature mới, không tự coi là bug; xác nhận với người dùng và theo luồng 2.1. |
+
+5. Nếu cách sửa đòi hỏi bổ sung/thay đổi Specs hoặc quan hệ nghiệp vụ, thực hiện Approval Gate tại mục 2.0 trước khi chỉnh sửa. Nếu chỉ khôi phục hành vi đã được duyệt thì không cần duyệt lại. Ưu tiên regression test tái hiện lỗi trước khi sửa khi khả thi; xác minh test thất bại với hành vi cũ và thành công sau khi sửa. Giữ assertion không liên quan. Không mặc định một bug cần một UC hay AC mới.
+6. Thực hiện các bước thích hợp tại mục 3: cập nhật tài liệu nếu yêu cầu thật sự thay đổi, sinh lại index khi test/Specs thay đổi, chạy traceability check, test liên quan và regression suite phù hợp. Báo cáo nguyên nhân, UC/BR/AC liên quan nếu có, phần đã sửa, kết quả kiểm thử và phần chưa xác minh.
+
+Nếu người dùng chỉ yêu cầu tìm lỗi hoặc review, báo cáo kết quả phân tích và đề xuất cách sửa; không tự thay đổi project.
+
+## 3. Quy trình bắt buộc khi thay đổi yêu cầu
 
 ### Bước 1 — Phân tích ảnh hưởng (trước khi sửa)
 
@@ -29,6 +86,8 @@ Không khai báo lại danh sách quan hệ US–UC–BR trong từng file đị
 Nếu người dùng chỉ yêu cầu phân tích hoặc review, dừng ở kết quả phân tích; không chỉnh sửa project.
 
 ### Bước 2 — Cập nhật Specs và quan hệ
+
+Trước khi áp dụng thay đổi nghiệp vụ, xác nhận đã qua Requirements Approval Gate (mục 2.0). Bảng dưới đây chỉ mô tả cách thực hiện sau khi phê duyệt, không cho phép tự quyết định thay đổi.
 
 | Thao tác | Cần làm |
 |---|---|
@@ -119,7 +178,7 @@ Backend đầy đủ: `npm run test:all` từ `backend/`. Với test DB thật, 
 
 Nếu không thể chạy test hoặc test bị skip, ghi rõ lý do và lệnh cần chạy. Không suy diễn pass từ kết quả traceability, typecheck hoặc test discovery.
 
-## 3. Ví dụ: thay đổi giới hạn upload AI từ 20 MiB xuống 10 MiB
+## 4. Ví dụ: thay đổi giới hạn upload AI từ 20 MiB xuống 10 MiB
 
 1. Tra `BR-AI-03` trong Requirements Index, tìm `UC-027` và các AC/US liên quan.
 2. Sửa giới hạn trong BR, bước kiểm tra kích thước của UC-027 và `AC-027-30`; giữ các mã/quan hệ nếu không đổi nghiệp vụ nhận diện. Kiểm tra các yêu cầu khác có nhắc giới hạn cũ.
@@ -127,9 +186,10 @@ Nếu không thể chạy test hoặc test bị skip, ghi rõ lý do và lệnh 
 4. Đồng bộ validation, UI và API docs. Đổi expected result, dữ liệu và tên test liên quan; không đụng test không bị ảnh hưởng.
 5. Chạy `--write`, `--check` và các test vừa cập nhật. Đây chỉ là ví dụ quy trình, không phải yêu cầu thay đổi giới hạn hiện tại.
 
-## 4. Checklist trước khi hoàn tất
+## 5. Checklist trước khi hoàn tất
 
 - [ ] Đã phân tích các mã và phần dự án chịu ảnh hưởng, đúng phạm vi V1/Future.
+- [ ] Đã có human approval cho đúng đề xuất nếu thay đổi nghiệp vụ; nếu không cần duyệt lại, xác nhận thay đổi chỉ bảo vệ hành vi đã chốt hoặc không làm đổi nghĩa nghiệp vụ.
 - [ ] Specs, code, tài liệu và test thống nhất với hành vi được yêu cầu.
 - [ ] Quan hệ thủ công nằm đúng một nguồn; các quan hệ không liên quan được giữ nguyên.
 - [ ] Test kiểm chứng hành vi mới và các edge case cần thiết, không có nhãn sai hoặc stale.
